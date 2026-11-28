@@ -152,7 +152,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Use Timeless 3 as the echo return instead of EchoBoy, and compare the two.',
           'Draw a slow filter movement in Volcano 3 across 8 bars of a bed loop.',
         ],
-        lessons: ['sound.saturation', 'sound.space'],
+        lessons: ['sound.saturation', 'sound.space', 'mix.recipes', 'mix.buses'],
       },
       {
         name: 'Goodhertz LA-210',
@@ -162,7 +162,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Push the soft clipping on a drum bus until the peaks round off, then back off a little.',
           'Use the tape model on a pad to make it sound older, then compare it with Saturn 2.',
         ],
-        lessons: ['sound.comp', 'sound.saturation', 'drums.glue'],
+        lessons: ['sound.comp', 'sound.saturation', 'drums.glue', 'mix.vocal'],
       },
       {
         name: 'Synplant 2 and PhenoType',
@@ -198,7 +198,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Run Master Assistant on a finished mix. Then match its level with bypass and decide whether it actually sounds better.',
           'Measure integrated loudness and true peak, and compare them with the targets for pop and ambient.',
         ],
-        lessons: ['sound.loudness', 'sound.listen'],
+        lessons: ['sound.loudness', 'sound.listen', 'mix.master'],
       },
     ],
   },

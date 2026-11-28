@@ -195,15 +195,33 @@ export const THEMES: Theme[] = [
     "id": "mix",
     "name": "Mixing & mastering",
     "blurb": "Balance, the vocal chain, bus processing and a gentle master, checked against references.",
-    "planned": [
-      "A static mix: faders and panning only",
-      "The vocal chain, start to finish",
-      "Bus processing: drums, music, vocals",
-      "Width and depth without phase problems",
-      "Mastering with Ozone Elements or by hand",
-      "Recipes for Saturn 2 and Timeless 3"
+    "planned": [],
+    "lessons": [
+      {
+        "id": "static",
+        "title": "A static mix: faders and panning only"
+      },
+      {
+        "id": "vocal",
+        "title": "The vocal chain, start to finish"
+      },
+      {
+        "id": "buses",
+        "title": "Bus processing: drums, music, vocals"
+      },
+      {
+        "id": "width",
+        "title": "Width and depth without phase problems"
+      },
+      {
+        "id": "master",
+        "title": "Mastering with Ozone Elements or by hand"
+      },
+      {
+        "id": "recipes",
+        "title": "Recipes for Saturn 2 and Timeless 3"
+      }
     ],
-    "lessons": [],
     "keyBox": false
   }
 ]
