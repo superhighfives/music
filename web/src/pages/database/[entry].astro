@@ -1,0 +1,117 @@
+---
+import '~/site.css'
+import Masthead from '~/components/Masthead.astro'
+import SiteFooter from '~/components/SiteFooter.astro'
+import { ENTRIES, findEntry } from '~/database'
+import { KIND_LABELS } from '~/database/types'
+import Page from '~/layouts/Page.astro'
+import { lessonLink } from '~/tools'
+
+const entry = findEntry(Astro.params.entry ?? '')
+if (!entry) return Astro.rewrite('/404')
+const related = entry.related.flatMap((id) => {
+  const other = findEntry(id)
+  return other ? [other] : []
+})
+// Sounds, techniques and styles that point here, so a tool's page shows what you can make with it.
+const usedIn = ENTRIES.filter((e) => ['sound', 'technique', 'style'].includes(e.kind) && e.related.includes(entry.id) && !entry.related.includes(e.id))
+const lessons = (entry.lessons ?? []).flatMap((key) => {
+  const link = lessonLink(key)
+  return link ? [link] : []
+})
+---
+
+<Page title={`${entry.title} · Database · music`} description={entry.summary}>
+  <div class="page" data-section="database">
+    <Masthead>
+      <a slot="brand" class="brand" href="/database">Database</a>
+    </Masthead>
+    <header class="dbhead">
+      <span class="lab">
+        {KIND_LABELS[entry.kind]} · {
+          entry.tools.map((tool, i) => (
+            <>
+              {i > 0 ? ' · ' : null}
+              <a href={`/database?tool=${encodeURIComponent(tool)}`}>{tool}</a>
+            </>
+          ))
+        }
+      </span>
+      <h1>{entry.title}</h1>
+      <p class="lede dim">{entry.summary}</p>
+    </header>
+    <article class="dbentry">
+      <section>
+        <h3>What it is</h3>
+        <p>{entry.what}</p>
+      </section>
+      <section>
+        <h3>Use it for</h3>
+        <ul>{entry.useFor.map((use) => <li>{use}</li>)}</ul>
+      </section>
+      <section>
+        <h3>Try it: {entry.example.title}</h3>
+        <ol class="steps">
+          {
+            entry.example.steps.map((step) => (
+              <li>
+                <div>{step}</div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+      {
+        related.length > 0 && (
+          <section>
+            <h3>Related</h3>
+            <div class="list">
+              {related.map((other) => (
+                <a href={`/database/${other.id}`}>
+                  <span class="t">{other.title}</span>
+                  <span class="lab">{KIND_LABELS[other.kind]}</span>
+                  <span class="s">{other.summary}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+      {
+        usedIn.length > 0 && (
+          <section>
+            <h3>Used in</h3>
+            <div class="list">
+              {usedIn.map((other) => (
+                <a href={`/database/${other.id}`}>
+                  <span class="t">{other.title}</span>
+                  <span class="lab">{KIND_LABELS[other.kind]}</span>
+                  <span class="s">{other.summary}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+      {
+        lessons.length > 0 && (
+          <section>
+            <h3>Learn it in Production</h3>
+            <div class="list">
+              {lessons.map((l) => (
+                <a href={l.href}>
+                  <span class="t">{l.title}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+      <p class="src">
+        Source: <a href={entry.source.href} rel="noopener">{entry.source.label}</a>
+      </p>
+      <a class="btn" href="/database">All entries</a>
+    </article>
+    <SiteFooter current="database" />
+  </div>
+</Page>

@@ -49,6 +49,11 @@
   --lit-ink: light-dark(oklch(0.5 0.13 150), oklch(0.8 0.15 150));
   --lit-soft: light-dark(oklch(0.94 0.05 150), oklch(0.29 0.05 150));
 }
+[data-section='database'] {
+  --lit: oklch(0.78 0.13 340);
+  --lit-ink: light-dark(oklch(0.52 0.15 345), oklch(0.8 0.12 340));
+  --lit-soft: light-dark(oklch(0.94 0.04 340), oklch(0.3 0.06 340));
+}
 
 html { -webkit-text-size-adjust: 100%; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; }
@@ -173,3 +178,22 @@ dialog.viewer .close { right: 16px; top: 12px; }
 /* Home: each section's card leads with shader art in that section's colours, the same in light and dark. */
 .cards > li { display: grid; }
 .card .art { aspect-ratio: 2; margin-bottom: 4px; border-radius: 4px; overflow: hidden; }
+
+/* Database: a search form over cards, and an entry page. */
+.dbsearch { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; margin-bottom: 14px; }
+.dbsearch input, .dbsearch select { font: inherit; font-size: 17px; color: var(--ink); background: var(--cell); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+.dbsearch input:focus-visible, .dbsearch select:focus-visible { border-color: var(--lit); outline: 1px solid var(--lit); outline-offset: 0; }
+@media (max-width: 720px) { .dbsearch { grid-template-columns: 1fr 1fr; } .dbsearch input { grid-column: 1 / -1; } .dbsearch button { display: none; } }
+.dbcount { margin-bottom: 14px; }
+.dbnone { padding-block: 24px; color: var(--muted); }
+.dbcards .card { min-height: 150px; }
+.dbcards > li[hidden] { display: none; }
+.dbhead { padding-block: 48px 36px; display: grid; gap: 16px; }
+.dbhead .lab a { color: inherit; }
+.dbentry { display: grid; gap: 36px; max-width: 46em; }
+.dbentry section { display: grid; gap: 14px; }
+.dbentry h3 { margin: 0; }
+.dbentry ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.dbentry .list .lab { grid-column: 2; grid-row: 1; }
+.dbentry > .btn { justify-self: start; }
+

@@ -4,6 +4,7 @@ import Masthead from '~/components/Masthead.astro'
 import PadMark from '~/components/PadMark.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
+import { ENTRIES } from '~/database'
 import { lessonLink, TOOL_GROUPS } from '~/tools'
 ---
 
@@ -34,6 +35,9 @@ import { lessonLink, TOOL_GROUPS } from '~/tools'
                   return link ? [{ label: link.title, href: link.href }] : []
                 }),
                 ...(tool.links ?? []),
+                ...(ENTRIES.some((e) => e.tools.includes(tool.name))
+                  ? [{ label: 'Database', href: `/database?tool=${encodeURIComponent(tool.name)}` }]
+                  : []),
               ]
               return (
                 <li class="card">

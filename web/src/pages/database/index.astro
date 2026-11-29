@@ -1,0 +1,132 @@
+---
+import '~/site.css'
+import Masthead from '~/components/Masthead.astro'
+import PadMark from '~/components/PadMark.astro'
+import SiteFooter from '~/components/SiteFooter.astro'
+import { ENTRIES } from '~/database'
+import { index, search } from '~/database/search'
+import { KIND_LABELS, shortTool, type Kind } from '~/database/types'
+import Page from '~/layouts/Page.astro'
+
+// The server renders the results for ?q=, ?kind= and ?tool=, so a shared link works without JavaScript.
+// The script below then filters as you type, with the same search function and the index embedded here.
+const params = Astro.url.searchParams
+const query = params.get('q') ?? ''
+const kind = params.get('kind') ?? ''
+const tool = params.get('tool') ?? ''
+const indexed = ENTRIES.map(index)
+const order = search(indexed, query)
+const byId = new Map(ENTRIES.map((e) => [e.id, e]))
+const kinds = (Object.keys(KIND_LABELS) as Kind[]).filter((k) => ENTRIES.some((e) => e.kind === k))
+const tools = [...new Set(ENTRIES.flatMap((e) => e.tools))].sort()
+const visible = order.flatMap((id) => {
+  const entry = byId.get(id)
+  return entry && (!kind || entry.kind === kind) && (!tool || entry.tools.includes(tool)) ? [entry] : []
+})
+const rest = ENTRIES.filter((e) => !visible.includes(e))
+const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`
+---
+
+<Page
+  title="Database · music"
+  description="A searchable reference to every plugin, Live device, sound and technique in the studio: what each one does, what to use it for, and an example."
+>
+  <div class="page" data-section="database">
+    <Masthead>
+      <a slot="brand" class="brand" href="/database">Database</a>
+    </Masthead>
+    <section class="hero">
+      <PadMark lit={6} big />
+      <h1>Database</h1>
+      <p class="lede">
+        Every plugin, Live device, sound and technique in the studio. Search for a tool by name, or for the sound you want, like “grimy delay” or “pop
+        drums”.
+      </p>
+    </section>
+    <form class="dbsearch" role="search" action="/database" data-db-form>
+      <input type="search" name="q" value={query} placeholder="Search: grimy delay, wide vocal, Crystallizer…" aria-label="Search the database" autocomplete="off" />
+      <select name="kind" aria-label="Kind">
+        <option value="">All kinds</option>
+        {kinds.map((k) => <option value={k} selected={k === kind}>{KIND_LABELS[k]}</option>)}
+      </select>
+      <select name="tool" aria-label="Tool">
+        <option value="">All tools</option>
+        {tools.map((t) => <option value={t} selected={t === tool}>{t}</option>)}
+      </select>
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <p class="src dbcount" aria-live="polite" data-db-count>
+      {visible.length === ENTRIES.length ? count(ENTRIES.length) : `${count(visible.length)} of ${ENTRIES.length}`}
+    </p>
+    <p class="dbnone" hidden={visible.length > 0} data-db-none>
+      Nothing matches. Try one word for the sound you want, like “warm”, “wide” or “wobble”.
+    </p>
+    <ul class="cards dbcards" data-db-list>
+      {
+        [...visible, ...rest].map((entry) => (
+          <li data-id={entry.id} data-kind={entry.kind} data-tools={entry.tools.join('|')} hidden={!visible.includes(entry)}>
+            <a class="card" href={`/database/${entry.id}`}>
+              <span class="lab">
+                {KIND_LABELS[entry.kind]} · {entry.tools.map(shortTool).join(' · ')}
+              </span>
+              <span class="name">{entry.title}</span>
+              <span class="blurb">{entry.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <script type="application/json" data-db-index set:html={JSON.stringify(indexed)} />
+    <SiteFooter current="database" />
+  </div>
+</Page>
+
+<script>
+  import { search, type Indexed } from '~/database/search'
+
+  const form = document.querySelector<HTMLFormElement>('[data-db-form]')
+  const list = document.querySelector<HTMLElement>('[data-db-list]')
+  const data = document.querySelector('[data-db-index]')?.textContent
+  if (form && list && data) {
+    const indexed: Indexed[] = JSON.parse(data)
+    const items = new Map([...list.querySelectorAll<HTMLLIElement>('li[data-id]')].map((li) => [li.dataset.id ?? '', li]))
+    const countText = document.querySelector('[data-db-count]')
+    const none = document.querySelector<HTMLElement>('[data-db-none]')
+    const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`
+
+    const update = () => {
+      const fields = new FormData(form)
+      const query = String(fields.get('q') ?? '')
+      const kind = String(fields.get('kind') ?? '')
+      const tool = String(fields.get('tool') ?? '')
+      const shown = search(indexed, query).filter((id) => {
+        const li = items.get(id)
+        return li && (!kind || li.dataset.kind === kind) && (!tool || (li.dataset.tools ?? '').split('|').includes(tool))
+      })
+      const set = new Set(shown)
+      for (const id of shown) {
+        const li = items.get(id)
+        if (li) list.append(li)
+      }
+      for (const [id, li] of items) {
+        li.hidden = !set.has(id)
+        if (li.hidden) list.append(li)
+      }
+      if (countText) countText.textContent = shown.length === items.size ? count(items.size) : `${count(shown.length)} of ${items.size}`
+      if (none) none.hidden = shown.length > 0
+      // Keep the search in the URL, so it can be shared and survives a reload.
+      const url = new URL(location.href)
+      for (const [key, value] of [['q', query.trim()], ['kind', kind], ['tool', tool]]) {
+        if (value) url.searchParams.set(key, value)
+        else url.searchParams.delete(key)
+      }
+      history.replaceState(null, '', url)
+    }
+
+    form.addEventListener('input', update)
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      update()
+    })
+  }
+</script>

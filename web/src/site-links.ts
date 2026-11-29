@@ -1,5 +1,5 @@
 /** The site's sections, in footer order. Plain data, shared by every page's footer. */
-export type Section = 'home' | 'chords' | 'production' | 'theory' | 'ableton' | 'tools' | 'privacy'
+export type Section = 'home' | 'chords' | 'production' | 'theory' | 'ableton' | 'tools' | 'database' | 'privacy'
 
 export const SITE_LINKS: ReadonlyArray<{ id: Section; href: string; label: string }> = [
   { id: 'home', href: '/', label: 'music' },
@@ -8,5 +8,6 @@ export const SITE_LINKS: ReadonlyArray<{ id: Section; href: string; label: strin
   { id: 'theory', href: '/theory', label: 'Theory' },
   { id: 'ableton', href: '/ableton', label: 'Extensions' },
   { id: 'tools', href: '/tools', label: 'Tools' },
+  { id: 'database', href: '/database', label: 'Database' },
   { id: 'privacy', href: '/privacy', label: 'Privacy' },
 ]
