@@ -181,7 +181,7 @@ export function VocoderFlow() {
   return (
     <figure>
       <svg viewBox="0 0 780 190" role="img" aria-labelledby="vocT">
-        <title id="vocT">A chord synth feeds the Vocoder on the vocal track as its carrier; the vocal is the modulator; the result goes to the plate return</title>
+        <title id="vocT">A chord synth feeds the Vocoder on the vocal track as its carrier; the vocal is the modulator; the result goes to the reverb return</title>
         <Arrows />
         <Node x={20} y={20} w={200} h={58} tone="lit" kicker="MIDI TRACK · CARRIER" label="Chord synth" />
         <Node x={20} y={110} w={200} h={58} tone="cool" kicker="AUDIO TRACK · MODULATOR" label="Your vocal" />
@@ -189,7 +189,7 @@ export function VocoderFlow() {
         <path className="sc" d="M220,49C270,49 280,80 300,110" markerEnd="url(#al)" />
         <text className="t2" x={238} y={40}>SIDECHAIN IN</text>
         <path className="w" d="M220,139H296" markerEnd="url(#a)" />
-        <Node x={580} y={110} w={180} h={58} tone="cool" kicker="RETURN" label="Plate · SuperPlate" />
+        <Node x={580} y={110} w={180} h={58} tone="cool" kicker="RETURN" label="Reverb" />
         <path className="w" d="M500,139H576" markerEnd="url(#a)" />
       </svg>
       <figcaption>The synth track only feeds the vocoder, so set its output to Sends Only and you hear just the vocoded voice.</figcaption>
