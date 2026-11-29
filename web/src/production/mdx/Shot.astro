@@ -27,6 +27,7 @@ const crop =
   let viewer: HTMLDialogElement | undefined
   let shots: HTMLAnchorElement[] = []
   let index = 0
+  const ZOOM = 2
 
   function build() {
     const dialog = document.createElement('dialog')
@@ -44,6 +45,25 @@ const crop =
       if (event.target instanceof Element && event.target.closest('figcaption')) return
       dialog.close()
     })
+    // A magnifier that follows the pointer over the image, on devices with a mouse or trackpad.
+    const lens = document.createElement('div')
+    lens.className = 'lens'
+    lens.hidden = true
+    dialog.append(lens)
+    dialog.addEventListener('pointermove', (event) => {
+      const image = event.target instanceof HTMLImageElement ? event.target : null
+      lens.hidden = !image || event.pointerType !== 'mouse' || !matchMedia('(hover: hover)').matches
+      if (!image || lens.hidden) return
+      const box = image.getBoundingClientRect()
+      const radius = lens.offsetWidth / 2
+      const x = (event.clientX - box.left) * ZOOM - radius
+      const y = (event.clientY - box.top) * ZOOM - radius
+      lens.style.translate = `${event.clientX - radius}px ${event.clientY - radius}px`
+      lens.style.backgroundImage = `url("${image.currentSrc}")`
+      lens.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`
+      lens.style.backgroundPosition = `${-x}px ${-y}px`
+    })
+    dialog.addEventListener('pointerleave', () => (lens.hidden = true))
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') show(index - 1)
       if (event.key === 'ArrowRight') show(index + 1)
@@ -55,6 +75,7 @@ const crop =
   function show(to: number) {
     if (!viewer || to < 0 || to >= shots.length) return
     index = to
+    viewer.querySelector<HTMLElement>('.lens')?.toggleAttribute('hidden', true)
     const link = shots[index]
     const source = link.querySelector('img')
     const image = viewer.querySelector('figure img')
