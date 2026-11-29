@@ -1,0 +1,24 @@
+---
+title: "The R1 MKII ribbon"
+---
+
+<p>The R1 MKII is a passive ribbon microphone: a strip of aluminium 2 µm thick and 50 mm long, hung in a magnetic field. It moves with the air and makes a small voltage with no power. That makes it smooth and natural on bright sources, but it's quiet and easy to damage. Golden Age's manual is blunt about the risks.</p>
+<Sheet head="R1 MKII" sub="From the manual">
+  <Row>
+    <Cell l="Pattern" tone="lit">Figure-8</Cell>
+    <Cell l="Output" num>−52 dB re 1 V/Pa</Cell>
+    <Cell l="Range" num>30 Hz–18 kHz</Cell>
+    <Cell l="Max SPL" num>154 dB</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Never send it phantom power.</b> The manual says 48 V "can burn the ribbon". Plug it into the Cloudlifter, and the Cloudlifter into the Scarlett. The Cloudlifter needs 48 V to work, uses it, and doesn't pass it to the mic.</div></li>
+  <li><div><b>Without the Cloudlifter, follow the order.</b> Switch 48 V off on the Scarlett. Wait at least a minute. Then plug in the ribbon. With 48 V shared by both inputs, that means no AT2020 at the same time.</div></li>
+  <li><div><b>Protect it from air.</b> Always use a pop filter for vocals. Don't blow into it, don't test it by blowing, and don't swing it around: a strong blast of air can tear the ribbon.</div></li>
+  <li><div><b>Mount it facing the source.</b> Keep the mic's front parallel to the singer or instrument. Tilting it loses top end.</div></li>
+  <li><div><b>Use both sides.</b> Figure-8 hears the back as much as the front. Put a soft, dead surface behind it, or use the back on purpose to pick up the room.</div></li>
+  <li><div><b>Expect weight up close.</b> Proximity effect on a ribbon is strong. Back off to 20–30 cm for a natural vocal, or high-pass it in Live later.</div></li>
+  <li><div><b>Store it upright, in its case.</b> Stored on its side, the long ribbon can sag over time.</div></li>
+</Steps>
+<Note label="Why the Cloudlifter:">The Scarlett has 50 dB of gain. On a quiet singer the ribbon needs all of it, where the preamp is at its noisiest. The Cloudlifter adds about 25 dB of clean gain before the Scarlett, so the knob can sit lower.</Note>
+<Task>Record a vocal on the R1 MKII at 10, 20 and 40 cm, with a pop filter. Then record a bright source, like a tambourine or acoustic strums, on the ribbon and the AT2020 and compare the top end.</Task>

@@ -66,7 +66,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Start every take with 10 seconds of silence. It gives RX a noise profile to learn.',
           'Slice a city or rain recording into hats and snares.',
         ],
-        lessons: ['drums.grain', 'drums.rack', 'scapes.textures', 'midi.digital'],
+        lessons: ['drums.grain', 'drums.rack', 'scapes.textures', 'midi.digital', 'recording.chain'],
       },
       {
         name: 'Focusrite Scarlett 2i2 (2nd Gen)',
@@ -77,7 +77,37 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Remember that 48 V reaches both XLR inputs at once. Check what’s plugged into the other input before switching it on.',
           'Plug a guitar into an input with LINE/INST set to INST, and a synth into the other set to LINE. Hear the difference in level.',
         ],
-        lessons: ['midi.latency', 'midi.digital', 'sound.gain'],
+        lessons: ['midi.latency', 'midi.digital', 'sound.gain', 'recording.chain', 'recording.gain'],
+      },
+      {
+        name: 'Audio-Technica AT2020',
+        what: 'A cardioid condenser mic: detailed and sensitive, for vocals and acoustic guitar in a quiet room. Needs 48 V phantom power.',
+        learn: [
+          'Record a vocal 15–20 cm away through a pop filter, aimed at the mouth, and set gain for peaks near −10 dBFS.',
+          'Record the same line facing a bare wall, then with a duvet behind you. Hear how much room it picks up.',
+          'Turn the mic away from the computer and note how much fan noise drops off behind it.',
+        ],
+        lessons: ['recording.mics', 'recording.room', 'recording.vocals'],
+      },
+      {
+        name: 'Golden Age R1 MKII',
+        what: 'A passive figure-8 ribbon mic: smooth and dark, for vocals that get harsh and for bright sources. Never give it phantom power; run it through a Cloudlifter.',
+        learn: [
+          'Plug it into the Cloudlifter, the Cloudlifter into the Scarlett, then switch on 48 V.',
+          'Record a vocal through a pop filter at 10, 20 and 40 cm and hear the bass change.',
+          'Record a tambourine on the ribbon and the AT2020 and compare the top end.',
+        ],
+        lessons: ['recording.ribbon', 'recording.mics'],
+      },
+      {
+        name: 'Shure SM58',
+        what: 'A cardioid dynamic mic: tough, needs no power, and hears little beyond the singer. For loud parts, guitar amps and noisy rooms.',
+        learn: [
+          'Sing with your lips almost on the grille, then 20 cm back, and hear the proximity effect.',
+          'Record a loud take in a noisy room on the SM58 and the AT2020, and compare the background.',
+          'Put it against a guitar amp’s speaker, just off the centre of the cone.',
+        ],
+        lessons: ['recording.mics', 'recording.room'],
       },
     ],
   },
@@ -94,7 +124,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Fix the timing of a played part note by note, then compare it with quantizing in Live.',
           'Turn a field recording with a clear pitch, such as a bell or a hum, into a melody.',
         ],
-        lessons: ['recipe.the-peace', 'scapes.textures'],
+        lessons: ['recipe.the-peace', 'scapes.textures', 'recording.melodyne'],
       },
       {
         name: 'AutoTune Advanced',

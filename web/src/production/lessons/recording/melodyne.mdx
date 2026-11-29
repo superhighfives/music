@@ -1,0 +1,27 @@
+---
+title: "Tuning and timing in Melodyne"
+---
+
+<p>Melodyne shows audio as blobs: one per note, at its pitch and in its place in time. You can move a blob up or down to tune it, sideways to fix its timing, and flatten or keep its wobble. The aim is a vocal that sounds like a good take, not a corrected one, so edit only the notes that need it.</p>
+<Sheet head="The tools" sub="Melodyne 5 Editor">
+  <Row>
+    <Cell l="Main Tool · F1" tone="lit">Move notes in pitch and time</Cell>
+    <Cell l="Pitch Tool · F2">Snap a note to the nearest semitone</Cell>
+    <Cell l="Pitch Modulation · F2 twice">Vibrato depth</Cell>
+  </Row>
+  <Row>
+    <Cell l="Pitch Drift · F2 three times">Slides and wander inside a note</Cell>
+    <Cell l="Timing Tool · F5">Move a note's start, or stretch it</Cell>
+    <Cell l="Note Separation · F6">Split or join notes</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Load it first in the chain.</b> In Arrangement View, put Melodyne as the first device on the comped vocal track, before EQ or compression. Celemony recommends Arrangement View and a steady tempo; tempo changes can break the transfer.</div></li>
+  <li><div><b>Transfer the audio.</b> Place the playhead before the vocal, click Transfer at the top left of the Melodyne window, and play the section. Melodyne records it in as it plays. Press Stop at the end.</div></li>
+  <li><div><b>Fix by ear, then by eye.</b> Listen through and only note the lines that sound wrong. Double-click a blob with the Pitch Tool to snap it to the nearest note. Leave the scoops into notes and the vibrato: they are the performance.</div></li>
+  <li><div><b>Use Correct Pitch gently.</b> Edit → Quantization Macros → Correct Pitch. The upper slider pulls each note's centre toward the right pitch; the lower one reduces drift. Try 50–70% on the upper and little or none on the lower.</div></li>
+  <li><div><b>Fix timing where it matters.</b> With the Timing Tool, drag a late or early word into place. Quantize Time, from the same menu, works for tight parts like stacked backing vocals.</div></li>
+  <li><div><b>Print it.</b> Right-click the track → Freeze Track, then Flatten. Melodyne's edits become a normal audio clip, and the CPU is free again.</div></li>
+</Steps>
+<Note label="ARA:">In Live 12, Melodyne needs the transfer step. Celemony says Live 13 adds ARA, which lets Melodyne edit Live's clips directly, including on take lanes, with no transfer.</Note>
+<Task>Transfer one comped chorus. Fix only the three worst notes by hand, then undo and try Correct Pitch at 60%. Compare both with the original and keep the one that sounds least edited.</Task>

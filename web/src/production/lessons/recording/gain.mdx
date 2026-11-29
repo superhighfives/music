@@ -1,0 +1,22 @@
+---
+title: "Gain at the source"
+---
+
+<p>The gain knob on the Scarlett is the most important level control you have. It sets how hot the converter sees the signal, and it's the only one that changes noise and distortion in the recording itself. Everything in Live comes after, and only moves the numbers around.</p>
+<Sheet head="Targets" sub="Peaks while recording">
+  <Row>
+    <Cell l="Loudest take" num tone="lit">About −10 dBFS</Cell>
+    <Cell l="Scarlett halo" num>Green, never red</Cell>
+    <Cell l="Red halo" num tone="cool">0 dBFS: clipped</Cell>
+    <Cell l="Gain range" num>50 dB</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Set gain on the loudest part, not the average.</b> Have the singer do the biggest line of the chorus at full voice. Turn the gain up until the halo stays green with room to spare and the track meter in Live peaks near −10 dBFS.</div></li>
+  <li><div><b>Then leave it.</b> Changing gain between takes makes them hard to comp together. If one section is much louder, record it as its own pass.</div></li>
+  <li><div><b>Leave headroom on purpose.</b> At 24-bit, a take peaking at −10 dBFS loses nothing you can hear. A take that clips is ruined, and singers always get louder on the real take.</div></li>
+  <li><div><b>Know when you're out of gain.</b> If the knob is near the top and the meter still barely moves, don't add gain in Live: that raises the noise with it. Move the mic closer or, on the ribbon, use the Cloudlifter.</div></li>
+  <li><div><b>Use INST for guitar and bass, LINE for synths.</b> The LINE/INST switch changes the input to suit what's plugged in. A guitar on LINE sounds thin and quiet; a synth on INST can overload.</div></li>
+</Steps>
+<Note label="In the Tascam:">32-bit float takes away most of the risk of clipping inside the file, so gain matters less. It doesn't protect the mic or the analog stage in front of the converter, so don't turn it all the way up.</Note>
+<Task>Record the same loud line three times: peaking near −20, −10 and −1 dBFS. Normalise all three and listen to the quiet tails. Then sing one line louder than you planned and see which take survives.</Task>

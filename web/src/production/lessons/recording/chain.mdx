@@ -1,0 +1,28 @@
+---
+title: "Your signal chain"
+---
+
+<p>Every recording goes through the same few stages: a microphone turns sound into a small voltage, a preamp raises it, a converter turns it into numbers, and Live stores them. Each stage can add noise or distortion, and nothing later can take it out. Get each stage right in order and the rest of the course has something good to work with.</p>
+<Sheet head="At the desk" sub="In order">
+  <Row>
+    <Cell l="1 · Mic" tone="lit">AT2020, R1 MKII or SM58</Cell>
+    <Cell l="2 · Cloudlifter">Ribbon only: +25 dB, blocks 48 V</Cell>
+    <Cell l="3 · Scarlett 2i2">Preamp, 48 V, converter</Cell>
+    <Cell l="4 · Live">48 kHz · 24-bit</Cell>
+  </Row>
+</Sheet>
+<Sheet head="Away from the desk">
+  <Row>
+    <Cell l="Tascam DR-40XP" span={2} tone="cool">Built-in X/Y or A/B mics, or an XLR mic, to SD card</Cell>
+    <Cell l="Or as an interface" span={2}>USB-C, two inputs, 44.1 or 48 kHz · 24-bit</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Turn on the inputs in Live.</b> Settings → Audio → Input Config, and turn on 1 and 2 as mono inputs. Then an audio track's Audio From can be Ext. In, input 1 or 2.</div></li>
+  <li><div><b>Know what 48 V does.</b> The AT2020 needs it. The Cloudlifter needs it too, and doesn't pass it on to the ribbon. The SM58 ignores it. The Scarlett's one 48 V switch feeds both XLR inputs, so check what's plugged into the other one before you press it.</div></li>
+  <li><div><b>Use the Tascam to go where the desk can't.</b> It records on its own to an SD card: its built-in mics for guitar, rooms and ambience, or an XLR mic. Choose 32-bit float when you can't set gain carefully, such as outside or with sudden loud sounds.</div></li>
+  <li><div><b>Or use it as a second interface.</b> Over USB-C it's a two-input interface at 44.1 or 48 kHz, 24-bit. It can also give an XLR mic 24 V or 48 V phantom power. The AT2020 needs the full 48 V.</div></li>
+  <li><div><b>Bring Tascam files in as they are.</b> Drag the WAVs into Live. A 32-bit float take that peaks over 0 dBFS can be turned down with Utility and nothing is lost.</div></li>
+</Steps>
+<Note label="Where noise comes from:">Most hiss in a home recording comes from a quiet source and a preamp turned up near its maximum. A louder source, a closer mic, or the Cloudlifter's extra gain does more than any denoiser can.</Note>
+<Task>Draw your chain for a vocal take and for a guitar take on the Tascam, box by box. Mark where 48 V is on and where the level is set.</Task>

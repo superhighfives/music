@@ -105,16 +105,37 @@ export const THEMES: Theme[] = [
     "id": "recording",
     "name": "Recording",
     "blurb": "Getting the best sound in: the Scarlett, the Tascam and the mics, gain at the source, the room, vocals, and Melodyne.",
-    "lessons": [],
-    "planned": [
-      "Your signal chain: mic, Scarlett, Live, and the Tascam away from the desk",
-      "Gain at the source: headroom before anything in Live",
-      "The AT2020: phantom power, pattern and placement",
-      "The Golden Age mic",
-      "The room: reflections, a treated corner and noise",
-      "Recording vocals: distance, pop filter, takes and comping",
-      "Tuning and timing in Melodyne"
+    "lessons": [
+      {
+        "id": "chain",
+        "title": "Your signal chain"
+      },
+      {
+        "id": "gain",
+        "title": "Gain at the source"
+      },
+      {
+        "id": "mics",
+        "title": "Three mics and when to use each"
+      },
+      {
+        "id": "ribbon",
+        "title": "The R1 MKII ribbon"
+      },
+      {
+        "id": "room",
+        "title": "The room: reflections, a quiet corner and noise"
+      },
+      {
+        "id": "vocals",
+        "title": "Recording vocals: distance, takes and comping"
+      },
+      {
+        "id": "melodyne",
+        "title": "Tuning and timing in Melodyne"
+      }
     ],
+    "planned": [],
     "keyBox": false
   },
   {
