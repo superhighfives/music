@@ -143,6 +143,22 @@ ol.steps li:has(> .shot) { max-width: none; }
 ol.steps li > div { max-width: 40em; }
 ol.steps .shot { grid-column: 2; justify-self: start; display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 ol.steps .shot img { display: block; max-width: 100%; height: auto; }
+ol.steps .shot { cursor: zoom-in; }
+ol.steps .shot.focus { position: relative; max-width: 100%; }
+ol.steps .shot.focus img { position: absolute; max-width: none; height: auto; }
+dialog.viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: zoom-out; }
+dialog.viewer::backdrop { background: rgb(0 0 0 / 0.85); }
+dialog.viewer figure { margin: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 16px; padding: 56px 72px 28px; box-sizing: border-box; }
+dialog.viewer img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 8px; }
+dialog.viewer figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; width: min(100%, 44em); cursor: auto; color: oklch(0.94 0.005 90); line-height: 1.5; }
+dialog.viewer figcaption a { color: inherit; }
+dialog.viewer .n { font: 500 13px/1.9 var(--mono); color: oklch(0.7 0.01 260); white-space: nowrap; }
+dialog.viewer button { position: fixed; width: 44px; height: 44px; border: 1px solid oklch(1 0 0 / 0.2); border-radius: 50%; background: oklch(0.2 0.007 260 / 0.8); color: oklch(0.94 0.005 90); font: 20px/1 var(--sans); cursor: pointer; }
+dialog.viewer button:disabled { opacity: 0.3; cursor: default; }
+dialog.viewer .prev { left: 16px; top: 50%; translate: 0 -50%; }
+dialog.viewer .next { right: 16px; top: 50%; translate: 0 -50%; }
+dialog.viewer .close { right: 16px; top: 12px; }
+@media (max-width: 640px) { dialog.viewer figure { padding: 60px 12px 84px; } dialog.viewer .prev, dialog.viewer .next { top: auto; bottom: 16px; translate: none; } }
 .card ol.steps { gap: 8px; font-size: 15px; line-height: 1.45; }
 .card ol.steps li { grid-template-columns: 28px minmax(0, 1fr); }
 .card ol.steps li::before { font-size: 12px; line-height: 1.8; }

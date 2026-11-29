@@ -33,7 +33,10 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
 8. **Wire up the page.** A download button under "Build it", with a short line
    on key, tempo, empty tracks and the Live version. Add `<Shot>` after each
    step's `</div>` inside its `<li>`, with `width`/`height` at display size
-   (half the file's pixels).
+   (half the file's pixels). Give full-window shots a `focus={[x, y, w, h]}`
+   in file pixels around the part the step is about, usually the device
+   panel. The step shows only that part, zoomed up to 2×, and a click opens
+   the whole window in a dialog. Keep the crop off the colored track strips.
 9. **Verify** on `pnpm dev`: the set downloads, every image loads, then run
    `pnpm typecheck` and `pnpm test` in `web/`.
 
