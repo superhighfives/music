@@ -139,6 +139,10 @@ ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: g
 ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; max-width: 40em; }
 ol.steps li::before { content: counter(s, decimal-leading-zero); font: 500 13px/1.9 var(--mono); color: var(--muted); }
 ol.steps b { font-weight: 600; }
+ol.steps li:has(> .shot) { max-width: none; }
+ol.steps li > div { max-width: 40em; }
+ol.steps .shot { grid-column: 2; justify-self: start; display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+ol.steps .shot img { display: block; max-width: 100%; height: auto; }
 .card ol.steps { gap: 8px; font-size: 15px; line-height: 1.45; }
 .card ol.steps li { grid-template-columns: 28px minmax(0, 1fr); }
 .card ol.steps li::before { font-size: 12px; line-height: 1.8; }

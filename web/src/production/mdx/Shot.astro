@@ -1,0 +1,15 @@
+---
+// A screenshot under a step. `width` and `height` are the display size in CSS pixels, so the page
+// reserves space before the image loads; the file itself is usually twice that for sharp screens.
+interface Props {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+const { src, alt, width, height } = Astro.props
+---
+
+<a class="shot" href={src} target="_blank" rel="noopener">
+  <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+</a>
