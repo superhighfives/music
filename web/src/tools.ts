@@ -100,6 +100,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         lessons: ['recording.ribbon', 'recording.mics'],
       },
       {
+        name: 'Cloud Microphones Cloudlifter CL-1',
+        what: 'An inline mic activator: up to +25 dB of clean gain for a passive mic. It runs on 48 V and does not pass it on, so it protects the ribbon.',
+        learn: [
+          'Connect the R1 MKII to the Cloudlifter and the Cloudlifter to the Scarlett, then switch on 48 V.',
+          'Record a quiet vocal on the ribbon with and without the Cloudlifter, at the same level on the meter. Compare the hiss.',
+          'Try it on the SM58 with a quiet singer, and see how far down the gain knob can sit.',
+        ],
+        lessons: ['recording.ribbon', 'recording.chain', 'recording.gain'],
+      },
+      {
         name: 'Shure SM58',
         what: 'A cardioid dynamic mic: tough, needs no power, and hears little beyond the singer. For loud parts, guitar amps and noisy rooms.',
         learn: [
