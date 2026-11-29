@@ -139,11 +139,12 @@ ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: g
 ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; max-width: 40em; }
 ol.steps li::before { content: counter(s, decimal-leading-zero); font: 500 13px/1.9 var(--mono); color: var(--muted); }
 ol.steps b { font-weight: 600; }
+ol.steps:has(.shot) { gap: 48px; }
 ol.steps li:has(> .shot) { max-width: none; }
 ol.steps li > div { max-width: 40em; }
 ol.steps .shot { grid-column: 2; justify-self: start; display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 ol.steps .shot img { display: block; max-width: 100%; height: auto; }
-ol.steps .shot { cursor: zoom-in; }
+ol.steps .shot { cursor: zoom-in; margin-top: 10px; }
 ol.steps .shot.focus { position: relative; max-width: 100%; }
 ol.steps .shot.focus img { position: absolute; max-width: none; height: auto; }
 dialog.viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: zoom-out; }
