@@ -5,7 +5,7 @@ licences, and the workarounds we hit. Follow it top to bottom to rebuild the Min
 or set up another machine. [`GUIDE.md`](GUIDE.md) is the wider "AI in Ableton"
 starter guide: what each tool is for and what's worth buying.
 
-Last checked: 26 November 2026.
+Last checked: 29 November 2026.
 
 ## System
 
@@ -15,9 +15,9 @@ uv). Ableton itself is deliberately kept out of dotfiles.
 
 | What | Version / setting |
 | --- | --- |
-| Live | 12 Suite, beta (Live 12.4.5 or later, for Extensions) |
+| Live | 12 Suite, beta (Live 12.4.5 or later, for Extensions). The Mini runs 12.4.15b1 |
 | Audio | 48 kHz; record at 24-bit (Settings → Record, Warp & Launch) |
-| Plug-Ins | VST3 System Folders **on**, VST2 **off**. Prefer VST3 versions in sets |
+| Plug-Ins | VST3 System Folders **on**, VST2 **off**, Use Audio Units v3 **on** (for MRT2). Prefer VST3 versions in sets |
 | Extensions | Developer Mode on, for `pnpm start` in `ableton/extensions/*` |
 
 ## Claude drives Live (AbletonMCP)
@@ -31,10 +31,18 @@ sharing off, so it loads whenever Claude Code runs inside `music/`.
    ```sh
    uvx --from ableton-mcp ableton-mcp-install-script
    ```
-   It lands in `~/Music/Ableton/User Library/Remote Scripts/AbletonMCP`.
+   It lands in `~/Music/Ableton/User Library/Remote Scripts/AbletonMCP`. The
+   Mini runs ableton-mcp 1.5.0, which installs Remote Script 1.9.0.
 2. Restart Live. In **Settings → Link, Tempo & MIDI**, set a Control Surface to
    **AbletonMCP**, Input and Output **None**.
 3. Start Claude Code in `music/` and approve the project's AbletonMCP server.
+
+**Updating.** Rerun step 1 with `uvx --refresh`, then restart Live and Claude
+Code. The server checks the Remote Script's version, so both must come from the
+same ableton-mcp release. dotfiles sets a rolling one-day `UV_EXCLUDE_NEWER`, so
+a release is only picked up a day after it's published, and only by a shell
+started after that. A Claude Code session started earlier keeps the old window
+and runs the old server.
 
 **Keep port 9877 on localhost.** The socket takes unauthenticated commands. The
 Remote Script binds `127.0.0.1` unless `ABLETON_MCP_HOST` is set, so never set
@@ -66,7 +74,7 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 | FabFilter Saturn 2, Timeless 3, Twin 3, Volcano 3 | fabfilter.com account; enter each key on first open |
 | FabFilter Saturn, Timeless 2, Twin 2, Volcano 2 (legacy, optional) | Same licence. Install only to open older sets that use them. fabfilter.com/support/downloads |
 | Synplant 2 + PhenoType | soniccharge.com account; authorise in Sonic Charge Authenticator. Install with [`scripts/install-synplant.sh`](scripts/install-synplant.sh) |
-| Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app`, `MRT2 - Collider.app` and `MRT2 - Jam.app` to /Applications before first open; opening the AU app once registers the plugin. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. The Mini's base M4 runs the small model; first launch downloads its weights (about 450 MB) |
+| Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app` and the standalone `MRT2.app` to /Applications before first open (earlier builds shipped separate `MRT2 - Collider.app` and `MRT2 - Jam.app`); opening the AU app once registers the plugin. It shows in Live under Plug-Ins → AUv3 → Google. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. The Mini's base M4 runs the small model; first launch downloads its weights (about 450 MB) |
 | Goodhertz LA-210 | Free, from [goodhertz.com/la-210](https://goodhertz.com/la-210); needs a Goodhertz account. Still in beta |
 | iZotope Ozone 12 Elements | iZotope / Native Instruments account; authorise in Native Access |
 | iZotope RX 12 Standard | Same iZotope / Native Instruments account (Native Access) |
@@ -74,13 +82,21 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 | Tonalic Essentials | Same celemony.com account as Melodyne |
 | AutoTune Advanced | antarestech.com account; authorise through that account |
 | Harmony Engine | antarestech.com account; authorise through that account |
-| ClyphX Pro | Isotonik account. Copy `Remote Scripts/*` to User Library → Remote Scripts and `Factory Packs (Lessons)/*` to Factory Packs |
+| ClyphX Pro 1.3.1 (for Live 12.1; still current, works on 12.4.15) | Isotonik account. Copy `Remote Scripts/*` to User Library → Remote Scripts and `Factory Packs (Lessons)/*` to Factory Packs |
 | Chord-O-Mat 3 | user.soundmanufacture.net account. `.amxd` files in User Library → Presets → MIDI Effects → Max MIDI Effect |
 | Circle of Fifth | user.soundmanufacture.net (same account as Chord-O-Mat). Same Max MIDI Effect folder. The zip holds 1.0.0 and 1.0.1; if the circle draws offset, try the other |
 | Own extensions: ambient, chords, progressive, reverse-midi | [Releases](https://github.com/superhighfives/music/releases); drag the `.ablx` onto Settings → Extensions |
 
 ### Gotchas
 
+- **A Live beta update starts a fresh preferences folder.** It brings Control
+  Surfaces across but can reset the sample rate to 44.1 kHz, and logs move to the
+  new `~/Library/Preferences/Ableton/Live <version>` folder. Recheck the System
+  settings above after each update.
+- **The plugin scan can stall on Harmony Engine.** Look for a licence prompt, or
+  activate it in Auto-Tune Central and reopen Live. New plugins don't show in
+  Live's browser until the scan finishes (the end of `PluginScanner.txt` in
+  Live's preferences folder says `finished scanning plugins`).
 - **Synplant won't install from the 2024.08.30 bundle.** Its postinstall script
   fails its own MD5 check and macOS rolls everything back. The workaround is at
   the top of `scripts/install-synplant.sh`.
