@@ -1,10 +1,10 @@
 # Music
 
-I sometimes make music (most recently, as [Brightly](https://wewerebrightly.com)). I studied sound production, but I was never particularly great at it. I realized AI has the ability to help me improve my skills in producing music from the ground up, so I'm doing it in the open.
+I sometimes make music, most recently as [Brightly](https://wewerebrightly.com). I studied sound production, but I was never particularly great at it. AI can help me get better at producing music from the ground up, so I'm doing it in the open.
 
-This repo is where the making happens, kept in the open: the tools I use and build, the lessons I write while learning to remember, the experiments that work and the ones that don't. It has Ableton files for everything so you can grab them.
+This repo and [its site](https://music.charliegleason.com) are where the making happens: the tools I use and build, the lessons I write while learning so I remember them, and the experiments that work and the ones that don't. There are Ableton files for everything, so you can grab them.
 
-Or, point your agent at this repo and make your own version. Easy as.
+Or point your agent at this repo and have it make your own version, built around the tools and plugins you use. Easy as.
 
 <table>
   <tr>
