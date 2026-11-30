@@ -58,12 +58,11 @@ Chords is an [Effect UI](https://ui.effect.website) app, used in
   storage, the account and the signed-in user.
 - `view.ts`: the view.
 
-`integrations/effect-ui` is the Astro integration that makes this work, as the
-local package `astro-effect-ui`: it renders an Effect UI component on the server
-and hydrates it in the browser from the state the server wrote. An Effect UI
-island takes no children or slots, and anything it adds to the head is left out.
-It's published to npm as `astro-effect-ui`. The site links the source, and
-`pnpm publish` from that folder builds `dist/` and publishes that instead.
+[`astro-effect-ui`](https://github.com/superhighfives/astro-effect-ui) is the
+Astro integration that makes this work: it renders an Effect UI component on the
+server and hydrates it in the browser from the state the server wrote. An Effect
+UI island takes no children or slots, and anything it adds to the head is left
+out.
 
 Effect UI isn't on npm yet. `vendor/effect-ui-22128c6.tgz` is the snapshot from
 pkg.pr.new for commit `22128c6`. It needs `exactOptionalPropertyTypes`, which
