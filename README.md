@@ -8,16 +8,34 @@ Or, point your agent at this repo and make your own version. Easy as.
 
 <table>
   <tr>
-    <td width="50%"><a href="https://music.charliegleason.com/chords"><img src=".github/readme/chords.png" alt="Chords: chord shapes on Ableton Move's pad grid, in any key and layout"></a><br><a href="https://music.charliegleason.com/chords"><b>Chords</b></a></td>
-    <td width="50%"><a href="https://music.charliegleason.com/production"><img src=".github/readme/production.png" alt="Production: a course in music production with Live 12"></a><br><a href="https://music.charliegleason.com/production"><b>Production</b></a></td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/chords"><img src=".github/readme/chords.png" alt="Chords: the chord lookup, with C major on Move's pad grid"></a>
+      <p><strong>Chords</strong><br>Chord shapes on the Ableton Move pad grid, in any key, scale and layout. Connect Move to learn chords, play along with songs and practise.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/production"><img src=".github/readme/production.png" alt="Production: the course's themes"></a>
+      <p><strong>Production</strong><br>A step-by-step course in production with Live 12: themes worked through in order, and short recipes that rebuild one sound from a real record.</p>
+    </td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://music.charliegleason.com/theory/major-scale"><img src=".github/readme/theory.png" alt="Theory: an illustrated theory book you can play"></a><br><a href="https://music.charliegleason.com/theory/major-scale"><b>Theory</b></a></td>
-    <td width="50%"><a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: Ableton Live Extensions to download"></a><br><a href="https://music.charliegleason.com/ableton"><b>Extensions</b></a></td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/theory/major-scale"><img src=".github/readme/theory.png" alt="Theory: the major scale chapter, with a playable keyboard"></a>
+      <p><strong>Theory</strong><br>A theory book you can play, from the first note to advanced harmony. Every idea is drawn, and a daily email sends one card each morning.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: the list of Live extensions to download"></a>
+      <p><strong>Extensions</strong><br>Ableton Live Extensions that rewrite a Live Set from a right-click menu: chord maps, famous progressions, ambient soundscapes and more.</p>
+    </td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://music.charliegleason.com/tools"><img src=".github/readme/tools.png" alt="Tools: the studio, with exercises for each tool"></a><br><a href="https://music.charliegleason.com/tools"><b>Tools</b></a></td>
-    <td width="50%"><a href="https://music.charliegleason.com/database"><img src=".github/readme/database.png" alt="Database: a searchable guide to plugins, devices, sounds and techniques"></a><br><a href="https://music.charliegleason.com/database"><b>Database</b></a></td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/tools"><img src=".github/readme/tools.png" alt="Tools: the studio's tools, each with exercises"></a>
+      <p><strong>Tools</strong><br>Everything in the studio, what each tool is for, and short exercises to learn it, linked to the Production lessons that teach the techniques.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://music.charliegleason.com/database"><img src=".github/readme/database.png" alt="Database: the searchable list of sounds and techniques"></a>
+      <p><strong>Database</strong><br>Every plugin, Live device, sound and technique in the studio. Search for a tool by name, or for the sound you want, like “grimy delay”.</p>
+    </td>
   </tr>
 </table>
 
