@@ -15,7 +15,7 @@ html { scroll-padding-top: 24px; }
 a.link, .prose a, .sec a { color: var(--lit-ink); }
 
 /* Masthead: the staff mark, in the same box as the pad grid, and reading progress */
-.mark line { stroke: var(--ink); stroke-width: 1.5; }
+.mark line { stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 1.5; }
 .mark ellipse { fill: var(--lit); }
 .mastprog { display: flex; align-items: center; gap: 8px; font: 500 12px var(--mono); letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mastprog .bar { width: 72px; }
