@@ -1,13 +1,21 @@
 # music
 
-Music tools and sites, one folder each. Every folder is self-contained, with its
-own `package.json` and lockfile; nothing is shared between them.
+I make music as [brightly](https://wewerebrightly.com). This repo is where the
+making happens, kept in the open: the tools I build, the lessons I write while
+learning, the experiments that work and the ones that don't, and, as they come,
+the songs. It's a living record, not a finished product, so expect it to change
+as I do.
+
+## What's here
 
 | Folder | What it is | Where it lives |
 | --- | --- | --- |
-| [`web/`](web/) | music.charliegleason.com: chords (chord shapes on the Ableton Move pad grid), sounds (a course in music production with Live 12), Theory (an illustrated, playable music theory book with a daily email), the Ableton Extensions page, and Tools (the studio setup, with exercises for each tool) | [music.charliegleason.com](https://music.charliegleason.com) |
-| [`ableton/`](ableton/) | Ableton Live 12 Extensions, plus a Stable Audio texture generator | [Releases](https://github.com/superhighfives/music/releases) |
-| [`setup/`](setup/) | The Mac Mini studio setup: tools, Claude driving Live, plugins and licences, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
+| [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Extensions](https://music.charliegleason.com/ableton), [Tools](https://music.charliegleason.com/tools) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
+| [`ableton/`](ableton/) | Ableton Live 12 Extensions I've built for my own sets, plus a Stable Audio texture generator | [Releases](https://github.com/superhighfives/music/releases) |
+| [`setup/`](setup/) | The Mac Mini studio: tools, Claude driving Live, plugins and licences, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
+
+Every folder is self-contained, with its own `package.json` and lockfile;
+nothing is shared between them.
 
 ## Claude and Live
 
