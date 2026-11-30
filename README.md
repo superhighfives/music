@@ -13,7 +13,7 @@ Or, point your agent at this repo and make your own version. Easy as.
   </tr>
   <tr>
     <td width="50%"><a href="https://music.charliegleason.com/theory/major-scale"><img src=".github/readme/theory.png" alt="Theory: an illustrated theory book you can play"></a><br><a href="https://music.charliegleason.com/theory/major-scale"><b>Theory</b></a></td>
-    <td width="50%"><a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: ableton Live Extensions to download"></a><br><a href="https://music.charliegleason.com/ableton"><b>Extensions</b></a></td>
+    <td width="50%"><a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: Ableton Live Extensions to download"></a><br><a href="https://music.charliegleason.com/ableton"><b>Extensions</b></a></td>
   </tr>
   <tr>
     <td width="50%"><a href="https://music.charliegleason.com/tools"><img src=".github/readme/tools.png" alt="Tools: the studio, with exercises for each tool"></a><br><a href="https://music.charliegleason.com/tools"><b>Tools</b></a></td>
