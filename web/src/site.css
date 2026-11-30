@@ -66,7 +66,12 @@ code, kbd, .mono { font-family: var(--mono); font-size: 0.82em; }
 button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-.page { max-width: 1180px; margin: 0 auto; padding-inline: 24px; padding-block: 0 96px; }
+.page { max-width: 1180px; margin: 0 auto; padding-inline: 24px; padding-block: 0 16px; }
+/* A page fills the window, so a short one still has its footer at the bottom. The spacer grows before the footer and
+   leaves its own margin alone, so nothing above it moves. */
+.page:has(> .sitefoot) { box-sizing: border-box; min-height: 100dvh; display: flex; flex-direction: column; }
+.page:has(> .sitefoot)::after { content: ''; flex: 1; order: 1; }
+.page > .sitefoot { order: 2; }
 
 /* Masthead: a music note / mark and section, the section's own controls, then theme and account. */
 .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-block: 22px; border-bottom: 1px solid var(--line); }
