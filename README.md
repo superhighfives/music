@@ -1,10 +1,10 @@
-# music
+# Music
 
-I make music as [brightly](https://wewerebrightly.com). This repo is where the
-making happens, kept in the open: the tools I build, the lessons I write while
-learning, the experiments that work and the ones that don't, and, as they come,
-the songs. It's a living record, not a finished product, so expect it to change
-as I do.
+I sometimes make music (most recently, as [Brightly](https://wewerebrightly.com)). I studied sound production, but I was never particularly great at it. I realized AI has the ability to help me improve my skills in music production from the ground up, so I'm doing it in the open.
+
+This repo is where the making happens, kept in the open: the tools I use and build, the lessons I write while learning to remember, the experiments that work and the ones that don't. It has Ableton files for everything so you can grab them.
+
+Or, point your agent at this repo and make your own version. Easy as.
 
 ## What's here
 
