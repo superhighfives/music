@@ -5,22 +5,29 @@ import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
 
 // Each card's art is the same dithered warp in its section's colours, as hex: the shaders don't read oklch.
+// Its mark is the section's: the pad its big mark lights (components/PadMark.astro), or Theory's staff. Production's accent is the site's own.
 const CARDS = [
   {
     href: '/chords',
     name: 'Chords',
+    section: 'chords',
+    mark: 13,
     blurb: 'Chord shapes on the Ableton Move pad grid, in any key, scale and layout. Learn, play along with songs, and practise to a playhead.',
     art: { type: '2x2', back: '#0b1517', front: '#00d6d7', size: 2, scale: 1.4, rotation: 0, speed: 0.6 },
   },
   {
     href: '/production',
     name: 'Production',
+    section: undefined,
+    mark: 12,
     blurb: 'A step-by-step course in music production with Ableton Live 12: sound, soundscapes, melody, songwriting, drums and mixing.',
     art: { type: '4x4', back: '#141a24', front: '#f7cd3a', size: 1.5, scale: 1.2, rotation: 90, speed: 0.4 },
   },
   {
     href: '/theory',
     name: 'Theory',
+    section: 'theory',
+    mark: 'staff',
     blurb:
       'An illustrated music theory book you can play, from the first note to advanced harmony: reading music, scales, chords and theory for songwriting. One idea a day by email, if you like.',
     art: { type: '8x8', back: '#fbf6ee', front: '#bb4d2a', size: 1.5, scale: 1.6, rotation: 180, speed: 0.3 },
@@ -28,18 +35,24 @@ const CARDS = [
   {
     href: '/ableton',
     name: 'Extensions',
+    section: 'ableton',
+    mark: 3,
     blurb: 'Right-click tools for Live 12 that write chords, progressions and ambient soundscapes into your Set.',
     art: { type: 'random', back: '#141414', front: '#70b1ed', size: 1.5, scale: 1.3, rotation: 270, speed: 0.5 },
   },
   {
     href: '/tools',
     name: 'Tools',
+    section: 'tools',
+    mark: 10,
     blurb: 'The whole studio, from Live and a field recorder to Melodyne, RX and Ozone, with exercises to learn each tool and links to Production lessons.',
     art: { type: '2x2', back: '#101a12', front: '#7fd18b', size: 1.5, scale: 1.5, rotation: 45, speed: 0.35 },
   },
   {
     href: '/database',
     name: 'Database',
+    section: 'database',
+    mark: 6,
     blurb: 'Every plugin, Live device, sound and technique in the studio, searchable. Look up “grimy delay” or “pop drums” and get the tools and settings.',
     art: { type: '4x4', back: '#1c1219', front: '#ef8fc6', size: 1.5, scale: 1.3, rotation: 135, speed: 0.45 },
   },
@@ -74,10 +87,26 @@ const CARDS = [
     <ul class="cards">
       {
         CARDS.map((c) => (
-          <li>
+          <li data-section={c.section}>
             <a class="card" href={c.href}>
               <div class="art" data-art={JSON.stringify(c.art)} />
-              <span class="name">{c.name}</span>
+              <span class="name">
+                {c.mark === 'staff' ? (
+                  <svg class="mini" viewBox="0 0 20 20" aria-hidden="true">
+                    {[6, 10, 14].map((y) => (
+                      <line x1="2" x2="18" y1={y} y2={y} />
+                    ))}
+                    <ellipse cx="10.5" cy="8" rx="3.2" ry="2.4" transform="rotate(-20 10.5 8)" />
+                  </svg>
+                ) : (
+                  <span class="mini" aria-hidden="true">
+                    {Array.from({ length: 16 }, (_, i) => (
+                      <i class={i === c.mark ? 'on' : undefined} />
+                    ))}
+                  </span>
+                )}
+                {c.name}
+              </span>
               <span class="blurb">{c.blurb}</span>
             </a>
           </li>

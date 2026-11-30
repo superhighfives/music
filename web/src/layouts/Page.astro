@@ -8,6 +8,7 @@ import { THEME_SCRIPT } from '~/islands/theme'
 interface Props {
   title: string
   description: string
+  /** The tab's icon: the section's mark in its accent (public/icons), or the white one for home and pages outside a section. */
   icon?: string
 }
 const { title, description, icon = '/favicon.svg' } = Astro.props
