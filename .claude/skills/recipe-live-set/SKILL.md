@@ -30,13 +30,15 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
 7. **Check the .als.** It is gzipped XML. Unzip it and search for `/Users/`,
    the user's name and email. Paths from Ableton's own template (for example
    `/Users/nsh/...`) are expected. Copy it to `web/public/recipes/<id>/<id>.als`.
-8. **Wire up the page.** A download button under "Build it", with a short line
-   on key, tempo, empty tracks and the Live version. Add `<Shot>` after each
-   step's `</div>` inside its `<li>`, with `width`/`height` at display size
-   (half the file's pixels). Give full-window shots a `focus={[x, y, w, h]}`
-   in file pixels around the part the step is about, usually the device
-   panel. The step shows only that part, zoomed up to 2×, and a click opens
-   the whole window in a dialog. Keep the crop off the colored track strips.
+8. **Wire up the page.** Add a `set` entry (key, tempo, Live version, a note
+   on empty tracks) to the recipe in `web/src/production/catalog.ts`. The
+   page shows it with the download button under the recipe rail. Add `<Shot>`
+   after each step's `</div>` inside its `<li>`, with `width`/`height` at
+   display size (half the file's pixels). Give full-window shots a
+   `focus={[x, y, w, h]}` in file pixels around the part the step is about,
+   usually the device panel. The step shows only that part, at half its pixel
+   size, and a click opens the whole window in a dialog. Keep the crop off the
+   colored track strips.
 9. **Verify** on `pnpm dev`: the set downloads, every image loads, then run
    `pnpm typecheck` and `pnpm test` in `web/`.
 
@@ -72,8 +74,9 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
   and selecting a clip shows its scale in the toolbar. Set it to match the key.
 - **Crop for detail.** Crop with `sips -c <h> <w> --cropOffset <y> <x>`, for
   example the piano roll for a voice-leading step or the mixer for routing.
-- **Convert**: `cwebp -quiet -q 82 -resize 1600 0 in.png -o step-<n>.webp`.
-  Leave small crops at their own size.
+- **Convert at full Retina size**: `cwebp -quiet -lossless -z 9 in.png -o step-<n>.webp`.
+  Do not resize: a crop needs 2 file pixels per CSS pixel to stay sharp.
+  Lossless is smaller than lossy for flat UI and keeps text edges clean.
 
 ## Parameter notes
 

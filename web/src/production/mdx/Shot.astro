@@ -1,8 +1,9 @@
 ---
 // A screenshot under a step. `width` and `height` are the display size in CSS pixels, so the page
 // reserves space before the image loads; the file itself is twice that for sharp screens.
-// `focus` is [x, y, w, h] in the file's pixels: the step shows only that part. A click opens the
-// whole image in a viewer with the step's text, and ← → move between the page's screenshots.
+// `focus` is [x, y, w, h] in the file's pixels: the step shows only that part, at half its pixel
+// size so it stays sharp on 2× screens. A click opens the whole image in a viewer with the step's
+// text, and ← → move between the page's screenshots.
 // Without JavaScript the link opens the image.
 interface Props {
   src: string
@@ -13,9 +14,12 @@ interface Props {
 }
 const { src, alt, width, height, focus } = Astro.props
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
-const frame = focus && `aspect-ratio: ${focus[2]} / ${focus[3]}; width: ${focus[2]}px`
+const frame = focus && `aspect-ratio: ${focus[2]} / ${focus[3]}; width: ${focus[2] / 2}px`
+// Offset with translate, whose percentages are of the image itself. A `top` percentage is of the
+// frame's height, which the border makes slightly shorter than the aspect ratio, so it drifts.
 const crop =
-  focus && `width: ${pct(width * 2, focus[2])}; left: ${pct(-focus[0], focus[2])}; top: ${pct(-focus[1], focus[3])}`
+  focus &&
+  `width: ${pct(width * 2, focus[2])}; translate: ${pct(-focus[0], width * 2)} ${pct(-focus[1], height * 2)}`
 ---
 
 <a class:list={['shot', { focus }]} href={src} target="_blank" rel="noopener" aria-haspopup="dialog" style={frame}>

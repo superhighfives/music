@@ -19,7 +19,7 @@ select, .stepper input { font: 500 15px var(--mono); background: var(--surface);
 .crumbs a { color: var(--muted); }
 .themehead { padding-block: 18px 36px; display: grid; gap: 14px; }
 .reader { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; align-items: start; }
-@media (max-width: 900px) { .reader { grid-template-columns: minmax(0, 1fr); gap: 28px; } .rail { position: static !important; } }
+@media (max-width: 900px) { .reader { grid-template-columns: minmax(0, 1fr); gap: 28px; } .rail, .side { position: static !important; } }
 .rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .rail a, .rail .planned { background: var(--cell); padding: 11px 14px; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; text-decoration: none; font-size: 15px; line-height: 1.35; color: var(--muted); }
 .rail a:hover { color: var(--ink); background: var(--surface); }
@@ -27,6 +27,14 @@ select, .stepper input { font: 500 15px var(--mono); background: var(--surface);
 .rail a .n { font: 500 12px/1.6 var(--mono); }
 .rail a.done .n { color: var(--good); }
 .rail .planned { font-style: italic; }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); display: grid; gap: 16px; }
+.side .rail { position: static; }
+.liveset dl { margin: 0; display: grid; gap: 1px; }
+.liveset dl > div { background: var(--cell); padding: 9px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.liveset dd { margin: 0; font: 500 14px var(--mono); }
+.liveset .f { gap: 12px; }
+.liveset .f p { margin: 0; font-size: 14px; line-height: 1.45; }
+.liveset .btn { justify-content: center; }
 .lesson { min-width: 0; display: grid; gap: 22px; }
 .lesson .why { color: var(--muted); }
 .lessonfoot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 8px; }

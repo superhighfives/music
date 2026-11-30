@@ -20,7 +20,25 @@ if (!recipe || !Content) return Astro.rewrite('/404')
     <p class="lede dim">{recipe.summary}</p>
   </header>
   <div class="reader">
-    <RecipeRail client:load current={recipe.id} />
+    <aside class="side">
+      <RecipeRail client:load current={recipe.id} />
+      {
+        recipe.set && (
+          <section class="gf liveset" aria-label="Live set">
+            <div class="gf-h">Live set</div>
+            <dl>
+              <div><dt class="lab">Key</dt><dd>{recipe.set.key}</dd></div>
+              <div><dt class="lab">Tempo</dt><dd>{recipe.set.tempo} BPM</dd></div>
+              <div><dt class="lab">Saved in</dt><dd>Live {recipe.set.live}</dd></div>
+            </dl>
+            <div class="f">
+              <p class="dim">{recipe.set.note}</p>
+              <a class="btn" href={`/recipes/${recipe.id}/${recipe.id}.als`} download={`${recipe.track}.als`}>Download the Live set</a>
+            </div>
+          </section>
+        )
+      }
+    </aside>
     <article class="lesson">
       <Content components={components} />
       <div class="lessonfoot">

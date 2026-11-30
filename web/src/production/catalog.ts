@@ -28,6 +28,13 @@ export interface Recipe {
   track: string
   album: string
   summary: string
+  /** A downloadable Live set at /recipes/<id>/<id>.als, shown beside the recipe. */
+  set?: {
+    key: string
+    tempo: number
+    live: string
+    note: string
+  }
 }
 
 export const THEMES: Theme[] = [
@@ -254,7 +261,13 @@ export const RECIPES: Recipe[] = [
     "artist": "underscores",
     "track": "The Peace",
     "album": "U (2026)",
-    "summary": "A drumless pop ballad carried by a vocoder chord progression, with reverb and harmonies building around it."
+    "summary": "A drumless pop ballad carried by a vocoder chord progression, with reverb and harmonies building around it.",
+    "set": {
+      "key": "C minor",
+      "tempo": 71,
+      "live": "12.4",
+      "note": "The Lead and Vocoded tracks are empty: record your own vocal on Lead and copy it to Vocoded."
+    }
   }
 ]
 
