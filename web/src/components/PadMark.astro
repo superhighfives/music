@@ -1,12 +1,16 @@
 ---
 /**
  * A 4×4 pad grid with one pad lit in the section's accent. Each section lights a different pad.
- * Database's is two stacked 2×1 pads, both lit, as in its favicon (public/icons/database.svg).
+ * Database's lights its middle four as two stacked 2×1 pads, as in its favicon (public/icons/database.svg).
  */
 type Props = { lit: number; bars?: never; big?: boolean } | { bars: true; lit?: never; big?: boolean }
 const { lit, bars, big } = Astro.props
+// Database's: the ring of 12 pads, with a 2×1 pad lit across the middle of rows 2 and 3.
+const pads = bars
+  ? ['', '', '', '', '', 'on wide', '', '', 'on wide', '', '', '', '', '']
+  : Array.from({ length: 16 }, (_, i) => (i === lit ? 'on' : ''))
 ---
 
-<span class:list={['logo', { big, bars }]} aria-hidden="true">
-  {bars ? [<i class="on" />, <i class="on" />] : Array.from({ length: 16 }, (_, i) => <i class={i === lit ? 'on' : undefined} />)}
+<span class:list={['logo', { big }]} aria-hidden="true">
+  {pads.map((c) => <i class={c || undefined} />)}
 </span>
