@@ -1,6 +1,6 @@
 # Music
 
-I sometimes make music (most recently, as [Brightly](https://wewerebrightly.com)). I studied sound production, but I was never particularly great at it. I realized AI has the ability to help me improve my skills in music production from the ground up, so I'm doing it in the open.
+I sometimes make music (most recently, as [Brightly](https://wewerebrightly.com)). I studied sound production, but I was never particularly great at it. I realized AI has the ability to help me improve my skills in producing music from the ground up, so I'm doing it in the open.
 
 This repo is where the making happens, kept in the open: the tools I use and build, the lessons I write while learning to remember, the experiments that work and the ones that don't. It has Ableton files for everything so you can grab them.
 
