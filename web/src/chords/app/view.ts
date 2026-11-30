@@ -208,9 +208,12 @@ const MusicIcon = (h: H) =>
 /** The width every section's page has (.page in site.css): the masthead in pages/chords.astro and the connect screen's footer share it. */
 export const PAGE_WIDTH = 'mx-auto w-full max-w-[1180px] px-6'
 
-/** The site footer, as every section has it (src/components/SiteFooter.astro). Chords draws its own, inside the app's scroll area. */
-const Footer = (h: H) =>
-  h.footer.class('sitefoot chordsfoot').children(
+/**
+ * The site footer, as every section has it (src/components/SiteFooter.astro). Chords draws its own, inside the app's scroll area.
+ * The connect screen's is the full one, so it sits where every other page's does; the app's closes the sidebar, so it is compact.
+ */
+const Footer = (h: H, compact = true) =>
+  h.footer.class(compact ? 'sitefoot chordsfoot' : 'sitefoot').children(
     h.nav.attr('aria-label', 'music').children(
       SITE_LINKS.map((l) =>
         l.id === 'home'
@@ -269,7 +272,7 @@ function ConnectScreen(h: H, status: MoveStatus) {
         ),
       ),
     ),
-    h.div.class(`${PAGE_WIDTH} shrink-0 pb-4`).children(Footer(h)),
+    h.div.class(`${PAGE_WIDTH} shrink-0 pb-4`).children(Footer(h, false)),
   )
 }
 

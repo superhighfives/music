@@ -9,6 +9,9 @@ select, .stepper input { font: 500 15px var(--mono); background: var(--surface);
 .stepper button { background: none; border: 0; border-radius: 6px; width: 30px; height: 30px; cursor: pointer; color: var(--muted); font-size: 17px; }
 .stepper button:hover { background: var(--bg); color: var(--ink); }
 .stepper input { width: 56px; text-align: center; background: var(--bg); height: 30px; }
+/* In the masthead the controls are no taller than the account circle, so Production's masthead is every section's height. */
+.mast .ctrls select { height: 32px; }
+.mast .stepper button, .mast .stepper input { height: 28px; }
 
 .continue { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--cell); text-decoration: none; }
 .continue:hover { background: var(--surface); }

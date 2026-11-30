@@ -55,7 +55,8 @@
   --lit-soft: light-dark(oklch(0.94 0.04 340), oklch(0.3 0.06 340));
 }
 
-html { -webkit-text-size-adjust: 100%; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* The scrollbar's room is kept on every page, so the masthead and footer sit in the same place whether a page scrolls or not. */
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; }
@@ -74,7 +75,8 @@ button { font: inherit; color: inherit; }
 .page > .sitefoot { order: 2; }
 
 /* Masthead: a music note / mark and section, the section's own controls, then theme and account. */
-.mast { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-block: 22px; border-bottom: 1px solid var(--line); }
+/* Its own type size, so it measures the same inside Chords' app, whose text is smaller. */
+.mast { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-block: 22px; border-bottom: 1px solid var(--line); font-size: 18px; line-height: 1.55; }
 .where { display: flex; align-items: center; gap: 12px; margin-right: auto; }
 .where .home { display: grid; place-items: center; color: var(--ink); text-decoration: none; }
 .where .home:hover { color: var(--lit-ink); }
@@ -92,7 +94,8 @@ button { font: inherit; color: inherit; }
 .logo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5px; padding: 2px; }
 .logo i { border: 1px solid var(--ink); border-radius: 1px; }
 .logo i.on { background: var(--lit); border-color: var(--lit); }
-.logo.big, .mark.big { width: 64px; height: 64px; border-width: 2.5px; border-radius: 7px; }
+/* A section's big mark, at the top of its page, is outlined in the section's accent. */
+.logo.big, .mark.big { width: 64px; height: 64px; border-width: 2.5px; border-radius: 7px; border-color: var(--lit); }
 .logo.big { gap: 3px; padding: 3px; }
 .logo.big i { border-width: 1.5px; border-radius: 2px; }
 
@@ -104,7 +107,6 @@ h3 { font: 600 12px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: upp
 p { margin: 0; max-width: 38em; text-wrap: pretty; }
 .lede { font-size: 22px; line-height: 1.45; max-width: 34em; }
 .intro { display: grid; gap: 12px; color: var(--muted); line-height: 1.6; }
-.intro a { transition: color 0.15s; }
 .intro a:hover { color: var(--ink); }
 .lab { font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .src { font-size: 14px; color: var(--muted); }
@@ -135,6 +137,14 @@ a.card:hover { background: var(--surface); }
 .card .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .card .num { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
 .card .name { font-size: 21px; font-weight: 500; line-height: 1.25; }
+/* The home page's cards: each section's mark, simplified to its outline and lit pad (or Theory's note), in its accent. */
+.card .name:has(.mini) { display: flex; align-items: center; gap: 10px; }
+.mini { box-sizing: border-box; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--lit); border-radius: 4px; }
+span.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5px; padding: 2px; }
+.mini i { border-radius: 1px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.mini i.on { background: var(--lit); }
+.mini line { stroke: var(--muted); stroke-width: 1.5; }
+.mini ellipse { fill: var(--lit); }
 .card .blurb { font-size: 16px; color: var(--muted); line-height: 1.45; }
 .card .meta { margin-top: auto; display: grid; gap: 8px; }
 .card .meta > .btn { justify-self: start; }
