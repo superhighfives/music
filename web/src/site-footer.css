@@ -43,8 +43,3 @@
   margin-top: 0.5rem;
   padding-bottom: 0;
 }
-
-/* On a centred page, like chords' connect screen. */
-.sitefoot.centred nav {
-  justify-content: center;
-}

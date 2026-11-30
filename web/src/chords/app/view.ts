@@ -237,33 +237,36 @@ const ConnectButton = (h: H, status: MoveStatus, className: string) =>
 
 function ConnectScreen(h: H, status: MoveStatus) {
   const problem = CONNECT_PROBLEM[status]
-  return h.main.class('flex flex-1 items-center justify-center overflow-y-auto px-6 py-12').children(
-    h.div.class('flex w-full max-w-md flex-col items-center gap-8 text-center').children(
-      h.div.attr('aria-hidden', 'true').class('grid grid-cols-8 gap-1.5').children(
-        [3, 2, 1, 0].flatMap((row) =>
-          Array.from({ length: 8 }, (_, col) => h.div.key(`${col}-${row}`).class(`size-5 rounded ${ART_LIT[`${col}-${row}`] ?? 'bg-neutral-800'}`)),
+  // The content centres in the space above the footer, which sits at the bottom of the window in the masthead's width.
+  return h.main.class('flex flex-1 flex-col overflow-y-auto').children(
+    h.div.class('flex flex-1 items-center justify-center px-6 py-12').children(
+      h.div.class('flex w-full max-w-md flex-col items-center gap-8 text-center').children(
+        h.div.attr('aria-hidden', 'true').class('grid grid-cols-8 gap-1.5').children(
+          [3, 2, 1, 0].flatMap((row) =>
+            Array.from({ length: 8 }, (_, col) => h.div.key(`${col}-${row}`).class(`size-5 rounded ${ART_LIT[`${col}-${row}`] ?? 'bg-neutral-800'}`)),
+          ),
+        ),
+        h.div.class('flex flex-col gap-2').children(
+          h.h1.class('text-4xl font-medium tracking-tight text-white').children('Chords'),
+          h.p.class('text-neutral-400').children('Learn chords and play along with songs on Ableton Move.'),
+        ),
+        h.div.class('flex flex-col items-center gap-3').children(
+          ConnectButton(h, status, 'min-h-11 rounded-xl bg-led px-6 text-base font-medium text-on-led disabled:opacity-40'),
+          problem && h.p.class('text-sm text-amber-300').children(problem),
+          h.button
+            .attr('type', 'button')
+            .on('click', ChordsMessage.ClickedBrowse())
+            .class('min-h-11 text-sm text-neutral-400 underline-offset-4 hover:text-neutral-200 hover:underline')
+            .children('Look up chords without Move'),
+        ),
+        h.ol.class('flex list-decimal flex-col gap-1 pl-5 text-left text-sm text-neutral-500').children(
+          h.li.children('Connect Move to this computer with USB-C.'),
+          h.li.children('On Move, hold Shift, press Step 2, select Control Live, then press the wheel.'),
+          h.li.children('Move shows "Connect Live via USB-C". That is correct: Live does not have to be open.'),
         ),
       ),
-      h.div.class('flex flex-col gap-2').children(
-        h.h1.class('text-4xl font-medium tracking-tight text-white').children('Chords'),
-        h.p.class('text-neutral-400').children('Learn chords and play along with songs on Ableton Move.'),
-      ),
-      h.div.class('flex flex-col items-center gap-3').children(
-        ConnectButton(h, status, 'min-h-11 rounded-xl bg-led px-6 text-base font-medium text-on-led disabled:opacity-40'),
-        problem && h.p.class('text-sm text-amber-300').children(problem),
-        h.button
-          .attr('type', 'button')
-          .on('click', ChordsMessage.ClickedBrowse())
-          .class('min-h-11 text-sm text-neutral-400 underline-offset-4 hover:text-neutral-200 hover:underline')
-          .children('Look up chords without Move'),
-      ),
-      h.ol.class('flex list-decimal flex-col gap-1 pl-5 text-left text-sm text-neutral-500').children(
-        h.li.children('Connect Move to this computer with USB-C.'),
-        h.li.children('On Move, hold Shift, press Step 2, select Control Live, then press the wheel.'),
-        h.li.children('Move shows "Connect Live via USB-C". That is correct: Live does not have to be open.'),
-      ),
-      Footer(h, 'centred w-full'),
     ),
+    h.div.class('mx-auto w-full max-w-[1180px] shrink-0 px-6 pb-4').children(Footer(h, '')),
   )
 }
 
