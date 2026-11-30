@@ -33,6 +33,7 @@
     "exactOptionalPropertyTypes": true
   },
   "exclude": [
-    "dist"
+    "dist",
+    "integrations/*/dist"
   ]
 }

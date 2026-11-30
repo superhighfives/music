@@ -1,6 +1,6 @@
 import { HtmlServer } from '@effect/ui/html'
 import { Effect } from 'effect'
-import { isIsland, STATE_ATTRIBUTE } from './island'
+import { isIsland, STATE_ATTRIBUTE } from './island.js'
 
 const check = (component: unknown) => isIsland(component)
 

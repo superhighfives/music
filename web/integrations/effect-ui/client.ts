@@ -1,7 +1,7 @@
 import type { Renderer } from '@effect/ui'
 import { BrowserHost, HtmlHydrate } from '@effect/ui/html'
 import { Effect, Fiber } from 'effect'
-import { isIsland, STATE_ATTRIBUTE } from './island'
+import { isIsland, STATE_ATTRIBUTE } from './island.js'
 
 /**
  * Starts an Effect UI island. A server-rendered island hydrates from its state, with the props the
