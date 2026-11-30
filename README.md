@@ -6,6 +6,21 @@ This repo is where the making happens, kept in the open: the tools I use and bui
 
 Or, point your agent at this repo and make your own version. Easy as.
 
+<table>
+  <tr>
+    <td width="50%"><a href="https://music.charliegleason.com/chords"><img src=".github/readme/chords.png" alt="Chords: chord shapes on Ableton Move's pad grid, in any key and layout"></a><br><a href="https://music.charliegleason.com/chords"><b>Chords</b></a></td>
+    <td width="50%"><a href="https://music.charliegleason.com/production"><img src=".github/readme/production.png" alt="Production: a course in music production with Live 12"></a><br><a href="https://music.charliegleason.com/production"><b>Production</b></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://music.charliegleason.com/theory/major-scale"><img src=".github/readme/theory.png" alt="Theory: an illustrated theory book you can play"></a><br><a href="https://music.charliegleason.com/theory/major-scale"><b>Theory</b></a></td>
+    <td width="50%"><a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: ableton Live Extensions to download"></a><br><a href="https://music.charliegleason.com/ableton"><b>Extensions</b></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://music.charliegleason.com/tools"><img src=".github/readme/tools.png" alt="Tools: the studio, with exercises for each tool"></a><br><a href="https://music.charliegleason.com/tools"><b>Tools</b></a></td>
+    <td width="50%"><a href="https://music.charliegleason.com/database"><img src=".github/readme/database.png" alt="Database: a searchable guide to plugins, devices, sounds and techniques"></a><br><a href="https://music.charliegleason.com/database"><b>Database</b></a></td>
+  </tr>
+</table>
+
 ## What's here
 
 | Folder | What it is | Where it lives |
