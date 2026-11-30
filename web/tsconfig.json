@@ -1,7 +1,6 @@
 {
   "include": [
     "src",
-    "integrations",
     "alchemy.run.ts",
     "astro.config.ts"
   ],
@@ -33,7 +32,6 @@
     "exactOptionalPropertyTypes": true
   },
   "exclude": [
-    "dist",
-    "integrations/*/dist"
+    "dist"
   ]
 }
