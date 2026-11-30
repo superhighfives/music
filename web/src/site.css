@@ -140,10 +140,11 @@ a.card:hover { background: var(--surface); }
 /* The home page's cards: each section's mark, simplified to its outline and lit pad (or Theory's note), in its accent. */
 .card .name:has(.mini) { display: flex; align-items: center; gap: 10px; }
 .mini { box-sizing: border-box; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--lit); border-radius: 4px; }
-span.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5px; padding: 2px; }
-.mini i { border-radius: 1px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+span.mini { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 3px; }
+span.mini.bars { grid-template-columns: 1fr; }
+.mini i { border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
 .mini i.on { background: var(--lit); }
-.mini line { stroke: var(--muted); stroke-width: 1.5; }
+.mini line { stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 1.5; }
 .mini ellipse { fill: var(--lit); }
 .card .blurb { font-size: 16px; color: var(--muted); line-height: 1.45; }
 .card .meta { margin-top: auto; display: grid; gap: 8px; }
