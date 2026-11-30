@@ -205,9 +205,12 @@ const MusicIcon = (h: H) =>
     .attr('aria-hidden', 'true')
     .children(Music.map(([tag, attrs]) => Object.entries(attrs).reduce((el, [name, value]) => el.attr(name, String(value)), h.el(tag))))
 
+/** The width every section's page has (.page in site.css): the masthead in pages/chords.astro and the connect screen's footer share it. */
+export const PAGE_WIDTH = 'mx-auto w-full max-w-[1180px] px-6'
+
 /** The site footer, as every section has it (src/components/SiteFooter.astro). Chords draws its own, inside the app's scroll area. */
-const Footer = (h: H, extra: string) =>
-  h.footer.class(`sitefoot chordsfoot ${extra}`.trim()).children(
+const Footer = (h: H) =>
+  h.footer.class('sitefoot chordsfoot').children(
     h.nav.attr('aria-label', 'music').children(
       SITE_LINKS.map((l) =>
         l.id === 'home'
@@ -266,7 +269,7 @@ function ConnectScreen(h: H, status: MoveStatus) {
         ),
       ),
     ),
-    h.div.class('mx-auto w-full max-w-[1180px] shrink-0 px-6 pb-4').children(Footer(h, '')),
+    h.div.class(`${PAGE_WIDTH} shrink-0 pb-4`).children(Footer(h)),
   )
 }
 
@@ -758,7 +761,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                 ]
               : TabPanel(h, model, d, tab),
             pianoCredit(h),
-            Footer(h, ''),
+            Footer(h),
           ),
         ),
       // Desktop: drag this edge to resize the sidebar. Arrow keys work too, and a double-click resets it.
@@ -895,7 +898,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
               h.div.class('flex min-h-0 flex-1 flex-col gap-3 border-t border-neutral-900 pt-3 lg:hidden').children(
                 tabs,
                 h.div.class('min-h-0 overflow-y-auto').children(
-                  h.div.class('flex flex-col gap-4').children(TabPanel(h, model, d, tab), pianoCredit(h), Footer(h, '')),
+                  h.div.class('flex flex-col gap-4').children(TabPanel(h, model, d, tab), pianoCredit(h), Footer(h)),
                 ),
               ),
             ],
