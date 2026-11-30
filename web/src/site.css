@@ -135,6 +135,10 @@ a.card:hover { background: var(--surface); }
 .card .blurb { font-size: 16px; color: var(--muted); line-height: 1.45; }
 .card .meta { margin-top: auto; display: grid; gap: 8px; }
 .card .meta > .btn { justify-self: start; }
+.cards.template { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+@media (max-width: 760px) { .cards.template { grid-template-columns: minmax(0, 1fr); } }
+.cards .preview { position: relative; min-height: 260px; background: var(--cell); }
+.cards .preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .list > a, .list > div { background: var(--cell); padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; text-decoration: none; }
 .list > a:hover { background: var(--surface); }
