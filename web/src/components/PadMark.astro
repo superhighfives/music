@@ -1,12 +1,12 @@
 ---
-/** A 4×4 pad grid with one pad lit in the section's accent. Each section lights a different pad. */
-interface Props {
-  lit: number
-  big?: boolean
-}
-const { lit, big } = Astro.props
+/**
+ * A 4×4 pad grid with one pad lit in the section's accent. Each section lights a different pad.
+ * Database's is two stacked 2×1 pads, both lit, as in its favicon (public/icons/database.svg).
+ */
+type Props = { lit: number; bars?: never; big?: boolean } | { bars: true; lit?: never; big?: boolean }
+const { lit, bars, big } = Astro.props
 ---
 
-<span class={big ? 'logo big' : 'logo'} aria-hidden="true">
-  {Array.from({ length: 16 }, (_, i) => <i class={i === lit ? 'on' : undefined} />)}
+<span class:list={['logo', { big, bars }]} aria-hidden="true">
+  {bars ? [<i class="on" />, <i class="on" />] : Array.from({ length: 16 }, (_, i) => <i class={i === lit ? 'on' : undefined} />)}
 </span>

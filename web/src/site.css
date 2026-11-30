@@ -98,6 +98,10 @@ button { font: inherit; color: inherit; }
 .logo.big, .mark.big { width: 64px; height: 64px; border-width: 2.5px; border-radius: 7px; border-color: var(--lit); }
 .logo.big { gap: 3px; padding: 3px; }
 .logo.big i { border-radius: 2px; }
+/* Database's two stacked pads sit inset, as in its favicon. */
+.logo.bars { grid-template-columns: 1fr; gap: 2px; padding: 4px; }
+.logo.big.bars { gap: 4px; padding: 9px; }
+.logo.bars i { border-radius: 2px; }
 
 /* Type */
 h1 { font: 500 40px/1.1 var(--sans); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
