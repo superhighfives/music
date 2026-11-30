@@ -1,5 +1,5 @@
 ---
-import { findRecipe } from '~/production/catalog'
+import { findRecipe, RECIPES } from '~/production/catalog'
 import { recipeContent } from '~/production/content'
 import Crumbs from '~/production/Crumbs.astro'
 import DoneButton from '~/production/islands/DoneButton'
@@ -21,7 +21,8 @@ if (!recipe || !Content) return Astro.rewrite('/404')
   </header>
   <div class="reader">
     <aside class="side">
-      <RecipeRail client:load current={recipe.id} />
+      {/* With one recipe, the rail only repeats the page title. */}
+      {RECIPES.length > 1 && <RecipeRail client:load current={recipe.id} />}
       {
         recipe.set && (
           <section class="gf liveset" aria-label="Live set">
