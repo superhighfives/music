@@ -1,0 +1,50 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+import { DiatonicExplorer } from '~/theory/components/explorers'
+
+<p class="lede">A key isn't just a scale. It's also a family of chords. Build a triad on each note of the scale, and you get seven chords that belong together. This chapter introduces that family, the Roman numerals musicians use to name its members, and why three of them can carry a whole song.</p>
+
+<Section id="family" title="A chord on every note">
+  <p>Take the C major scale and build a triad on each note, stacking 3rds but using <b>only notes from the scale</b>. No sharps or flats get added. Some triads come out major, some minor, and one diminished:</p>
+  <Progression client:visible chords={['C4+E4+G4', 'D4+F4+A4', 'E4+G4+B4', 'F4+A4+C5', 'G4+B4+D5', 'A4+C5+E5', 'B4+D5+F5', 'C5+E5+G5']} names={['C', 'Dm', 'Em', 'F', 'G', 'Am', 'B°', 'C']} beats={1} bpm={72} label="The triads of C major: C, D minor, E minor, F, G, A minor, B diminished, C" caption="The seven chords of C major. Click one to hear it alone." />
+  <p>Chords made only from a key's notes are called <Term>diatonic</Term> chords. They sound like they belong together because they share the same seven notes.</p>
+</Section>
+
+<Section id="numerals" title="Roman numerals">
+  <p>Instead of naming each chord by its letter, musicians often name it by its <b>scale degree</b>, in Roman numerals. The case shows the quality:</p>
+  <ul>
+    <li><b>Uppercase</b> (I, IV, V) means major.</li>
+    <li><b>Lowercase</b> (ii, iii, vi) means minor.</li>
+    <li>A small circle (vii°) means diminished.</li>
+  </ul>
+  <p>Here's the remarkable part. The pattern of major and minor is the same in <i>every</i> major key, because every major scale has the same pattern of steps:</p>
+  <Big>I ii iii IV V vi vii°</Big>
+  <Try title="Every major key, one pattern">
+    <p class="prompt">Change the key. The chord names change, but the numerals, and the pattern of major, minor and diminished, don't.</p>
+    <DiatonicExplorer client:visible />
+  </Try>
+  <p>That's what makes numerals so useful. A progression written as I–V–vi–IV can be played in any key: C G Am F in C major, G D Em C in G major, D A Bm G in D major. Musicians talk about songs this way so they can move them to suit a singer's voice.</p>
+</Section>
+
+<Section id="primary" title="Three chords and the truth">
+  <p>The three major chords of a major key, <b>I, IV and V</b>, are its <Term>primary chords</Term>. Between them, they contain every note of the scale: in C, C E G, F A C and G B D. So any melody note in the key fits at least one of them.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['I', 'IV', 'V', 'I']} beats={4} bpm={92} time={[4, 4]} label="I, IV, V, I in C major: C, F, G, C" caption="I–IV–V–I in C: home, away, tension, home." />
+  <p>That's why so much folk, blues, country, rock and punk gets by on just these three. The minor chords, ii, iii and vi, add color and sadness; vii° is rare on its own, and mostly stands in for V.</p>
+  <Aside label="Smooth voicing">In the example, the F and G chords aren't stacked from their roots. Their notes are rearranged so each voice moves as little as possible. That's voice leading, and a later chapter covers it.</Aside>
+</Section>
+
+<Section id="minor" title="Chords in a minor key">
+  <p>Build triads on natural minor and you get a different pattern. In A minor:</p>
+  <Big>i ii° III iv v VI VII</Big>
+  <p>Now the home chord is minor, and three of the chords are major. But notice the v: in natural minor it's a minor chord, E G B, and it doesn't pull home very hard. That's what harmonic minor's raised 7th is for. Raise G to G♯ and v becomes a major <b>V</b>, E G♯ B, with a leading tone that tugs up to A.</p>
+  <Progression client:visible chords={['A3+C4+E4', 'B3+E4+G4', 'A3+C4+E4', 'B3+E4+G#4', 'A3+C4+E4']} names={['i', 'v', 'i', 'V', 'i']} beats={2} bpm={72} label="In A minor: i, minor v, i, then i, major V, i" caption="i–v–i, then i–V–i. The G♯ in the major V pulls much harder home." />
+  <Try title="Natural or harmonic">
+    <p class="prompt">Switch between natural and harmonic minor, and compare chord v and chord VII.</p>
+    <DiatonicExplorer client:visible scales={['minor', 'harmonic']} initial="A" />
+  </Try>
+  <p>In practice, minor-key songs mix the two freely: a minor v or major VII in one place, a major V in another, usually just before going home.</p>
+</Section>

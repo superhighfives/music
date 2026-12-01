@@ -1,3 +1,4 @@
+import { chordsInAKey } from './chapters/chords-in-a-key'
 import { intervals } from './chapters/intervals'
 import { keySignatures } from './chapters/key-signatures'
 import { keyboard } from './chapters/keyboard'
@@ -43,9 +44,8 @@ export const PARTS: Part[] = [
     title: 'Chords and harmony',
     level: 'Intermediate',
     blurb: 'Stacking notes into chords, and how chords pull towards each other.',
-    chapters: [triads],
+    chapters: [triads, chordsInAKey],
     planned: [
-      { title: 'Chords in a key', summary: 'I ii iii IV V vi vii°: Roman numerals and the family of chords.' },
       { title: 'Seventh chords', summary: 'Adding a fourth note: maj7, 7, m7 and half-diminished.' },
       { title: 'Inversions and voice leading', summary: 'Moving between chords with the smallest steps.' },
       { title: 'Cadences and function', summary: 'Tonic, predominant, dominant: tension and release.' },
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Chords in a key: diatonic triads, Roman numerals, I IV V, and chords in minor.'],
   ['2026-11-30', 'Part III opens with Triads: stacking 3rds into major, minor, diminished, augmented and sus chords.'],
   ['2026-11-30', 'Pentatonic and blues scales close Part II: five-note scales, the black keys, and the blue note.'],
   ['2026-11-30', 'Intervals: numbers, qualities, inversion, and tunes to hear each one by.'],
