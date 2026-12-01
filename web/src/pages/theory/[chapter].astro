@@ -1,7 +1,7 @@
 ---
 import { chapterBody, chapterSections } from '~/theory/chapters'
 import { CardView } from '~/theory/components/ui'
-import { BOOK_TITLE, CHAPTERS, chapterNumber, findChapter, partOf } from '~/theory/content/book'
+import { BOOK_TITLE, CHAPTERS, chapterNumber, findChapter, PARTS, partOf } from '~/theory/content/book'
 import Contents from '~/theory/islands/Contents'
 import { ChapterStatus, Check, ReadButton } from '~/theory/islands/Progress'
 import TheoryPage from '~/theory/TheoryPage.astro'
@@ -48,7 +48,7 @@ const sections = chapterSections(chapter.id, chapter.check.length > 0)
         <ReadButton client:load chapterId={chapter.id} />
         <div class="navbtns">
           {prev && <a class="btn" href={`/theory/${prev.id}`}>← {prev.title}</a>}
-          {next ? <a class="btn" href={`/theory/${next.id}`}>{next.title} →</a> : <a class="btn" href="/theory">More chapters soon · Contents</a>}
+          {next ? <a class="btn" href={`/theory/${next.id}`}>{next.title} →</a> : <a class="btn" href="/theory">{PARTS.some((p) => p.planned.length > 0) ? 'More chapters soon · Contents' : 'Back to contents'}</a>}
         </div>
       </div>
     </article>
