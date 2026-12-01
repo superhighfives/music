@@ -1,0 +1,54 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+import { CircleOfFifths } from '~/theory/components/explorers'
+
+<p class="lede">Most songs stay in one key from start to finish. Some don't. Changing key partway through can lift a final chorus, color a bridge, or take a long piece on a journey. This chapter covers the ways to move from one key to another, from the smoothest to the most sudden.</p>
+
+<Section id="what" title="Changing home">
+  <p><Term>Modulation</Term> means moving to a new key: a new tonic becomes home, and the music settles there. That's different from a secondary dominant, which only visits a chord for a moment before going back.</p>
+  <Big>Tonicization visits. Modulation moves in.</Big>
+  <p>How do you know the key has really changed? Usually a <b>cadence in the new key</b> confirms it: a V–I that lands on the new tonic, often more than once.</p>
+</Section>
+
+<Section id="close-keys" title="Closely related keys">
+  <p>Some keys are easier to reach than others. The closest to any key are its neighbors on the circle of fifths, plus their relative minors. From C major:</p>
+  <ul>
+    <li><b>G major</b> and <b>F major</b>, one step each way around the circle.</li>
+    <li><b>A minor</b>, C's relative minor.</li>
+    <li><b>E minor</b> and <b>D minor</b>, the relative minors of G and F.</li>
+  </ul>
+  <p>These <Term>closely related keys</Term> share all but one note with C, at most. Moving between them is smooth, because most of the chords already belong to both.</p>
+  <Try title="Find the neighbors">
+    <p class="prompt">Pick a key on the circle. Its closely related keys are the ones right next to it, and the minor keys inside those three spots.</p>
+    <CircleOfFifths client:visible />
+  </Try>
+</Section>
+
+<Section id="pivot" title="The pivot chord">
+  <p>The smoothest way to change key is with a <Term>pivot chord</Term>: a chord that belongs to both keys. The music reaches it in the old key, then leaves it in the new one.</p>
+  <p>To go from C major to G major, use A minor. In C it's <b>vi</b>; in G it's <b>ii</b>. After Am, play D7, the V7 of G, and land on G:</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'C4+E4+A4', 'C4+D4+F#4+A4', 'B3+D4+G4', '|', 'C4+E4+G4', 'C4+D4+F#4+A4', 'B3+D4+G4']} names={['I', 'IV', 'vi=ii', 'V7', 'I', 'IV', 'V7', 'I']} beats={2} bpm={84} label="C, F, A minor, D7, G, then C, D7, G: a pivot modulation from C major to G major" caption="In C: I, IV, then Am, which turns into ii of G. D7 and G confirm the new key, and the last three chords say it again." />
+  <p>Because the pivot belongs to both keys, there's no bump. The ear only notices the change when the F♯ arrives in D7.</p>
+</Section>
+
+<Section id="direct" title="Direct modulation">
+  <p>A <b>direct modulation</b> doesn't prepare anything. The music simply stops in one key and starts in another. It works best at the boundary between sections, such as verse to chorus, where a fresh start sounds intentional.</p>
+  <p>Moving to the relative minor or major is especially easy this way, since the two keys share every note. A verse in A minor and a chorus in C major is a classic pairing.</p>
+</Section>
+
+<Section id="truck-driver" title="The truck-driver's change">
+  <p>Near the end of a song, the last chorus jumps up a half step or a whole step. It's called the <b>truck-driver's change</b>, after the feeling of shifting gears, and it's one of pop's oldest tricks for lifting a final chorus. Michael Jackson's “Man in the Mirror” has a famous one.</p>
+  <p>It can be a direct jump, but it sounds smoother with the new key's V7 in front. To go from C to D, play A7 first:</p>
+  <Progression client:visible chords={['C4+E4+G4', 'B3+D4+G4', 'C4+E4+G4', 'C#4+E4+G4+A4', '|', 'D4+F#4+A4', 'C#4+E4+A4', 'D4+F#4+A4']} names={['I', 'V', 'I', 'V7/D', 'I', 'V', 'I']} beats={[2, 2, 2, 2, 2, 2, 4]} bpm={92} label="C, G, C, then A7 into D, A, D: a key change up a whole step from C to D" caption="The chorus ends in C, A7 points at D, and the last chorus starts a whole step higher." />
+  <Aside label="Use with care">The truck-driver's change is effective because it's obvious. Some listeners love it; some find it corny. A little contrast before it, like a quieter bridge, makes the lift feel earned.</Aside>
+</Section>
+
+<Section id="common-tone" title="Holding one note">
+  <p>To reach a distant key, try a <b>common-tone modulation</b>: keep one note sounding while the chord under it changes. The held note glues the two keys together, even if they share nothing else.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+Eb4+Ab4', 'C4+F4+Ab4', 'Bb3+Eb4+G4', 'C4+Eb4+Ab4']} names={['C', 'A♭', 'Fm', 'E♭', 'A♭']} beats={2} bpm={76} label="C major to A flat major, holding the note C: C, A flat, F minor, E flat, A flat" caption="C is in both C major and A♭ major. Hold it, and the key slides from C to A♭, four steps around the circle." />
+  <p>Film music uses moves like this all the time. The chapter on reharmonization looks at these distant chord relationships, called chromatic mediants, more closely.</p>
+</Section>
