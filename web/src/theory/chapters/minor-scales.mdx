@@ -1,0 +1,52 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Staff } from '~/theory/components/Staff'
+import { Progression } from '~/theory/components/Progression'
+import { ScaleExplorer } from '~/theory/components/explorers'
+
+<p class="lede">Play the white keys from C to C and you hear a major scale. Play the same keys from A to A and the music turns darker, more serious, sometimes sad. That's a minor scale. This chapter covers the three kinds of minor scale, and how every minor key is tied to a major one.</p>
+
+<Section id="natural" title="Natural minor">
+  <p>The <Term>natural minor</Term> scale has its own pattern of whole and half steps. Start on A and play only white keys, and you get it:</p>
+  <Big>Whole, half, whole, whole, half, whole, whole.</Big>
+  <Staff client:visible items="A3 B3 C4 D4 E4 F4 G4 A4" names label="A natural minor scale: A B C D E F G A" caption="A natural minor: the white keys from A to A." />
+  <p>The half steps now fall between notes <b>2 and 3</b> and between <b>5 and 6</b>. Most of all, the 3rd is only three half steps above the tonic, not four. That smaller 3rd is the heart of the minor sound.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+Eb4+G4']} names={['C', 'Cm']} beats={3} bpm={70} label="A C major chord, then a C minor chord" caption="One note moves down a half step, E to E♭, and bright turns sad." />
+</Section>
+
+<Section id="relative" title="Relative major and minor">
+  <p>A minor uses exactly the same notes as C major, just starting from a different place. Keys that share a key signature like this are <Term>relative</Term> keys: A minor is the <b>relative minor</b> of C major, and C major is the relative major of A minor.</p>
+  <p>Every major key has one. To find it, go to the <b>6th note</b> of the major scale, which is three half steps (a minor 3rd) below the tonic.</p>
+  <ul>
+    <li>G major (one sharp) → <b>E minor</b></li>
+    <li>F major (one flat) → <b>D minor</b></li>
+    <li>E♭ major (three flats) → <b>C minor</b></li>
+  </ul>
+  <p>That's what the inner ring of the circle of fifths showed: each minor key beside the major key it shares a signature with. So a signature alone doesn't tell you major or minor. Look at where the melody comes to rest, and which chord the piece ends on.</p>
+</Section>
+
+<Section id="parallel" title="Parallel major and minor">
+  <p>C major and C minor start on the same note but use different notes. Keys like these, with the same tonic, are <Term>parallel</Term> keys. To turn a major scale into natural minor, lower three notes by a half step: the <b>3rd, 6th and 7th</b>.</p>
+  <Staff client:visible items="C4 D4 E4 F4 G4 A4 B4 C5" names label="C major scale" caption="C major." />
+  <Staff client:visible keySig={-3} items="C4 D4 Eb4 F4 G4 Ab4 Bb4 C5" names label="C natural minor scale, with a key signature of three flats" caption="C minor: E♭, A♭ and B♭ are the lowered 3rd, 6th and 7th, and they're the three flats of its key signature." />
+  <Aside label="Borrowing">Because parallel keys share a tonic, songs often borrow from one while in the other, like a minor chord in a major song. A later chapter, on borrowed chords, is all about it.</Aside>
+</Section>
+
+<Section id="harmonic" title="Harmonic minor">
+  <p>Natural minor has a weakness. Its 7th note is a whole step below the tonic, so it doesn't pull home the way the leading tone does in major. The fix is to raise the 7th by a half step. That gives the <Term>harmonic minor</Term> scale. In A minor, G becomes <b>G♯</b>.</p>
+  <Staff client:visible items="A3 B3 C4 D4 E4 F4 G#4 A4" names label="A harmonic minor scale: A B C D E F G sharp A" caption="A harmonic minor. G♯ is written as an accidental: it isn't in the key signature." />
+  <p>It's called harmonic because the raised 7th is there for the chords: it turns the chord on the 5th note into a major chord that pulls strongly home. You'll see why in the chapters on harmony. Raising the 7th also leaves a gap of a step and a half between F and G♯, the sound many people hear as “exotic”.</p>
+</Section>
+
+<Section id="melodic" title="Melodic minor">
+  <p>That step-and-a-half gap is awkward to sing. <Term>Melodic minor</Term> smooths it out by raising the 6th as well as the 7th. In A minor: F♯ and G♯.</p>
+  <Staff client:visible items="A3 B3 C4 D4 E4 F#4 G#4 A4" names label="A melodic minor scale: A B C D E F sharp G sharp A" caption="A melodic minor, going up." />
+  <p>In classical music, melodic minor goes up this way and comes back down as natural minor, since a falling melody doesn't need the pull up to the tonic. In jazz, it's the same in both directions.</p>
+  <Try title="Compare all three">
+    <p class="prompt">Pick a root and switch between the three minor scales. Watch which notes change, and listen to the top of each scale.</p>
+    <ScaleExplorer client:visible types={['minor', 'harmonic', 'melodic']} initial="A" />
+  </Try>
+</Section>
