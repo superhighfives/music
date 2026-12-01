@@ -1,0 +1,50 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">So far every chord has been stacked from its root up. Real music rarely plays them that way. Pianists, guitarists and arrangers rearrange chord notes so that each part moves as little as possible from one chord to the next. That rearranging has two names: inversions, for which note is on the bottom, and voice leading, for how the notes move.</p>
+
+<Section id="inversions" title="Inversions">
+  <p>A C major chord is C, E and G in any order, in any octave. What changes the sound most is the <b>lowest</b> note, the bass. Each choice has a name:</p>
+  <ul>
+    <li><b>Root position:</b> the root in the bass. C E G.</li>
+    <li><b>First inversion:</b> the 3rd in the bass. E G C.</li>
+    <li><b>Second inversion:</b> the 5th in the bass. G C E.</li>
+  </ul>
+  <Progression client:visible chords={['C4+E4+G4', 'E4+G4+C5', 'G4+C5+E5']} names={['C', 'C/E', 'C/G']} beats={2} bpm={66} label="C major in root position, first inversion and second inversion" caption="One chord, three inversions. The same notes, a different bottom." />
+  <p>Root position sounds the most solid. First inversion is lighter and wants to move on. Second inversion is the least stable of the three; it often shows up on the way to somewhere else.</p>
+  <p>Seventh chords have four notes, so they have one more: <b>third inversion</b>, with the 7th in the bass.</p>
+  <Aside label="Slash chords">Chord charts show inversions with a slash: <b>C/E</b> means a C chord with E in the bass, and <b>G/B</b> means a G chord with B in the bass. The bass note doesn't even have to be in the chord: <b>D/C</b> is a D chord over a C bass. Classical musicians use small numbers instead, so first inversion is written I6 and second inversion I64.</Aside>
+</Section>
+
+<Section id="bass-lines" title="Inversions make bass lines">
+  <p>Play a progression with every chord in root position and the bass leaps around, from root to root. Inversions let it walk by step instead, while the chords above barely move.</p>
+  <Progression client:visible clef="grand" chords={['C3+E4+G4+C5', 'B2+D4+G4+B4', 'A2+C4+E4+A4', 'G2+C4+E4+A4', 'F2+C4+F4+A4']} names={['C', 'G/B', 'Am', 'Am/G', 'F']} beats={2} bpm={66} label="C, G over B, A minor, A minor over G, F: the bass walks down C, B, A, G, F" caption="The bass steps down C B A G F, one note at a time. Only two of the chords are in root position." />
+  <p>This descending line, or one like it, sits under a huge number of songs. It's one of the most useful things inversions do: they turn a list of chords into a melody in the bass.</p>
+</Section>
+
+<Section id="voice-leading" title="Voice leading">
+  <p>Think of each note of a chord as a separate singer: a <Term>voice</Term>. When the chord changes, each singer moves to a note of the new chord. <Term>Voice leading</Term> is the art of making those moves smooth. Two habits do most of the work:</p>
+  <ul>
+    <li><b>Keep common tones.</b> If the next chord shares a note, the voice singing it stays put.</li>
+    <li><b>Move to the nearest note.</b> Every other voice moves by the smallest step it can, often a half or whole step.</li>
+  </ul>
+  <p>Compare these two ways of playing I–IV–V–I in C:</p>
+  <Progression client:visible chords={['C4+E4+G4', 'F4+A4+C5', 'G4+B4+D5', 'C4+E4+G4']} names={['I', 'IV', 'V', 'I']} beats={2} bpm={76} label="I, IV, V, I in C with every chord in root position, all voices jumping together" caption="Every chord in root position: all three voices jump up together, then fall." />
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['I', 'IV', 'V', 'I']} beats={2} bpm={76} label="I, IV, V, I in C with smooth voice leading: each voice moves by step or stays" caption="With voice leading: C stays put for IV, and every voice moves to the nearest note of the next chord." />
+  <Big>Keep what you can. Move what you must, by the smallest step.</Big>
+  <p>The second version is easier to play, and it sounds more connected, like one piece of music instead of a list of chords. It's how pianists play chords, and how good string and vocal arrangements are written.</p>
+</Section>
+
+<Section id="rules" title="A few classic rules">
+  <p>Classical part writing adds some stricter rules. You don't need them to write songs, but they explain a lot of what sounds smooth:</p>
+  <ul>
+    <li><b>The 7th of a chord resolves down by step.</b> In G7 to C, the F falls to E.</li>
+    <li><b>The leading tone resolves up.</b> In V to I, the 7th note of the scale rises to the tonic.</li>
+    <li><b>Avoid parallel 5ths and octaves.</b> If two voices are a 5th or an octave apart, they shouldn't both move to another 5th or octave. They'd blur into one voice.</li>
+  </ul>
+  <Aside label="When to break it">Rock guitar breaks the last rule all the time. A power chord is just a root and a 5th, and sliding it around makes nothing but parallel 5ths. In that style, the blur is the point: it sounds like one huge, thick note.</Aside>
+</Section>
