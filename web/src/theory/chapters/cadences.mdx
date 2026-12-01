@@ -1,0 +1,49 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">Chords aren't just colors. Each one has a job: some feel like home, some lead away, and some build tension that has to be released. Knowing those jobs explains why some progressions feel inevitable, and the cadences at the ends of phrases are where that tension and release is clearest.</p>
+
+<Section id="function" title="Three jobs: tonic, predominant, dominant">
+  <p>Every diatonic chord does one of three jobs, called its <Term>function</Term>:</p>
+  <ul>
+    <li><b>Tonic</b>: home, rest, stability. Mainly <b>I</b>, but <b>vi</b> and <b>iii</b> share two of its notes and can stand in for it.</li>
+    <li><b>Predominant</b>: moving away from home, toward tension. <b>IV</b> and <b>ii</b>.</li>
+    <li><b>Dominant</b>: tension that wants to go home. <b>V</b> (especially V7) and <b>vii°</b>, which both hold the leading tone.</li>
+  </ul>
+  <p>Most progressions travel the same way around that circle:</p>
+  <Big>Tonic → predominant → dominant → tonic.</Big>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4', '|', 'C4+E4+G4', 'D4+F4+A4', 'B3+F4+G4', 'C4+E4+G4']} names={['I', 'IV', 'V', 'I', 'I', 'ii', 'V7', 'I']} beats={2} bpm={80} label="I, IV, V, I, then I, ii, V7, I in C major" caption="Two trips around: I–IV–V–I, then I–ii–V7–I. Home, away, tension, home." />
+  <p>Because chords with the same job can swap in for each other, the path has many versions. I–vi–IV–V starts with two tonic chords. ii–V–I, the backbone of jazz, uses ii as its predominant. The job stays the same even when the chord changes.</p>
+</Section>
+
+<Section id="cadences" title="Cadences: the punctuation of music">
+  <p>A <Term>cadence</Term> is the pair of chords at the end of a phrase. Like punctuation in a sentence, it tells you whether a thought is finished. There are four main kinds.</p>
+</Section>
+
+<Section id="authentic" title="Authentic: V to I">
+  <p>The <b>authentic cadence</b>, V to I, is the strongest ending in music. The leading tone rises to the tonic, the bass falls a 5th to the root, and everything settles. It's a period.</p>
+  <Progression client:visible chords={['C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['IV', 'V', 'I']} beats={[2, 2, 4]} bpm={72} label="IV, V, I in C major: an authentic cadence" caption="…V–I. Done." />
+  <Aside label="Perfect and imperfect">When V and I are both in root position and the melody ends on the tonic, it's a <b>perfect</b> authentic cadence, the most final of all. Change any of those and it's imperfect: still an ending, but a softer one.</Aside>
+</Section>
+
+<Section id="plagal" title="Plagal: IV to I">
+  <p>The <b>plagal cadence</b>, IV to I, is gentler. There's no leading tone pulling upward, just a warm slide home. It's the “A-men” at the end of many hymns, and it shows up at the end of rock and soul songs too.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'C4+E4+G4']} names={['I', 'IV', 'I']} beats={[2, 2, 4]} bpm={66} label="I, IV, I in C major: a plagal cadence" caption="IV–I: “A-men.”" />
+</Section>
+
+<Section id="half" title="Half: ending on V">
+  <p>A <b>half cadence</b> stops on V. It sounds unfinished, like a comma or a question. Often the next phrase starts the same way and ends with an authentic cadence, answering it.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', '|', 'C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['I', 'IV', 'V', 'I', 'IV', 'V', 'I']} beats={[2, 2, 4, 2, 2, 2, 2]} bpm={80} label="I, IV, V as a question, then I, IV, V, I as the answer" caption="A question that stops on V, then an answer that comes home." />
+</Section>
+
+<Section id="deceptive" title="Deceptive: V to vi">
+  <p>The <b>deceptive cadence</b> sets up V, so the ear expects I, and then goes to <b>vi</b> instead. Because vi shares two notes with I, it isn't wrong, just surprising, like a sentence that turns a corner. It's a favorite way to extend a phrase or to put off the final ending.</p>
+  <Progression client:visible chords={['C4+F4+A4', 'B3+D4+G4', 'C4+E4+A4', '|', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['IV', 'V', 'vi', 'IV', 'V', 'I']} beats={[2, 2, 4, 2, 2, 4]} bpm={72} label="IV, V, vi, a deceptive cadence, then IV, V, I" caption="V–vi: almost home. Then the real thing, V–I." />
+  <Try title="Hear the difference">
+    <p class="prompt">Play each cadence above and say the punctuation out loud: period, softer period, comma, surprise. Then listen for them in songs you know, at the end of each line of the verse and chorus.</p>
+  </Try>
+</Section>

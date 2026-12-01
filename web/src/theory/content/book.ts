@@ -1,3 +1,4 @@
+import { cadences } from './chapters/cadences'
 import { chordsInAKey } from './chapters/chords-in-a-key'
 import { intervals } from './chapters/intervals'
 import { inversions } from './chapters/inversions'
@@ -46,9 +47,8 @@ export const PARTS: Part[] = [
     title: 'Chords and harmony',
     level: 'Intermediate',
     blurb: 'Stacking notes into chords, and how chords pull towards each other.',
-    chapters: [triads, chordsInAKey, seventhChords, inversions],
+    chapters: [triads, chordsInAKey, seventhChords, inversions, cadences],
     planned: [
-      { title: 'Cadences and function', summary: 'Tonic, predominant, dominant: tension and release.' },
     ],
   },
   {
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Cadences and function close Part III: tonic, predominant and dominant, and the four cadences.'],
   ['2026-11-30', 'Inversions and voice leading: slash chords, walking bass lines, and smooth moves between chords.'],
   ['2026-11-30', 'Seventh chords: the five types, sevenths in a key, and why V7 pulls home.'],
   ['2026-11-30', 'Chords in a key: diatonic triads, Roman numerals, I IV V, and chords in minor.'],
