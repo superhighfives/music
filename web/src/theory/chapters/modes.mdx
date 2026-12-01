@@ -1,0 +1,72 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Staff } from '~/theory/components/Staff'
+import { Progression } from '~/theory/components/Progression'
+import { ScaleExplorer } from '~/theory/components/explorers'
+
+<p class="lede">Major and minor aren't the only choices. Between them, and beyond them, sit the modes: scales that share the major scale's notes but call a different note home. Each has its own color, from dreamy to bluesy to dark. Songwriters use them to escape the plain major-or-minor feel without leaving familiar chords behind.</p>
+
+<Section id="what" title="Same notes, new home">
+  <p>Play the white keys from C to C and you hear C major. Play the same keys from D to D and the music sounds different: minor-ish, but not quite. That's <b>D Dorian</b>. Start on each white key in turn and you get seven <Term>modes</Term>:</p>
+  <ul>
+    <li><b>C Ionian</b>: the major scale.</li>
+    <li><b>D Dorian</b></li>
+    <li><b>E Phrygian</b></li>
+    <li><b>F Lydian</b></li>
+    <li><b>G Mixolydian</b></li>
+    <li><b>A Aeolian</b>: natural minor.</li>
+    <li><b>B Locrian</b></li>
+  </ul>
+  <Staff client:visible items="D4 E4 F4 G4 A4 B4 C5 D5" names label="D Dorian: the white keys from D to D" caption="D Dorian: C major's notes, with D as home." />
+  <p>The notes are the same as C major, but the home note changes where the half steps fall, and that changes the color. To hear a mode properly, you need a drone or chord on its home note underneath; otherwise your ear drifts back to C.</p>
+</Section>
+
+<Section id="compare" title="Comparing modes to major and minor">
+  <p>An easier way to think of each mode is as a major or minor scale with <b>one note changed</b>. Built on the same tonic, C:</p>
+  <ul>
+    <li><b>Lydian</b>: major with a <b>raised 4th</b> (F♯). Bright and floating.</li>
+    <li><b>Mixolydian</b>: major with a <b>lowered 7th</b> (B♭). Bluesy, earthy, rock.</li>
+    <li><b>Dorian</b>: natural minor with a <b>raised 6th</b> (A, not A♭). Minor, but hopeful.</li>
+    <li><b>Phrygian</b>: natural minor with a <b>lowered 2nd</b> (D♭). Dark, tense, Spanish-sounding.</li>
+    <li><b>Locrian</b>: Phrygian with a lowered 5th too. So unstable that it's rarely used.</li>
+  </ul>
+  <p>Put them in order and each step lowers just one note:</p>
+  <Big>Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian: brightest to darkest.</Big>
+  <Try title="Hear each mode on one root">
+    <p class="prompt">Keep the root the same and switch modes. Find the one note that changes from major or minor, and listen for it.</p>
+    <ScaleExplorer client:visible types={['lydian', 'major', 'mixolydian', 'dorian', 'minor', 'phrygian', 'locrian']} initial="C" />
+  </Try>
+</Section>
+
+<Section id="dorian" title="Dorian: minor with a lift">
+  <p>Dorian's raised 6th turns the iv chord of a minor key into a major <b>IV</b>. In D Dorian, that's D minor to G major, and the two chords rocking back and forth are the classic Dorian sound. You can hear Dorian in “Scarborough Fair” and in Santana's “Oye Como Va”.</p>
+  <Progression client:visible chords={['D4+F4+A4+C5', 'D4+G4+B4', 'D4+F4+A4+C5', 'D4+G4+B4']} names={['i', 'IV', 'i', 'IV']} beats={4} bpm={96} time={[4, 4]} label="D minor 7, G, D minor 7, G: the Dorian i–IV" caption="Dm7 → G. The B in G major is Dorian's raised 6th." />
+</Section>
+
+<Section id="mixolydian" title="Mixolydian: major with an edge">
+  <p>Mixolydian's lowered 7th gives a major key the <b>♭VII</b> chord: B♭ in C. The I–♭VII move sounds confident and a little rough, and it's all over classic rock and folk.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'Bb3+D4+F4', 'C4+E4+G4', 'Bb3+D4+F4']} names={['I', '♭VII', 'I', '♭VII']} beats={4} bpm={104} time={[4, 4]} label="C, B flat, C, B flat: the Mixolydian I–flat VII" caption="C → B♭. No leading tone: B♭ takes its place." />
+  <Aside label="Mixolydian or borrowed?">The last chapter called ♭VII a borrowed chord. Both views are right. One ♭VII in a major song is borrowing. A song that sits on I and ♭VII, and never uses the major key's V, is Mixolydian.</Aside>
+</Section>
+
+<Section id="lydian" title="Lydian: major, floating">
+  <p>Lydian's raised 4th makes the chord on 2 major: <b>II</b>, D major in C. Play C and D over a C bass and it sounds weightless, wide-eyed, a little magical. Film composers reach for it for wonder and flight, and the theme from The Simpsons is in Lydian.</p>
+  <Progression client:visible clef="grand" chords={['C3+C4+E4+G4', 'C3+D4+F#4+A4', 'C3+C4+E4+G4', 'C3+D4+F#4+A4']} names={['I', 'II', 'I', 'II']} beats={4} bpm={80} time={[4, 4]} label="C, then D over C, twice: the Lydian I–II" caption="C → D/C. The F♯ is Lydian's raised 4th." />
+</Section>
+
+<Section id="phrygian" title="Phrygian: dark and Spanish">
+  <p>Phrygian's lowered 2nd sits just a half step above the tonic. The <b>♭II</b> chord, F major over E, slides down onto E minor with a dark, dramatic weight. It's the sound of flamenco and plenty of heavy metal.</p>
+  <Progression client:visible chords={['E4+G4+B4', 'F4+A4+C5', 'E4+G4+B4', 'F4+A4+C5', 'E4+G4+B4']} names={['i', '♭II', 'i', '♭II', 'i']} beats={[2, 2, 2, 2, 4]} bpm={88} label="E minor, F, E minor, F, E minor: the Phrygian i–flat II" caption="Em → F → Em. F sits a half step above home." />
+</Section>
+
+<Section id="keep-modal" title="Keeping it modal">
+  <p>Modes are fragile. D Dorian uses C major's notes, so if your chords drift to G7 and C, the ear decides you're in C major after all. To keep a mode sounding like itself:</p>
+  <ul>
+    <li><b>Keep returning to the tonic chord.</b> Let it be home, and stay there a while.</li>
+    <li><b>Lean on the special note</b>, and the chord that holds it: IV in Dorian, ♭VII in Mixolydian, II in Lydian, ♭II in Phrygian.</li>
+    <li><b>Avoid the V–I pull</b> of the major key that shares its notes. A drone or a two-chord vamp is often all you need.</li>
+  </ul>
+</Section>

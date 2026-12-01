@@ -9,6 +9,7 @@ import { majorScale } from './chapters/major-scale'
 import { melody } from './chapters/melody'
 import { meter } from './chapters/meter'
 import { minorScales } from './chapters/minor-scales'
+import { modes } from './chapters/modes'
 import { pentatonic } from './chapters/pentatonic'
 import { progressions } from './chapters/progressions'
 import { rhythm } from './chapters/rhythm'
@@ -60,9 +61,8 @@ export const PARTS: Part[] = [
     title: 'Theory for songwriting',
     level: 'Intermediate',
     blurb: 'The progressions, melodies and forms behind songs you know.',
-    chapters: [progressions, melody, songForm, borrowedChords],
+    chapters: [progressions, melody, songForm, borrowedChords, modes],
     planned: [
-      { title: 'Modes for songwriting', summary: 'Dorian, Mixolydian, Lydian: the color of each.' },
       { title: 'Syncopation and groove', summary: 'Off-beats, anticipation, swing and feel.' },
     ],
   },
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Modes for songwriting: Lydian to Locrian, and the chord that gives each mode away.'],
   ['2026-11-30', 'Borrowed chords: the minor iv, ♭VII, ♭VI–♭VII–I, and the Picardy third.'],
   ['2026-11-30', 'Song form: verses, choruses, bridges, AABA and strophic forms, and phrase lengths.'],
   ['2026-11-30', 'Writing melody: contour, steps and leaps, chord tones, motifs and question-and-answer phrases.'],
