@@ -1,6 +1,7 @@
 import { borrowedChords } from './chapters/borrowed-chords'
 import { cadences } from './chapters/cadences'
 import { chordsInAKey } from './chapters/chords-in-a-key'
+import { counterpoint } from './chapters/counterpoint'
 import { extendedChords } from './chapters/extended-chords'
 import { intervals } from './chapters/intervals'
 import { inversions } from './chapters/inversions'
@@ -75,9 +76,8 @@ export const PARTS: Part[] = [
     title: 'Advanced harmony',
     level: 'Advanced',
     blurb: 'Leaving the key and coming back: the tools of jazz, film and adventurous pop.',
-    chapters: [secondaryDominants, modulation, extendedChords, reharmonization],
+    chapters: [secondaryDominants, modulation, extendedChords, reharmonization, counterpoint],
     planned: [
-      { title: 'Counterpoint', summary: 'Independent lines that fit: species counterpoint for writers.' },
     ],
   },
 ]
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Counterpoint closes Part V, and the book: motion, consonance, species counterpoint and the suspension.'],
   ['2026-11-30', 'Reharmonization: one note under many chords, substitutions, the tritone sub, passing diminished chords and chromatic mediants.'],
   ['2026-11-30', 'Extended and altered chords: 9ths, 11ths and 13ths, voicing big chords, and altered dominants.'],
   ['2026-11-30', 'Modulation: closely related keys, pivot chords, direct shifts, the truck-driver’s change and common tones.'],

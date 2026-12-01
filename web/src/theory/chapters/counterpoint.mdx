@@ -1,0 +1,83 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">Most of this book has treated harmony as chords: blocks of notes that change together. Counterpoint looks at the same music another way, as several melodies happening at once. Each line should be worth singing on its own, and together they should make good harmony. It's the oldest discipline in Western music theory, and it still sharpens every bass line, countermelody and vocal harmony you write.</p>
+
+<Section id="what" title="Lines, not blocks">
+  <p><Term>Counterpoint</Term> means combining independent melodies. The word comes from the Latin <i>punctus contra punctum</i>, “point against point”: note against note. In a fugue by Bach, three or four lines weave around each other. In a pop song, it might be just two: the vocal and the bass, or the vocal and a string line answering it.</p>
+  <p>The goal is balance between two pulls. Each line should be <b>independent</b>, with its own shape and rhythm. But together they must <b>fit</b>, making consonant harmony at the important moments.</p>
+</Section>
+
+<Section id="motion" title="Four kinds of motion">
+  <p>When two voices move from one note to the next, they can relate in four ways:</p>
+  <ul>
+    <li><b>Parallel</b>: same direction, same interval. Two voices in 3rds, moving together.</li>
+    <li><b>Similar</b>: same direction, different intervals.</li>
+    <li><b>Contrary</b>: opposite directions. One rises, the other falls.</li>
+    <li><b>Oblique</b>: one voice moves while the other holds still.</li>
+  </ul>
+  <Progression client:visible chords={['C4+E4', 'D4+F4', 'E4+G4', '|', 'C4+C5', 'D4+B4', 'F4+A4', '|', 'G4+C5', 'A4+C5', 'B4+C5']} names={['3', '3', '3', '8', '6', '3', '4', '3', '2']} beats={1} bpm={76} label="Three short examples: parallel thirds, contrary motion, and oblique motion over a held C" caption="Parallel 3rds, then contrary motion, then oblique: the top C holds while the lower voice climbs." />
+  <p>Parallel 3rds and 6ths sound sweet, but voices moving in parallel start to sound like one thick voice. <b>Contrary motion</b> makes them sound most independent, which is why good bass lines so often move against the melody.</p>
+</Section>
+
+<Section id="consonance" title="Consonance and dissonance">
+  <p>Counterpoint sorts intervals by how stable they sound:</p>
+  <ul>
+    <li><b>Perfect consonances</b>: unison, 5th and octave. Very stable, almost hollow.</li>
+    <li><b>Imperfect consonances</b>: 3rds and 6ths. Stable and full; the backbone of two-part writing.</li>
+    <li><b>Dissonances</b>: 2nds, 7ths and the tritone. In two-voice writing, a 4th above the bass counts as dissonant too.</li>
+  </ul>
+  <p>Dissonance isn't bad. It's tension. Counterpoint is mostly the craft of deciding where tension goes and how it resolves.</p>
+</Section>
+
+<Section id="species" title="Species counterpoint">
+  <p>In 1725, Johann Joseph Fux published a textbook that taught counterpoint in five stages, called <Term>species</Term>. Each adds one new freedom against a fixed melody in long notes, the <b>cantus firmus</b>. Composers from Haydn to Beethoven learned from it, and many still do.</p>
+  <ol>
+    <li><b>First species</b>: one note against one.</li>
+    <li><b>Second species</b>: two notes against one. Dissonance is allowed on the weaker note, as a passing tone.</li>
+    <li><b>Third species</b>: four notes against one, with more kinds of passing and neighbor notes.</li>
+    <li><b>Fourth species</b>: notes tied over the beat, making suspensions.</li>
+    <li><b>Fifth species</b>: all of the above, freely mixed. This is “florid” counterpoint, close to real music.</li>
+  </ol>
+</Section>
+
+<Section id="first-species" title="First species: note against note">
+  <p>First species looks simple, but its rules capture most of what makes two lines sound good together:</p>
+  <ul>
+    <li>Use only <b>consonances</b>.</li>
+    <li><b>Start and end</b> on a perfect consonance: an octave or unison.</li>
+    <li>In between, favor <b>3rds and 6ths</b>.</li>
+    <li>Prefer <b>contrary motion</b>, and never move in <b>parallel 5ths or octaves</b>.</li>
+    <li>Approach the final note <b>by step</b> in both voices, usually with the leading tone rising to the tonic.</li>
+  </ul>
+  <Progression client:visible chords={['C4+C5', 'D4+B4', 'F4+A4', 'E4+G4', 'D4+B4', 'C4+C5']} names={['8', '6', '3', '3', '6', '8']} beats={2} bpm={66} label="A first species counterpoint in C: the lower line C D F E D C, the upper line C B A G B C" caption="The lower line is the cantus firmus; the upper line answers it. Octave, 6th, 3rd, 3rd, 6th, octave: mostly contrary motion, ending B up to C." />
+  <Big>Start perfect, live in 3rds and 6ths, move against each other, end perfect.</Big>
+</Section>
+
+<Section id="suspension" title="The suspension">
+  <p>Fourth species introduces the most expressive device in counterpoint: the <Term>suspension</Term>. A note is held over while the harmony changes under it, so it clashes. Then it falls a step to resolve. There are three stages:</p>
+  <ol>
+    <li><b>Preparation</b>: the note sounds as a consonance.</li>
+    <li><b>Suspension</b>: it holds while the bass or chord changes, now dissonant.</li>
+    <li><b>Resolution</b>: it steps down to a consonance.</li>
+  </ol>
+  <Progression client:visible chords={['C4+F4+A4', 'C4+F4+G4', 'C4+E4+G4']} names={['F', 'Csus4', 'C']} beats={[2, 2, 4]} bpm={60} label="F major, then C with F held over as a suspended 4th, then F falling to E: a 4–3 suspension" caption="F sounds in the F chord, holds into the C chord as a 4th, then sinks to E, the 3rd: a 4–3 suspension." />
+  <p>You met this sound in the triads chapter as the sus4 chord. In counterpoint, the dissonance is prepared and resolved, which makes it feel like a sigh rather than a color.</p>
+</Section>
+
+<Section id="for-writers" title="Counterpoint for songwriters">
+  <p>You don't need to write fugues to use counterpoint. A few habits go a long way:</p>
+  <ul>
+    <li><b>Write the bass against the melody.</b> When the melody climbs, let the bass fall. When the melody holds, let the bass move.</li>
+    <li><b>Give countermelodies their own rhythm.</b> A string or synth line works best when it moves in the gaps of the vocal, like call and response.</li>
+    <li><b>Check the outer voices.</b> The top line and the bass line are what the ear follows most. Look for parallel 5ths and octaves between them, and for places where contrary motion would help.</li>
+  </ul>
+  <Aside label="Breaking the rules">Fux's rules describe one style, the vocal music of the 1500s. Later music bends them all the time. Learn them as a way to hear what makes lines independent, then break them on purpose.</Aside>
+  <Try title="Write a line">
+    <p class="prompt">Take the lower line from the first species example, C D F E D C. Write your own upper line, one note against each, using only 3rds, 6ths and octaves. Start and end on C, and move against the lower line as often as you can.</p>
+  </Try>
+</Section>
