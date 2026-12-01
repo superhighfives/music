@@ -40,6 +40,7 @@ export function shortTool(name: string): string {
   if (name.startsWith('Soundtoys')) return 'Soundtoys'
   if (name.startsWith('Extensions')) return 'Extensions'
   if (name.startsWith('Synplant')) return 'Synplant 2'
+  if (name.startsWith('Arturia')) return 'V Collection'
   if (name.startsWith('Chord-O-Mat')) return 'Chord-O-Mat'
   return name
 }

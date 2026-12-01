@@ -205,6 +205,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         lessons: ['sound.comp', 'sound.saturation', 'drums.glue', 'mix.vocal'],
       },
       {
+        name: 'Arturia V Collection 11 Pro',
+        what: '45 classic synths, keys and organs. Analog Lab Pro browses all their presets in one place.',
+        learn: [
+          'Find a pad in Analog Lab Pro, then open it in its own instrument and change one thing: the filter cutoff or the release.',
+          'Play the same chord progression on Jup-8 V, CS-80 V and Prophet-5 V, and keep the one that fits the track.',
+          'Play Stage-73 V through Soundtoys Tremolator, then compare it with the Vibrato on its own Suitcase model.',
+        ],
+        lessons: ['scapes.map', 'scapes.textures', 'scapes.bass', 'scapes.live'],
+      },
+      {
         name: 'Synplant 2 and PhenoType',
         what: 'Genopatch turns a sample into a playable patch. PhenoType makes one from a text prompt.',
         learn: [

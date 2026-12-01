@@ -1,3 +1,4 @@
+import { ARTURIA } from './arturia'
 import { EXTENSIONS_DB } from './extensions'
 import { FABFILTER } from './fabfilter'
 import { GEAR } from './gear'
@@ -19,6 +20,7 @@ export const ENTRIES: Entry[] = [
   ...STYLES,
   ...SOUNDTOYS,
   ...FABFILTER,
+  ...ARTURIA,
   ...LIVE_INSTRUMENTS,
   ...LIVE_FX_SPACE,
   ...LIVE_FX_TONE,

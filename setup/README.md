@@ -73,6 +73,7 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 | Soundtoys 5.5 bundle (23 plugins, incl. SuperPlate and SpaceBlender) | soundtoys.com account; activate in iLok License Manager |
 | FabFilter Saturn 2, Timeless 3, Twin 3, Volcano 3 | fabfilter.com account; enter each key on first open |
 | FabFilter Saturn, Timeless 2, Twin 2, Volcano 2 (legacy, optional) | Same licence. Install only to open older sets that use them. fabfilter.com/support/downloads |
+| Arturia V Collection 11 Pro (45 instruments + Analog Lab Pro) | arturia.com account; install and activate in Arturia Software Center. Steps below |
 | Synplant 2 + PhenoType | soniccharge.com account; authorise in Sonic Charge Authenticator. Install with [`scripts/install-synplant.sh`](scripts/install-synplant.sh) |
 | Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app` and the standalone `MRT2.app` to /Applications before first open (earlier builds shipped separate `MRT2 - Collider.app` and `MRT2 - Jam.app`); opening the AU app once registers the plugin. It shows in Live under Plug-Ins → AUv3 → Google. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. The Mini's base M4 runs the small model; first launch downloads its weights (about 450 MB) |
 | Goodhertz LA-210 | Free, from [goodhertz.com/la-210](https://goodhertz.com/la-210); needs a Goodhertz account. Still in beta |
@@ -87,6 +88,22 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 | Circle of Fifth | user.soundmanufacture.net (same account as Chord-O-Mat). Same Max MIDI Effect folder. The zip holds 1.0.0 and 1.0.1; if the circle draws offset, try the other |
 | Own extensions: ambient, chords, progressive, reverse-midi | [Releases](https://github.com/superhighfives/music/releases); drag the `.ablx` onto Settings → Extensions |
 
+### Arturia V Collection
+
+Arturia's instruments install through Arturia Software Center (ASC), not
+`install-pkgs.sh`.
+
+1. Install ASC with `brew install --cask arturia-software-center`, or download
+   it from [arturia.com/technology/asc](https://www.arturia.com/technology/asc).
+2. Sign in with the arturia.com account that holds V Collection 11 Pro.
+3. In ASC's Preferences → Advanced, turn on VST3 and AU, and turn off VST2 and
+   AAX. Sets use VST3, as in System above.
+4. Before the first install, check where ASC puts content. Presets and sounds
+   have their own path, apart from the plug-in folders.
+5. Activate V Collection 11 Pro, then install the instruments. Install only the
+   ones you use if disk space is short.
+6. Click **Rescan** in Live's Plug-Ins settings and wait for the scan to finish.
+
 ### Gotchas
 
 - **A Live beta update starts a fresh preferences folder.** It brings Control
@@ -100,6 +117,9 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 - **Synplant won't install from the 2024.08.30 bundle.** Its postinstall script
   fails its own MD5 check and macOS rolls everything back. The workaround is at
   the top of `scripts/install-synplant.sh`.
+- **ASC can install formats you turned off.** Users report VST2 bundles after a
+  reinstall with VST2 unchecked. Live ignores them while VST2 is off, so leave
+  them.
 - **A plugin installed by hand doesn't appear.** Refresh macOS's Audio Unit
   cache with `killall -9 AudioComponentRegistrar`, then click **Rescan** in Live's
   Plug-Ins settings.

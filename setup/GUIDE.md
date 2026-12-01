@@ -15,6 +15,7 @@ First written 15 November 2026 as a claude.ai doc; moved here and updated
 | Synplant 2 with the free PhenoType add-on | Genopatch turns a sample into a patch; PhenoType makes one from a text prompt |
 | Soundtoys 5.5 | All 23 plugins. Crystallizer, EchoBoy, SuperPlate and SpaceBlender give raw AI texture character |
 | FabFilter Saturn 2, Timeless 3, Twin 3, Volcano 3 | Saturn for warmth and multiband drive, Timeless for delay textures, Volcano for moving filters, Twin for synth layers |
+| Arturia V Collection 11 Pro | 45 classic synths, keys and organs, from Mini V and CS-80 V to Mellotron V and Stage-73 V. Analog Lab Pro browses every preset in one place |
 | Goodhertz LA-210 (free, beta) | Color in one plugin: opto compression, soft clipping and a cassette tape model |
 | iZotope Ozone 12 Elements | Mastering: Master Assistant builds an editable chain to start from |
 | iZotope RX 12 Standard | Repair: noise, hum, clicks, clipping and room sound, plus the spectral editor |
