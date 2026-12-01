@@ -1,0 +1,41 @@
+---
+title: "Generative drums with MIDI Tools"
+---
+
+<p>Live 12's MIDI Tools can write a first draft of a beat. Treat what they make as a sketch: generate, keep the bars you like, then edit them by hand. They work in any Drum Rack clip, from the Generate and Transform panels in Clip View.</p>
+<Sheet head="Generate" sub="Select a bar in a Drum Rack clip first">
+  <Row>
+    <Cell l="Rhythm" tone="lit">One pad at a time</Cell>
+    <Cell l="Steps" num>16</Cell>
+    <Cell l="Step Duration" num>1/16</Cell>
+    <Cell l="Turn">Density, then Pattern</Cell>
+  </Row>
+  <Row>
+    <Cell l="Euclidean" tone="lit">Up to four pads at once</Cell>
+    <Cell l="Voices">Kick, snare, hat, perc</Cell>
+    <Cell l="Rotation">Offsets each voice</Cell>
+    <Cell l="Sound">Rolling, polyrhythmic</Cell>
+  </Row>
+  <Row>
+    <Cell l="Seed" tone="lit">Random notes in a range</Cell>
+    <Cell l="Pitch Range" span={2}>Only the percussion pads</Cell>
+    <Cell l="Velocity Range" num>30 – 80</Cell>
+  </Row>
+</Sheet>
+<Sheet head="Transform" sub="Select notes first">
+  <Row>
+    <Cell l="Recombine" tone="lit">Dimension: Position or Velocity</Cell>
+    <Cell l="Shuffle">New order on each Apply</Cell>
+    <Cell l="Rotation Steps">Shifts the pattern</Cell>
+    <Cell l="Ornament">Flams on snares</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Write the kick with Rhythm.</b> Set Pitch to the kick pad, then turn Density until it feels right. Deselect the notes before you set Pitch to the next pad.</div></li>
+  <li><div><b>Layer percussion with Euclidean.</b> Give each voice its own pad, then move its Rotation slider so the hits fall in different places.</div></li>
+  <li><div><b>Fill the gaps with Seed.</b> Limit Pitch Range to shakers and rims, and keep velocities low so they sit behind the main beat.</div></li>
+  <li><div><b>Make variations with Recombine.</b> Duplicate the clip, select the hats, and set Dimension to Velocity. Shuffle moves the accents but keeps the rhythm.</div></li>
+  <li><div><b>Edit by hand.</b> Keep the kick and snare where the song needs them, and let the generated parts move around them.</div></li>
+</Steps>
+<Note label="Undo is your friend.">Auto Apply is on by default, so notes change as you turn a control. Generated notes replace any notes they overlap. If you lose something, press Undo.</Note>
+<Task>Generate eight one-bar clips from the same settings, pressing Apply each time. Keep the two best, and use one as the verse beat and one as the chorus.</Task>

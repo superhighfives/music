@@ -1,0 +1,49 @@
+---
+title: "Three ways to make a loop"
+---
+
+<p>You don't need a drum plug-in to make loops. Live gives you three ways to start one: draw it, chop it from a recording, or turn a tapped rhythm into notes. All three end in the same place, a Drum Rack clip you can edit.</p>
+<Sheet head="Program it" sub="Drum Rack clip · one bar">
+  <Row>
+    <Cell l="Kick" num>Beats 1 and 3</Cell>
+    <Cell l="Snare" num>Beats 2 and 4</Cell>
+    <Cell l="Hats" num>Every ⅛</Cell>
+    <Cell l="Grid" num>1/16</Cell>
+  </Row>
+  <Row>
+    <Cell l="Hat velocity" num tone="lit">Down 100 · up 60</Cell>
+    <Cell l="Ghost snares" num>20 – 40</Cell>
+    <Cell l="Groove" span={2}>Groove Pool · Base 1/16 · Timing 50–60%</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Draw the skeleton:</b> kick, snare and hats from the table above. Loop one bar and leave it playing while you work.</div></li>
+  <li><div><b>Shape it with velocity.</b> Loud hats on the beat, quiet ones between. Add one or two very quiet snares just before a backbeat. Velocity, more than new notes, is what makes a loop feel played.</div></li>
+  <li><div><b>Add swing.</b> Drag a groove from the browser onto the clip and raise Timing in the Groove Pool. Press Commit when you like it: Live moves the notes, so you can edit the result.</div></li>
+</Steps>
+<Sheet head="Slice a break" sub="Audio clip → right-click → Slice to New MIDI Track">
+  <Row>
+    <Cell l="Slice by" tone="lit">Transient, or 1/16 for a tight break</Cell>
+    <Cell l="Preset">Built-in Slicing preset</Cell>
+    <Cell l="Limit" num>128 slices</Cell>
+    <Cell l="Result">Drum Rack + MIDI clip</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Warp the loop first</b> so it plays in time at your tempo. Then right-click the clip and choose Slice to New MIDI Track.</div></li>
+  <li><div><b>Read the staircase.</b> Live puts each slice on its own pad, and writes a clip with one note per slice, rising step by step. It plays the break back in its original order.</div></li>
+  <li><div><b>Rearrange the notes.</b> Move a snare slice to a new beat, repeat a kick, delete a fill. Each note is still one hit of the original drummer.</div></li>
+</Steps>
+<Note label="Chopping, not resampling.">Resampling records audio again, through effects, onto a new track. Slicing cuts the audio you already have into hits you can replay. You can do both: resample a sliced beat through EchoBoy, then slice the result again.</Note>
+<Sheet head="Convert a rhythm" sub="Audio clip → right-click → Convert Drums to New MIDI Track">
+  <Row>
+    <Cell l="Source" span={2}>Tapping, beatboxing, or a drum loop</Cell>
+    <Cell l="Detects" span={2} tone="lit">Kick, snare and hi-hat</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Record the idea</b> into your laptop mic: tap a desk for kicks, click your tongue for snares, hiss for hats.</div></li>
+  <li><div><b>Check the transients</b> in Clip View before you convert. Live places a note at each one, so move or delete any that are wrong.</div></li>
+  <li><div><b>Convert it.</b> The new track has a Drum Rack, with the notes on its kick, snare and hat pads. Swap the sounds for your own kit.</div></li>
+</Steps>
+<Task>Make the same one-bar beat three ways: drawn, sliced from a break, and converted from a recording of you tapping. Keep the best parts of each in one clip.</Task>

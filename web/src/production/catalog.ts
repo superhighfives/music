@@ -197,13 +197,16 @@ export const THEMES: Theme[] = [
     "name": "Drums & groove",
     "blurb": "A kit that sits inside the mix: tuned kicks, grainy snares, hats from noise, and swing.",
     "planned": [
-      "Pop drums: programming a chorus that lifts",
-      "Generative drums with MIDI Tools: Euclidean, Seed, Recombine"
+      "Pop drums: programming a chorus that lifts"
     ],
     "lessons": [
       {
         "id": "rack",
         "title": "The rack"
+      },
+      {
+        "id": "loops",
+        "title": "Three ways to make a loop"
       },
       {
         "id": "kick",
@@ -212,6 +215,10 @@ export const THEMES: Theme[] = [
       {
         "id": "grain",
         "title": "Snares and hats from noise"
+      },
+      {
+        "id": "generate",
+        "title": "Generative drums with MIDI Tools"
       },
       {
         "id": "glue",
