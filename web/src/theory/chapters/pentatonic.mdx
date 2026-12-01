@@ -1,0 +1,40 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Keyboard } from '~/theory/components/Keyboard'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">Some of the most-played melodies in the world use only five notes. Folk songs, rock guitar solos, blues, children's songs and traditional music from Scotland to China lean on the same small scale. It's the pentatonic scale, and its secret is the notes it leaves out.</p>
+
+<Section id="major" title="Major pentatonic">
+  <p>A <Term>pentatonic</Term> scale has five notes in each octave. The most common one, <b>major pentatonic</b>, is a major scale with two notes removed: the <b>4th</b> and the <b>7th</b>.</p>
+  <Big>Major pentatonic: 1, 2, 3, 5, 6.</Big>
+  <Progression client:visible chords={['C4', 'D4', 'E4', 'G4', 'A4', 'C5']} names={['1', '2', '3', '5', '6', '1']} beats={1} bpm={100} label="C major pentatonic: C D E G A C" caption="C major pentatonic: C D E G A, with no F and no B." />
+  <p>Why those two? In a major scale, the 4th sits a half step above the 3rd, and the 7th a half step below the tonic. Those half steps are where notes rub against each other. Take them out and every step in the scale is a whole step or a step and a half. Nothing clashes, so almost any order of notes sounds like a tune.</p>
+</Section>
+
+<Section id="black-keys" title="Five black keys">
+  <p>You've already seen a pentatonic scale on the keyboard. The five black keys, the group of two and the group of three, are one: G♭ major pentatonic.</p>
+  <Try title="Play only the black keys">
+    <p class="prompt">Play any black keys, in any order, at any speed. Try to make it sound wrong. It's hard.</p>
+    <Keyboard client:visible from={60} to={83} names="none" marks={{ 61: { tone: 'lit' }, 63: { tone: 'lit' }, 66: { tone: 'lit' }, 68: { tone: 'lit' }, 70: { tone: 'lit' }, 73: { tone: 'lit' }, 75: { tone: 'lit' }, 78: { tone: 'lit' }, 80: { tone: 'lit' }, 82: { tone: 'lit' } }} label="Keyboard with every black key lit: a G flat major pentatonic scale" caption="Every black key, lit. Together they make a pentatonic scale." />
+  </Try>
+</Section>
+
+<Section id="minor" title="Minor pentatonic">
+  <p><b>Minor pentatonic</b> does the same thing to natural minor. It leaves out the <b>2nd</b> and the <b>6th</b>, the two notes that sit a half step from a neighbor in minor.</p>
+  <Big>Minor pentatonic: 1, ♭3, 4, 5, ♭7.</Big>
+  <Progression client:visible chords={['A3', 'C4', 'D4', 'E4', 'G4', 'A4']} names={['1', '♭3', '4', '5', '♭7', '1']} beats={1} bpm={100} label="A minor pentatonic: A C D E G A" caption="A minor pentatonic: A C D E G." />
+  <p>Look closely: A minor pentatonic uses exactly the same five notes as C major pentatonic. Just like A minor and C major, they're relatives. The notes are the same; what changes is which one feels like home. Minor pentatonic is the scale behind a huge share of rock and blues guitar solos.</p>
+</Section>
+
+<Section id="blues" title="The blues scale and the blue note">
+  <p>Add one note to minor pentatonic, the <b>♭5</b>, and you get the <Term>blues scale</Term>. In A, the new note is E♭, squeezed between D and E.</p>
+  <Big>Blues scale: 1, ♭3, 4, ♭5, 5, ♭7.</Big>
+  <Progression client:visible chords={['A3', 'C4', 'D4', 'Eb4', 'E4', 'G4', 'A4']} names={['1', '♭3', '4', '♭5', '5', '♭7', '1']} beats={1} bpm={100} label="A blues scale: A C D E flat E G A" caption="The A blues scale. E♭ is the blue note." />
+  <p>The ♭5 is the <Term>blue note</Term>. On its own it sounds tense, even wrong. It works best in passing: slide from D through E♭ to E, or bend up toward it and let go. That tension, and the slide out of it, is much of the sound of the blues.</p>
+  <Progression client:visible chords={['A3', 'C4', 'D4', 'Eb4', 'E4', 'G4', 'E4', 'Eb4', 'D4', 'C4', 'A3']} beats={[0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 2]} bpm={96} label="A short blues phrase: up the A blues scale to G and back down to A" caption="A short phrase: the blue note slides between D and E on the way up and the way down." />
+  <Aside label="Blue notes beyond the ♭5">Singers and guitarists also bend the ♭3 and ♭7 slightly, landing between the minor and major versions. A piano can't play between its keys, so the blues scale writes down the closest notes it can.</Aside>
+</Section>
