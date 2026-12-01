@@ -1,0 +1,66 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Staff } from '~/theory/components/Staff'
+import { Progression } from '~/theory/components/Progression'
+import { ChordExplorer } from '~/theory/components/explorers'
+
+<p class="lede">Play three notes at once and you have a chord. Not any three notes sound good together, though. The chords that most music is built on follow one simple recipe: stack 3rds. This chapter builds the four triads that recipe gives you, and shows how one note can turn a chord from bright to dark.</p>
+
+<Section id="stacking" title="Stacking 3rds">
+  <p>A <Term>chord</Term> is three or more notes played together. The most common kind is a <Term>triad</Term>: a note, the note a 3rd above it, and the note a 3rd above that.</p>
+  <ul>
+    <li>The bottom note is the <b>root</b>. It names the chord.</li>
+    <li>The middle note is the <b>3rd</b>, a 3rd above the root.</li>
+    <li>The top note is the <b>5th</b>, a 5th above the root.</li>
+  </ul>
+  <p>Spelling a triad means skipping every other letter: C E G, D F A, E G B. On the staff, a triad in this order sits on three lines in a row, or three spaces in a row, stacked like a snowman.</p>
+  <Staff client:visible items="C4+E4+G4 D4+F4+A4 E4+G4+B4 F4+A4+C5 G4+B4+D5" names={false} label="Triads on C, D, E, F and G, each three notes stacked in 3rds" caption="Triads on C, D, E, F and G. Every one sits line-line-line or space-space-space. Click one to hear it." />
+</Section>
+
+<Section id="major-minor" title="Major and minor triads">
+  <p>Those triads don't all sound the same, because 3rds come in two sizes: major (4 half steps) and minor (3). The order of the two 3rds decides the chord's quality.</p>
+  <ul>
+    <li>A <b>major triad</b> has a major 3rd on the bottom and a minor 3rd on top: <b>4 + 3</b>. C E G.</li>
+    <li>A <b>minor triad</b> has a minor 3rd on the bottom and a major 3rd on top: <b>3 + 4</b>. C E♭ G.</li>
+  </ul>
+  <p>In both, the root and 5th are a perfect 5th apart. Only the 3rd moves, by one half step. That single note is the difference between bright and dark.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+Eb4+G4', 'A3+C4+E4', 'A3+C#4+E4']} names={['C', 'Cm', 'Am', 'A']} beats={2} bpm={66} label="C major, C minor, A minor, A major" caption="C major to C minor, then A minor to A major. Each pair moves only the 3rd." />
+</Section>
+
+<Section id="dim-aug" title="Diminished and augmented triads">
+  <p>Two more stacks are possible. Use the same size of 3rd twice and you get the two other triads:</p>
+  <ul>
+    <li>A <b>diminished triad</b> stacks two minor 3rds: <b>3 + 3</b>. C E♭ G♭. The 5th shrinks to a tritone, and the chord sounds tense, as if it needs to move.</li>
+    <li>An <b>augmented triad</b> stacks two major 3rds: <b>4 + 4</b>. C E G♯. The 5th stretches, and the chord sounds dreamy and unsettled.</li>
+  </ul>
+  <Big>Major 4 + 3. Minor 3 + 4. Diminished 3 + 3. Augmented 4 + 4.</Big>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+Eb4+G4', 'C4+Eb4+Gb4', 'C4+E4+G#4']} names={['C', 'Cm', 'C°', 'C+']} beats={2} bpm={66} label="The four triads on C: major, minor, diminished, augmented" caption="All four triads on C." />
+  <Try title="Build any triad">
+    <p class="prompt">Pick a root and a quality. Watch which notes move, and listen to how each one feels.</p>
+    <ChordExplorer client:visible />
+  </Try>
+</Section>
+
+<Section id="symbols" title="Chord symbols">
+  <p>Lead sheets and chord charts name chords with short symbols written above the music:</p>
+  <ul>
+    <li><b>C</b>: a letter on its own means a major triad.</li>
+    <li><b>Cm</b> (or C min, C−): minor.</li>
+    <li><b>C°</b> (or Cdim): diminished.</li>
+    <li><b>C+</b> (or Caug): augmented.</li>
+  </ul>
+  <Aside label="Spell with letters">When you build a triad from a symbol, keep to every other letter, then fix the sizes with sharps and flats. E major is E G♯ B, not E A♭ B: the 3rd of E has to be some kind of G.</Aside>
+</Section>
+
+<Section id="sus" title="Suspended chords">
+  <p>One more chord shows up everywhere in pop and rock, even though it isn't a triad in the strict sense. Take a triad and replace its 3rd with the note above or below:</p>
+  <ul>
+    <li><b>sus4</b>: the 3rd becomes the 4th. Csus4 is C F G.</li>
+    <li><b>sus2</b>: the 3rd becomes the 2nd. Csus2 is C D G.</li>
+  </ul>
+  <p>With no 3rd, a <Term>suspended</Term> chord is neither major nor minor. It sounds open and unfinished, and the classic move is to let the 4th fall back to the 3rd.</p>
+  <Progression client:visible chords={['C4+F4+G4', 'C4+E4+G4', 'C4+D4+G4', 'C4+E4+G4']} names={['Csus4', 'C', 'Csus2', 'C']} beats={2} bpm={66} label="Csus4 resolving to C, then Csus2 resolving to C" caption="A sus chord, then the triad it leans toward." />
+</Section>
