@@ -1,0 +1,44 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">V7 to I is the strongest pull in music. Secondary dominants take that pull and lend it to other chords in the key. They're the first step beyond the seven diatonic chords, and they explain most of the unexpected sharps and flats you'll see in chord charts.</p>
+
+<Section id="idea" title="A dominant for any chord">
+  <p>In C major, G7 pulls to C because G7 is the dominant 7th of C. But every major and minor chord in the key could have a dominant of its own. Play the dominant 7th of a chord just before it, and for a moment that chord sounds like home. That borrowed dominant is a <Term>secondary dominant</Term>, and making a chord sound like a temporary tonic is called <Term>tonicization</Term>.</p>
+  <Big>A secondary dominant is the V7 of a chord other than I.</Big>
+  <p>It's written with a slash: <b>V7/V</b> means “the V7 of V”, read “five seven of five”.</p>
+</Section>
+
+<Section id="five-of-five" title="V of V">
+  <p>The most common secondary dominant is the V of V. In C, V is G. The V7 of G is D7: D F♯ A C. That F♯ isn't in C major; it's the leading tone of G, and it pulls up into the G chord.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+D4+F#4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['I', 'V7/V', 'V', 'I']} beats={4} bpm={84} time={[4, 4]} label="C, D7, G, C: I, V7 of V, V, I" caption="C → D7 → G → C. F♯ steps up to G, and C steps down to B." />
+  <p>Compare it with the plain diatonic version, using ii (Dm) instead. The chords have the same root, but Dm's F is softer. D7's F♯ gives the move to G an extra push.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+D4+F4+A4', 'B3+D4+G4', 'C4+E4+G4']} names={['I', 'ii7', 'V', 'I']} beats={4} bpm={84} time={[4, 4]} label="C, D minor 7, G, C: I, ii7, V, I" caption="The same path with ii7: smoother, less urgent." />
+</Section>
+
+<Section id="all" title="Every secondary dominant in a key">
+  <p>Each major or minor chord of a major key can have its own dominant: a dominant 7th built a perfect 5th above it. In C major:</p>
+  <ul>
+    <li><b>V7/ii</b>: A7 → Dm. The C♯ leads to D.</li>
+    <li><b>V7/iii</b>: B7 → Em. The D♯ leads to E.</li>
+    <li><b>V7/IV</b>: C7 → F. The B♭ pulls down to A.</li>
+    <li><b>V7/V</b>: D7 → G. The F♯ leads to G.</li>
+    <li><b>V7/vi</b>: E7 → Am. The G♯ leads to A.</li>
+  </ul>
+  <p>There's no V of vii°. A diminished chord is too unstable to sound like home, even for a moment.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'B3+D4+E4+G#4', 'C4+E4+A4', 'C4+F4+A4', 'B3+D4+G4']} names={['I', 'V7/vi', 'vi', 'IV', 'V']} beats={4} bpm={88} time={[4, 4]} label="C, E7, A minor, F, G: I, V7 of vi, vi, IV, V" caption="I → V7/vi → vi. E7's G♯ makes the move to Am feel like a small arrival. This one is very common in pop." />
+  <Aside label="How to spot one">In a chord chart, look for a major or dominant 7th chord that isn't in the key, followed by a chord a 5th below it. E7 in C major, then Am: that's V7/vi. The out-of-key note, G♯, is the leading tone of the chord that follows.</Aside>
+</Section>
+
+<Section id="chains" title="Chains of dominants">
+  <p>A secondary dominant can resolve to another dominant, which resolves to another, all the way home. Each chord's root falls a 5th to the next:</p>
+  <Progression client:visible chords={['B3+D4+E4+G#4', 'A3+C#4+E4+G4', 'A3+C4+D4+F#4', 'G3+B3+D4+F4', 'G3+C4+E4']} names={['E7', 'A7', 'D7', 'G7', 'C']} beats={4} bpm={104} time={[4, 4]} label="E7, A7, D7, G7, C: a chain of dominants falling in fifths" caption="E7 → A7 → D7 → G7 → C. Each chord is the V7 of the next." />
+  <p>Each step is a little V7–I, but the I turns out to be another V7, so the tension keeps going until the real tonic. Ragtime, early jazz, swing and barbershop quartets all lean on these chains.</p>
+  <Try title="Add one to a song">
+    <p class="prompt">Take I–vi–IV–V in C (C Am F G) and change one chord: play E7 just before Am, or D7 just before G. Then try both. Listen to how each target chord lands harder.</p>
+  </Try>
+</Section>
