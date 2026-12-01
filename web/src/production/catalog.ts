@@ -269,6 +269,20 @@ export const RECIPES: Recipe[] = [
       "live": "12.4",
       "note": "The Lead and Vocoded tracks are empty: record your own vocal on Lead and copy it to Vocoded."
     }
+  },
+  {
+    "id": "the-outside",
+    "title": "A vocoded opening, like “The Outside”",
+    "artist": "Phoebe Bridgers",
+    "track": "The Outside",
+    "album": "Lost Weekend (2026)",
+    "summary": "A cold, vocoded voice over crackle and hum that hands over to a whispered real voice, with piano and plucked guitar arriving at the chorus.",
+    "set": {
+      "key": "F major, 12/8",
+      "tempo": 80,
+      "live": "12.4",
+      "note": "The Lead and Vocoded tracks are empty: record your own vocal on Lead and copy it to Vocoded. Lead uses AutoTune Advanced; without it, Live shows the plugin as missing and the rest still plays."
+    }
   }
 ]
 

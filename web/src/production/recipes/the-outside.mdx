@@ -1,0 +1,73 @@
+---
+title: "A vocoded opening, like “The Outside”"
+---
+
+<p>“The Outside” opens Phoebe Bridgers' <i>Lost Weekend</i> (14 August 2026). It starts with her voice heavily vocoded, cold and mechanical, against a bed of ambient crackle and hum. Then her real, whispery voice comes through, and soft piano and plucked guitar arrive with the chorus. The song moves between icy emptiness and warmth.</p>
+<p class="src">Description from <a href="https://beat.com.au/song-by-song-phoebe-bridgers-lost-weekend-is-most-poignant-work-yet/">Beat</a> and <a href="https://stereogum.com/2508362/premature-evaluation-phoebe-bridgers-lost-weekend/reviews/premature-evaluation">Stereogum</a>. The chorus chords are from a <a href="https://www.hooktheory.com/theorytab/view/phoebe-bridgers/the-outside">reader-made Hooktheory tab</a>, not an official source. The actual chain isn't public, and no source mentions AutoTune on this track, so this is a way to get there in Live, by ear.</p>
+<Sheet head="Listen for">
+  <Row>
+    <Cell l="Vocoder" span={2} tone="lit">The opening voice, singing through a keyboard</Cell>
+    <Cell l="Bed" span={2}>Crackle and hum under everything</Cell>
+  </Row>
+  <Row>
+    <Cell l="Real voice" span={2}>Close, whispery, almost spoken</Cell>
+    <Cell l="Chorus" span={2}>Piano and plucked guitar arrive; the cold opens up</Cell>
+  </Row>
+</Sheet>
+<h3>The idea: cold, then warm</h3>
+<p>The whole song turns on one contrast. The vocoded voice is the cold part: every note decided by a keyboard, the breath and wobble of a real singer stripped out. The natural voice is the warm part. So the recipe builds two vocal tracks from one take, and an arrangement that hands over from one to the other.</p>
+<VocoderFlow />
+<h3>Build it</h3>
+<Sheet head="1 · Bed" sub="MIDI track “Bed”">
+  <Row>
+    <Cell l="Instrument">Drift · sine · one low held F</Cell>
+    <Cell l="Noise">Up, for hiss</Cell>
+    <Cell l="Then">Vinyl Distortion · Crackle on</Cell>
+    <Cell l="Level">Quiet: felt, not heard</Cell>
+  </Row>
+</Sheet>
+<Sheet head="2 · Carrier" sub="MIDI track “Chords”">
+  <Row>
+    <Cell l="Instrument">Drift · pulse or saw</Cell>
+    <Cell l="Envelope">Attack 8 ms · full sustain</Cell>
+    <Cell l="Chords" tone="lit">F · B♭ · Dm · Am · B♭</Cell>
+    <Cell l="Audio To" tone="lit">Sends Only</Cell>
+  </Row>
+</Sheet>
+<Sheet head="3 · Vocoded voice" sub="Copy of the vocal">
+  <Row>
+    <Cell l="Carrier" span={2} tone="lit">External → Chords · Post FX</Cell>
+    <Cell l="Bands" num>16</Cell>
+    <Cell l="Range" num>100 Hz – 8 kHz</Cell>
+  </Row>
+  <Row>
+    <Cell l="Unvoiced" span={2}>Low: the cold sound has few consonants</Cell>
+    <Cell l="Dry/Wet" num>100%</Cell>
+    <Cell l="After">EQ Eight · high-pass 150 Hz</Cell>
+  </Row>
+</Sheet>
+<Sheet head="4 · Real voice" sub="Audio track “Lead”">
+  <Row>
+    <Cell l="Tuning" span={2}>AutoTune Advanced, optional · F Major · Retune Speed 63 · Humanize 50</Cell>
+    <Cell l="Tone" span={2}>EQ Eight high-pass 90 Hz · Compressor 3:1 · reverb send about −13 dB</Cell>
+  </Row>
+</Sheet>
+<Sheet head="5 · Chorus" sub="Two MIDI tracks">
+  <Row>
+    <Cell l="Piano" span={2}>Soft, muted piano (Tension: Prepared Piano Mute) · chords on each half bar</Cell>
+    <Cell l="Guitar" span={2}>Tension: Steel Picked Guitar · eighth-note arpeggios</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Lay the bed.</b> A quiet low note with hiss and vinyl crackle, running under the whole song. It's what makes the vocoder sound alone in a room.</div><Shot src="/recipes/the-outside/step-1.webp" alt="The Bed track: Drift with a sine wave, noise turned up and a slow, full envelope, then Vinyl Distortion with Crackle at 0.50" width={1470} height={923} focus={[16, 1392, 2140, 385]} /></li>
+  <li><div><b>Make the carrier.</b> A plain synth on a MIDI track, sent only to the vocoder. Use a pulse or saw: bright waves give the vocoder more to shape.</div><Shot src="/recipes/the-outside/step-2.webp" alt="The Chords track: Drift with a pulse wave, 8 ms attack and full sustain; in the mixer, Audio To is set to Sends Only" width={1470} height={923} focus={[16, 1392, 1660, 385]} /></li>
+  <li><div><b>Write the chords in 12/8.</b> F, B♭, Dm, Am, then B♭ for two bars: I, IV, vi, iii, IV in F major. Voice them close together, so each note moves as little as possible. Set the clip's own signature to 12/8 and its scale to F Major.</div><Shot src="/recipes/the-outside/step-3.webp" alt="The Chords clip in Clip View: 12/8, six bars, scale F Major, with the folded piano roll showing close voicings of F, B flat, D minor, A minor and B flat" width={1470} height={923} focus={[16, 1320, 2908, 460]} /></li>
+  <li><div><b>Record one vocal take,</b> close to the mic and quiet, almost a whisper. Duplicate the track: one copy becomes the vocoded voice, the other stays real.</div><Shot src="/recipes/the-outside/step-4.webp" alt="The Lead track's chain: AutoTune Advanced, EQ Eight with a low cut, and a Compressor at 3:1" width={1470} height={923} focus={[16, 1392, 2420, 385]} /></li>
+  <li><div><b>Set up the Vocoder</b> on the copy, with fewer bands than usual. Sixteen bands sound colder and more mechanical than thirty-two.</div><Shot src="/recipes/the-outside/step-5.webp" alt="The Vocoded track: Vocoder with an External carrier from Chords, Post FX, 16 bands from 100 Hz to 8 kHz, then EQ Eight high-passing at 150 Hz" width={1470} height={923} focus={[16, 1392, 1860, 385]} /></li>
+  <li><div><b>Treat the real voice gently.</b> If you use AutoTune Advanced, set the key to F Major, Retune Speed around 60 and Humanize around 50, so it only nudges. Keep the reverb send low: the voice should feel close.</div><Shot src="/recipes/the-outside/step-6.webp" alt="AutoTune Advanced on Lead: Key and Scale F Major, Retune Speed 63, Humanize 50" width={960} height={619} /></li>
+  <li><div><b>Add the chorus instruments.</b> A soft piano playing the chords, and a plucked guitar picking through them. Leave them out of the opening.</div><Shot src="/recipes/the-outside/step-7.webp" alt="The Piano track: Tension's Prepared Piano Mute preset" width={1470} height={923} focus={[16, 1392, 1340, 385]} /></li>
+  <li><div><b>Arrange the hand-off.</b> Open with only the bed and the vocoded voice. Bring the real voice in after it, then piano and guitar at the chorus, and let the vocoder drop away.</div><Shot src="/recipes/the-outside/step-8.webp" alt="The whole set in Session View: Bed, Chords, Lead, Vocoded, Piano and Guitar, with a clip on each MIDI track" width={1470} height={923} focus={[636, 120, 1150, 900]} /></li>
+</Steps>
+<h3>Chords in this key</h3>
+<KeyBox />
+<Task>Make a 16-bar opening: 4 bars of bed and vocoded voice alone, 4 bars where the real voice takes over, then 8 bars of chorus with piano and guitar. Bounce it.</Task>
