@@ -1,0 +1,51 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Staff } from '~/theory/components/Staff'
+import { CircleOfFifths } from '~/theory/components/explorers'
+
+<p class="lede">In the last chapter, building a major scale on G meant raising F to F♯. Every major key needs its own sharps or flats, and writing them on every note would be tiring to write and to read. A key signature writes them once. This chapter shows how to read one at a glance, and the circle that puts all twelve keys in order.</p>
+
+<Section id="signature" title="Sharps and flats, written once">
+  <p>A <Term>key signature</Term> is the group of sharps or flats right after the clef, at the start of every line. Each one applies to every note with that letter, in every octave. A sharp on the top line, F, means every F in the piece is F♯, high or low.</p>
+  <Staff client:visible keySig={2} items="D4 E4 F#4 G4 A4 B4 C#5 D5" names label="D major scale with a key signature of two sharps, F sharp and C sharp" caption="D major: the signature's two sharps cover every F and C, so the notes need no sharps of their own." />
+  <p>A sharp or flat written next to a single note is an <Term>accidental</Term>. It lasts only until the end of the bar. The key signature lasts all the way through.</p>
+</Section>
+
+<Section id="order" title="The order of sharps and flats">
+  <p>Sharps never appear in just any order. They're always added in the same sequence, and so are flats:</p>
+  <Big>Sharps: F C G D A E B. Flats: B E A D G C F.</Big>
+  <p>The flats are the sharps backwards. So a key with three sharps always has F♯, C♯ and G♯, never any other three. Many people learn the order with a sentence: <b>Father Charles Goes Down And Ends Battle</b>, and backwards for flats, <b>Battle Ends And Down Goes Charles' Father</b>.</p>
+  <Staff client:visible keySig={7} items={[]} label="All seven sharps in order: F, C, G, D, A, E, B" caption="All seven sharps, in order. Every sharp key uses some of them, always from the left." />
+  <Staff client:visible keySig={-7} items={[]} label="All seven flats in order: B, E, A, D, G, C, F" caption="All seven flats, the same letters backwards." />
+</Section>
+
+<Section id="naming" title="Naming the key from the signature">
+  <p>Two quick rules name any major key from its signature:</p>
+  <ul>
+    <li><b>Sharps:</b> the last sharp is the 7th note of the scale, the leading tone. Go up a half step and you have the key. F♯ C♯ G♯ ends on G♯, so it's <b>A major</b>.</li>
+    <li><b>Flats:</b> the second-to-last flat is the key. B♭ E♭ A♭ has E♭ second-to-last, so it's <b>E♭ major</b>.</li>
+  </ul>
+  <p>Two keys don't fit the rules, so learn them by heart: <b>C major</b> has no sharps or flats, and <b>F major</b> has just one flat, B♭.</p>
+  <Staff client:visible keySig={-3} items="Eb4 F4 G4 Ab4 Bb4 C5 D5 Eb5" names label="E flat major scale with a key signature of three flats" caption="Three flats, B♭ E♭ A♭: E♭ major." />
+</Section>
+
+<Section id="circle" title="The circle of fifths">
+  <p>Start on C and go up a perfect 5th: you reach G, with one sharp. Up another 5th: D, with two. Keep going, A, E, B, and each key adds one more sharp, always the next in the order. Go the other way, down a 5th from C, and you reach F, with one flat, then B♭, E♭ and A♭, each adding one flat.</p>
+  <p>Bend that line into a loop and you have the <Term>circle of fifths</Term>: every major key, each a 5th from its neighbors.</p>
+  <Try title="Go around the circle">
+    <p class="prompt">Pick a key to see its signature. Clockwise adds a sharp; counterclockwise adds a flat.</p>
+    <CircleOfFifths client:visible />
+  </Try>
+  <Aside label="Where the paths meet">At the bottom, the sharp side and the flat side meet. F♯ major, with six sharps, sounds exactly the same as G♭ major, with six flats: the same keys on the piano, spelled two ways. Keys like these are <b>enharmonic</b>.</Aside>
+  <p>The small names inside the circle are minor keys. Each one shares a key signature with the major key beside it. The next chapter explains why.</p>
+</Section>
+
+<Section id="neighbors" title="Neighbors on the circle">
+  <p>Keys side by side on the circle are close relatives. They share six of their seven notes. C major and G major differ only in F: F in C major, F♯ in G major.</p>
+  <Staff client:visible items="C4 D4 E4 F4 G4 A4 B4 C5" names label="C major scale" caption="C major." />
+  <Staff client:visible keySig={1} items="G4 A4 B4 C5 D5 E5 F#5 G5" names label="G major scale" caption="G major: the same notes, with F♯ in place of F." />
+  <p>That closeness is why a song can slip into a neighboring key without a jolt, and why keys across the circle from each other, like C and F♯, sound so far apart. It matters for chords too: in any key, the two most important chords after the home chord, IV and V, are built on the notes on either side of it on the circle. For C, they're F and G.</p>
+</Section>

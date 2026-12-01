@@ -260,3 +260,79 @@ export function parseRhythm(s: string): RhythmEvent[] {
       return { value: map[m[2]], rest: m[1] === 'r' || undefined, dot: m[3] === '.' || undefined }
     })
 }
+
+// Chord types
+
+export type ChordType = {
+  id: string
+  name: string
+  /** Written after the root, as in Cm7. */
+  symbol: string
+  /** Each tone above the root as [letter steps, semitones]: [2, 4] is a major 3rd, spelled two letters up. */
+  tones: [number, number][]
+}
+
+/** Chords by how they're built from the root. Letter steps keep the spelling right: C to E♭, not C to D♯. */
+export const CHORD_TYPES: ChordType[] = [
+  { id: 'major', name: 'Major', symbol: '', tones: [[2, 4], [4, 7]] },
+  { id: 'minor', name: 'Minor', symbol: 'm', tones: [[2, 3], [4, 7]] },
+  { id: 'diminished', name: 'Diminished', symbol: '°', tones: [[2, 3], [4, 6]] },
+  { id: 'augmented', name: 'Augmented', symbol: '+', tones: [[2, 4], [4, 8]] },
+  { id: 'sus2', name: 'Suspended 2nd', symbol: 'sus2', tones: [[1, 2], [4, 7]] },
+  { id: 'sus4', name: 'Suspended 4th', symbol: 'sus4', tones: [[3, 5], [4, 7]] },
+  { id: 'maj7', name: 'Major 7th', symbol: 'maj7', tones: [[2, 4], [4, 7], [6, 11]] },
+  { id: 'dom7', name: 'Dominant 7th', symbol: '7', tones: [[2, 4], [4, 7], [6, 10]] },
+  { id: 'm7', name: 'Minor 7th', symbol: 'm7', tones: [[2, 3], [4, 7], [6, 10]] },
+  { id: 'm7b5', name: 'Half-diminished 7th', symbol: 'ø7', tones: [[2, 3], [4, 6], [6, 10]] },
+  { id: 'dim7', name: 'Diminished 7th', symbol: '°7', tones: [[2, 3], [4, 6], [6, 9]] },
+  { id: 'add9', name: 'Add 9', symbol: 'add9', tones: [[2, 4], [4, 7], [8, 14]] },
+  { id: 'maj9', name: 'Major 9th', symbol: 'maj9', tones: [[2, 4], [4, 7], [6, 11], [8, 14]] },
+  { id: 'dom9', name: 'Dominant 9th', symbol: '9', tones: [[2, 4], [4, 7], [6, 10], [8, 14]] },
+  { id: 'm9', name: 'Minor 9th', symbol: 'm9', tones: [[2, 3], [4, 7], [6, 10], [8, 14]] },
+  { id: 'dom13', name: 'Dominant 13th', symbol: '13', tones: [[2, 4], [6, 10], [8, 14], [12, 21]] },
+  { id: '7b9', name: 'Dominant 7th, flat 9', symbol: '7♭9', tones: [[2, 4], [4, 7], [6, 10], [8, 13]] },
+  { id: '7s9', name: 'Dominant 7th, sharp 9', symbol: '7♯9', tones: [[2, 4], [4, 7], [6, 10], [8, 15]] },
+]
+
+export const chordType = (id: string) => CHORD_TYPES.find((c) => c.id === id) ?? CHORD_TYPES[0]
+
+/** A chord's notes from the root up, spelled by letter. */
+export function chord(root: Note, type: ChordType): Note[] {
+  return [root, ...type.tones.map(([steps, semis]) => spellAbove(root, steps, semis))]
+}
+
+/** A seventh chord's type from its stacked tones in semitones above the root, or null if it isn't one of the five. */
+export function seventhType(third: number, fifth: number, seventh: number): ChordType | null {
+  const id =
+    third === 4 && fifth === 7 && seventh === 11
+      ? 'maj7'
+      : third === 4 && fifth === 7 && seventh === 10
+        ? 'dom7'
+        : third === 3 && fifth === 7 && seventh === 10
+          ? 'm7'
+          : third === 3 && fifth === 6 && seventh === 10
+            ? 'm7b5'
+            : third === 3 && fifth === 6 && seventh === 9
+              ? 'dim7'
+              : null
+  return id ? chordType(id) : null
+}
+
+/** Seventh chords on each degree of a scale: the triad plus the next note up in thirds. */
+export function diatonicSevenths(root: Note, type: ScaleType) {
+  const notes = scale(root, type).slice(0, 7)
+  const ext = [...notes, ...notes.map((n) => ({ ...n, octave: n.octave + 1 }))]
+  return notes.map((n, i) => {
+    const tones = [ext[i + 2], ext[i + 4], ext[i + 6]].map((t) => midiOf(t) - midiOf(n))
+    const seventh = seventhType(tones[0], tones[1], tones[2])
+    const triad = triadQuality(tones[0], tones[1])
+    // Half-diminished is written with ø in place of °: viiø7. Every other numeral takes its triad's, plus 7 or maj7.
+    const base = seventh?.id === 'm7b5' ? `${numeral(i + 1, 'minor')}ø` : numeral(i + 1, triad)
+    return { degree: i + 1, root: n, notes: [n, ext[i + 2], ext[i + 4], ext[i + 6]], type: seventh, numeral: `${base}${seventh?.id === 'maj7' ? 'maj7' : '7'}` }
+  })
+}
+
+/** The relative minor of a major key: the same notes, starting on the 6th degree. */
+export function relativeMinor(majorTonic: Note): Note {
+  return spellAbove(majorTonic, 5, 9)
+}

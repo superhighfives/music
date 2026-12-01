@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  chord,
+  chordType,
+  diatonicSevenths,
   diatonicTriads,
   interval,
   keySignatureSteps,
@@ -7,6 +10,8 @@ import {
   noteName,
   parseNote,
   parseRhythm,
+  pitchName,
+  relativeMinor,
   beatsOf,
   scale,
   scaleType,
@@ -89,6 +94,41 @@ describe('diatonic triads', () => {
       'vi',
       'vii°',
     ])
+  })
+})
+
+describe('chords', () => {
+  const spelled = (root: string, id: string) => chord(parseNote(root), chordType(id)).map(pitchName).join(' ')
+
+  it('spells chords by letter, not by nearest key', () => {
+    expect(spelled('C4', 'minor')).toBe('C E♭ G')
+    expect(spelled('F#4', 'major')).toBe('F♯ A♯ C♯')
+    expect(spelled('B4', 'dim7')).toBe('B D F A♭')
+    expect(spelled('G4', '7s9')).toBe('G B D F A♯')
+  })
+
+  it('gives major keys Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7', () => {
+    expect(diatonicSevenths(parseNote('C4'), scaleType('major')).map((t) => t.numeral)).toEqual([
+      'Imaj7',
+      'ii7',
+      'iii7',
+      'IVmaj7',
+      'V7',
+      'vi7',
+      'viiø7',
+    ])
+  })
+
+  it('finds the dominant 7th and diminished 7th in harmonic minor', () => {
+    const sevenths = diatonicSevenths(parseNote('A4'), scaleType('harmonic'))
+    expect(sevenths[4].type?.id).toBe('dom7')
+    expect(sevenths[6].numeral).toBe('vii°7')
+  })
+
+  it('finds the relative minor a minor 3rd below, spelled on the 6th degree', () => {
+    expect(pitchName(relativeMinor(parseNote('C4')))).toBe('A')
+    expect(pitchName(relativeMinor(parseNote('Eb4')))).toBe('C')
+    expect(pitchName(relativeMinor(parseNote('E4')))).toBe('C♯')
   })
 })
 

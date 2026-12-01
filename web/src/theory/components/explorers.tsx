@@ -2,14 +2,21 @@ import { useState } from 'preact/hooks'
 import { usePlayer } from '~/theory/lib/hooks'
 import {
   BOTTOM_LINE,
+  CHORD_TYPES,
   type Clef,
+  chord,
+  chordType,
+  diatonicSevenths,
+  diatonicTriads,
   interval,
   LETTERS,
+  MAJOR_KEYS,
   midiOf,
   type Note,
   noteName,
   parseNote,
   pitchName,
+  relativeMinor,
   scale,
   SCALE_TYPES,
   scaleType,
@@ -242,6 +249,196 @@ export function NoteNamer({ clef = 'treble', range }: { clef?: Clef; range?: [st
         Streak <b>{streak}</b> · best {best}
         {wrong !== null ? ` · that's not ${LETTERS[wrong]}: count up from a line you know` : ''}
       </p>
+    </div>
+  )
+}
+
+/** Pick a root and a chord type; see the chord on the keyboard and staff, and hear it rolled, then together. */
+export function ChordExplorer({ types = ['major', 'minor', 'diminished', 'augmented'], initial = 'C' }: { types?: string[]; initial?: string }) {
+  const [root, setRoot] = useState(initial)
+  const [typeId, setTypeId] = useState(types[0])
+  const player = usePlayer()
+  const type = chordType(typeId)
+  const notes = chord(parseNote(`${root}4`), type)
+  const midis = notes.map(midiOf)
+  const marks: Record<number, Mark> = {}
+  midis.forEach((m, i) => (marks[m] = { tone: i === 0 ? 'cool' : player.current === i ? 'lit' : 'soft', label: pitchName(notes[i]) }))
+  const symbol = `${pitchName(notes[0])}${type.symbol}`
+  return (
+    <div className="explorer">
+      <div className="figbar">
+        <label className="pick">
+          <span className="lab">Root</span>
+          <select value={root} onChange={(e) => setRoot(e.currentTarget.value)}>
+            {ROOTS.map((r) => (
+              <option key={r} value={r}>
+                {pitchName(parseNote(`${r}4`))}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="pick">
+          <span className="lab">Chord</span>
+          <select value={typeId} onChange={(e) => setTypeId(e.currentTarget.value)}>
+            {CHORD_TYPES.filter((t) => types.includes(t.id)).map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <PlayButton
+          playing={player.playing}
+          onClick={() =>
+            player.playing ? player.stop() : player.start([...midis.map((m) => ({ notes: [m], beats: 0.5 })), { notes: midis, beats: 2 }], { bpm: 100 })
+          }
+        />
+        <span className="readout">
+          <b>{symbol}</b>: {notes.map(pitchName).join(' ')}
+        </span>
+      </div>
+      <Keyboard from={60} to={midis[midis.length - 1] > 83 ? 95 : 83} names="none" marks={marks} label={`${symbol} chord on the keyboard: ${notes.map(pitchName).join(', ')}`} />
+      <Staff items={[{ notes }]} label={`${symbol} chord on the staff`} />
+    </div>
+  )
+}
+
+/** Pick a key; see the chord on every degree with its Roman numeral, and click one to hear it. */
+export function DiatonicExplorer({
+  scales = ['major'],
+  sevenths = false,
+  initial = 'C',
+}: {
+  scales?: string[]
+  sevenths?: boolean
+  initial?: string
+}) {
+  const [root, setRoot] = useState(initial)
+  const [typeId, setTypeId] = useState(scales[0])
+  const player = usePlayer()
+  const type = scaleType(typeId)
+  const tonic = parseNote(`${root}4`)
+  const chords = sevenths
+    ? diatonicSevenths(tonic, type).map((c) => ({ notes: c.notes, numeral: c.numeral, symbol: `${pitchName(c.root)}${c.type?.symbol ?? ''}` }))
+    : diatonicTriads(tonic, type).map((c) => ({
+        notes: c.notes,
+        numeral: c.numeral,
+        symbol: `${pitchName(c.root)}${c.quality ? chordType(c.quality).symbol : ''}`,
+      }))
+  const name = `${pitchName(tonic)} ${type.name.toLowerCase()}`
+  return (
+    <div className="explorer">
+      <div className="figbar">
+        <label className="pick">
+          <span className="lab">Key</span>
+          <select value={root} onChange={(e) => setRoot(e.currentTarget.value)}>
+            {ROOTS.map((r) => (
+              <option key={r} value={r}>
+                {pitchName(parseNote(`${r}4`))}
+              </option>
+            ))}
+          </select>
+        </label>
+        {scales.length > 1 ? (
+          <label className="pick">
+            <span className="lab">Scale</span>
+            <select value={typeId} onChange={(e) => setTypeId(e.currentTarget.value)}>
+              {SCALE_TYPES.filter((t) => scales.includes(t.id)).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <PlayButton
+          playing={player.playing}
+          label="Play them all"
+          onClick={() => (player.playing ? player.stop() : player.start(chords.map((c) => ({ notes: c.notes.map(midiOf), beats: 1 })), { bpm: 80 }))}
+        />
+      </div>
+      <Staff
+        items={chords.map((c, i) => ({ notes: c.notes, label: c.numeral, tone: player.current === i ? 'lit' : undefined }))}
+        label={`The ${sevenths ? 'seventh chords' : 'triads'} of ${name}, with their Roman numerals`}
+      />
+      <p className="readout center">
+        {chords.map((c) => (
+          <span key={c.numeral} className="stepchip">
+            {c.symbol}
+          </span>
+        ))}
+      </p>
+    </div>
+  )
+}
+
+/** The twelve major keys clockwise in fifths, with each relative minor inside. */
+const CIRCLE = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1].map((sig) => {
+  const key = MAJOR_KEYS.find((k) => k.sig === sig) ?? MAJOR_KEYS[0]
+  const tonic = parseNote(`${key.tonic}4`)
+  return { sig, major: pitchName(tonic), minor: pitchName(relativeMinor(tonic)).toLowerCase(), tonic }
+})
+
+/** The circle of fifths. Pick a key to see its signature and hear its scale. Clockwise adds a sharp; counterclockwise adds a flat. */
+export function CircleOfFifths({ initial = 0 }: { initial?: number }) {
+  const [sig, setSig] = useState(initial)
+  const player = usePlayer()
+  const picked = CIRCLE.find((k) => k.sig === sig) ?? CIRCLE[0]
+  const notes = scale(picked.tonic, scaleType('major'))
+  const size = 300
+  const c = size / 2
+  const at = (i: number, r: number) => [c + r * Math.sin((i * Math.PI) / 6), c - r * Math.cos((i * Math.PI) / 6)]
+  const count = sig === 0 ? 'No sharps or flats' : `${Math.abs(sig)} ${sig > 0 ? (sig === 1 ? 'sharp' : 'sharps') : sig === -1 ? 'flat' : 'flats'}`
+  return (
+    <div className="explorer circle">
+      <div className="figbar">
+        <PlayButton
+          playing={player.playing}
+          label={`Play ${picked.major} major`}
+          onClick={() => (player.playing ? player.stop() : player.start(notes.map((n) => ({ notes: [midiOf(n)], beats: 0.5 })), { bpm: 110 }))}
+        />
+        <span className="readout">
+          <b>
+            {picked.major} major / {picked.minor} minor
+          </b>
+          : {count}
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${size} ${size}`} role="group" aria-label="The circle of fifths: pick a key" style={{ maxWidth: 360, display: 'block', margin: '0 auto' }}>
+        <circle cx={c} cy={c} r={128} className="ring" />
+        <circle cx={c} cy={c} r={82} className="ring" />
+        {CIRCLE.map((k, i) => {
+          const [x, y] = at(i, 108)
+          const [mx, my] = at(i, 62)
+          const on = k.sig === sig
+          return (
+            <g
+              key={k.sig}
+              className={on ? 'keyspot on' : 'keyspot'}
+              role="button"
+              tabIndex={0}
+              aria-pressed={on}
+              aria-label={`${k.major} major and ${k.minor} minor`}
+              onClick={() => setSig(k.sig)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSig(k.sig)
+                }
+              }}
+            >
+              <circle cx={x} cy={y} r={19} />
+              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="major">
+                {k.major}
+              </text>
+              <text x={mx} y={my} textAnchor="middle" dominantBaseline="central" className="minor">
+                {k.minor}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      <Staff keySig={sig} items={notes.map((n) => ({ notes: [n] }))} label={`${picked.major} major scale with its key signature: ${count}`} />
     </div>
   )
 }

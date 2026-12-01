@@ -17,7 +17,7 @@ import type { Tone } from './Keyboard'
 
 /** One column on the staff: a note, a chord, or a barline. */
 export type StaffItem =
-  | { notes: (Note | string)[]; tone?: Tone | undefined; label?: string; /** Force the staff on a grand staff. */ staff?: Clef }
+  | { notes: (Note | string)[]; tone?: Tone | undefined; label?: string | undefined; /** Force the staff on a grand staff. */ staff?: Clef }
   | { bar: true }
 
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
   items: StaffItem[] | string
   /** Sharps (positive) or flats (negative) in the key signature. */
   keySig?: number
-  time?: [number, number]
+  time?: [number, number] | undefined
   /** Column to light up, such as the one sounding. */
   current?: number | null
   /** Open noteheads like whole notes (the default), or filled ones. */
