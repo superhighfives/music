@@ -1,4 +1,4 @@
-/* Production. Layout: a quiet course reader. Home is a grid of themes and a list of recipes; a theme is a lesson rail beside one lesson at a time. Techniques are spec-sheet grids of labelled cells. The shared look (tokens, masthead, cards, lists) is in site.css. */
+/* Production. Layout: a quiet course reader. Home is a grid of themes and a list of recipes; a theme is a lesson rail beside one lesson at a time. Techniques are spec-sheet grids of labeled cells. The shared look (tokens, masthead, cards, lists) is in site.css. */
 @import '../../site.css';
 
 /* Masthead controls: key, mode and tempo */

@@ -103,7 +103,7 @@ export function Rhythm({ rhythm, beats = 4, unit = 1, bpm = 84, pitch = 72, coun
             const b = evX[g[g.length - 1]] + 10 + 5.8
             const stem = (i: number) => evX[i] + 10 + 5.8
             const isSixteenth = (i: number) => events[i]?.value === 'sixteenth' && g.includes(i)
-            // Sixteenths side by side share a second beam; one on its own gets a short stub towards its neighbour.
+            // Sixteenths side by side share a second beam; one on its own gets a short stub towards its neighbor.
             const second = g.flatMap((i, j) => {
               if (!isSixteenth(i)) return []
               if (isSixteenth(g[j + 1])) return [[stem(i), stem(g[j + 1])]]

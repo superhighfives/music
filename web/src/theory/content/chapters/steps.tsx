@@ -45,7 +45,7 @@ export const steps: Chapter = {
       title: 'E–F and B–C',
       body: [
         'There is no black key between *E and F*, or between *B and C*. Those white keys are only a half step apart.',
-        'Every other pair of neighbouring white keys is a whole step apart.',
+        'Every other pair of neighboring white keys is a whole step apart.',
       ],
     },
     {
@@ -81,7 +81,7 @@ export const steps: Chapter = {
       prompt: 'Which pair of white keys is only a half step apart?',
       options: ['C and D', 'F and G', 'E and F', 'A and B'],
       answer: 2,
-      why: 'There is no black key between E and F (or between B and C), so they are neighbours.',
+      why: 'There is no black key between E and F (or between B and C), so they are neighbors.',
     },
     {
       prompt: 'What does a flat ♭ do to a note?',

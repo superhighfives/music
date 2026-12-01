@@ -145,7 +145,7 @@ export const ARTURIA: Entry[] = [
     kind: 'plugin',
     tools: VC,
     summary: 'A Mellotron M400 tape-replay keyboard with tapes from four models, and room for your own samples.',
-    what: 'Each key plays an 8-second tape. The Track Selector picks track A, B or C, blends two neighbours, or plays all three. Volume, Tone and Pitch sit on the main panel. Open Lid Mode shows the tape mechanics: an ADSR Amplitude Envelope, Flutter, Tape Saturation, Mechanics and Noise Floor, plus Vel > Volume and AT > Flutter. The Tracks Page loads your own samples with Gain, Tune, Stretch, Start, End and Loop. Effects include pedals, a Twin Amp, a Rotary Speaker and a convolution Room.',
+    what: 'Each key plays an 8-second tape. The Track Selector picks track A, B or C, blends two neighbors, or plays all three. Volume, Tone and Pitch sit on the main panel. Open Lid Mode shows the tape mechanics: an ADSR Amplitude Envelope, Flutter, Tape Saturation, Mechanics and Noise Floor, plus Vel > Volume and AT > Flutter. The Tracks Page loads your own samples with Gain, Tune, Stretch, Start, End and Loop. Effects include pedals, a Twin Amp, a Rotary Speaker and a convolution Room.',
     useFor: ['Haunted flutes, strings and choirs', 'Lo-fi textures that wobble', 'Your own samples played like tapes', 'Layering under pads'],
     example: {
       title: 'A worn flute bed',

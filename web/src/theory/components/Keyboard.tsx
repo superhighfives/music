@@ -5,14 +5,14 @@ import { isBlackKey, pitchName, spell } from '~/theory/lib/theory'
 
 export type Tone = 'lit' | 'cool' | 'good' | 'bad' | 'soft'
 
-/** How one key is marked: a colour, and a label written on it. */
+/** How one key is marked: a color, and a label written on it. */
 export type Mark = { tone?: Tone; label?: string }
 
 interface Props {
   /** Lowest and highest MIDI notes shown. Both should be white keys. */
   from?: number
   to?: number
-  /** Keys to colour or label, by MIDI note. */
+  /** Keys to color or label, by MIDI note. */
   marks?: Record<number, Mark>
   /** Names on keys without a mark: none, only the Cs, every white key, or every key. */
   names?: 'none' | 'c' | 'white' | 'all'
@@ -48,7 +48,7 @@ export function Keyboard({ from = 60, to = 83, marks = {}, names = 'c', prefer =
     if (!isBlackKey(midi)) return whites.indexOf(midi) * W
     return whites.indexOf(midi - 1) * W + W - BW / 2
   }
-  const centre = (midi: number) => x(midi) + (isBlackKey(midi) ? BW / 2 : W / 2)
+  const center = (midi: number) => x(midi) + (isBlackKey(midi) ? BW / 2 : W / 2)
 
   const press = (midi: number) => {
     if (sound) audio.play([midi])
@@ -101,8 +101,8 @@ export function Keyboard({ from = 60, to = 83, marks = {}, names = 'c', prefer =
       <svg viewBox={`-1 -1 ${width + 2} ${top + H + 2}`} role="group" aria-labelledby={titleId} style={{ maxWidth: width * 1.25 }}>
         <title id={titleId}>{label}</title>
         {arcs?.map((a, i) => {
-          const x1 = centre(a.from)
-          const x2 = centre(a.to)
+          const x1 = center(a.from)
+          const x2 = center(a.to)
           const mid = (x1 + x2) / 2
           return (
             <g key={i} className={`arc ${a.tone ?? ''}`}>

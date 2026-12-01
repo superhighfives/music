@@ -128,10 +128,10 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .key rect { stroke: var(--line-strong); stroke-width: 1; transition: fill 90ms ease; }
 .key.white rect { fill: var(--key-white); }
 .key.black rect { fill: var(--key-black); stroke: var(--key-black); }
-/* Keys stay light and dark in both themes, so white keys' states mix from the key colours, not the page's. */
+/* Keys stay light and dark in both themes, so white keys' states mix from the key colors, not the page's. */
 .key.white:hover rect { fill: color-mix(in oklch, var(--key-white), var(--key-black) 10%); }
 .key.black:hover rect { fill: color-mix(in oklch, var(--key-black), white 18%); }
-/* Marks colour only the fill. White keys keep the seam stroke, so two marked keys side by side stay apart. */
+/* Marks color only the fill. White keys keep the seam stroke, so two marked keys side by side stay apart. */
 .key.lit rect { fill: var(--lit); }
 .key.cool rect { fill: var(--cool); }
 .key.good rect { fill: var(--good); }
@@ -144,7 +144,7 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .key.lit .keyname, .key.cool .keyname, .key.good .keyname, .key.bad .keyname { fill: #fff; }
 .key.white.soft .keyname { fill: color-mix(in oklch, var(--lit), var(--key-black) 40%); }
 /* A key lights in the accent while it's held, and keyboard focus draws the accent round the key itself,
-   not the site's focus box beside it. After the marks, so a pressed key shows over any colour. */
+   not the site's focus box beside it. After the marks, so a pressed key shows over any color. */
 .key:focus { outline: none; }
 .key:focus-visible rect { stroke: var(--lit); stroke-width: 2; }
 .key.down rect { fill: var(--lit); }

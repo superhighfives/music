@@ -138,7 +138,7 @@ export function scale(root: Note, type: ScaleType): Note[] {
   return [...type.steps, 12].map((semis, i) => spellAbove(root, i, semis))
 }
 
-/** "W" and "H" (and "W+H" for a step and a half) between each pair of neighbouring notes. */
+/** "W" and "H" (and "W+H" for a step and a half) between each pair of neighboring notes. */
 export function stepPattern(notes: Note[]): string[] {
   return notes.slice(1).map((n, i) => {
     const semis = midiOf(n) - midiOf(notes[i])

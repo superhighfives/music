@@ -3,6 +3,7 @@
  * recipes. A lesson's text is its MDX file, lessons/<theme>/<lesson>.mdx; a recipe's is recipes/<id>.mdx.
  *
  * To add a lesson: write its MDX file, add it to its theme's `lessons`, and remove it from `planned`.
+ * Write in American English: color, center, neighbor.
  */
 
 export interface Lesson {

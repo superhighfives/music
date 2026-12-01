@@ -13,6 +13,7 @@ export const BOOK_SUBTITLE = 'Music theory, drawn out'
 /*
  * The book, in reading order. To add a chapter: write it in chapters/, add it to its part's
  * `chapters`, and remove its title from `planned`. Its cards join the daily email automatically.
+ * Write in American English: color, center, neighbor.
  */
 export const PARTS: Part[] = [
   {
@@ -61,7 +62,7 @@ export const PARTS: Part[] = [
       { title: 'Writing melody', summary: 'Contour, chord tones, motifs and where to leap.' },
       { title: 'Song form', summary: 'Verses, choruses, bridges and phrase lengths.' },
       { title: 'Borrowed chords', summary: 'Mixing major and minor: ♭VI, ♭VII and iv in a major key.' },
-      { title: 'Modes for songwriting', summary: 'Dorian, Mixolydian, Lydian: the colour of each.' },
+      { title: 'Modes for songwriting', summary: 'Dorian, Mixolydian, Lydian: the color of each.' },
       { title: 'Syncopation and groove', summary: 'Off-beats, anticipation, swing and feel.' },
     ],
   },
@@ -75,7 +76,7 @@ export const PARTS: Part[] = [
       { title: 'Secondary dominants', summary: 'V of V, and borrowing the pull of a dominant for any chord.' },
       { title: 'Modulation', summary: 'Changing key: pivot chords, direct shifts and the truck-driver’s change.' },
       { title: 'Extended and altered chords', summary: '9ths, 11ths, 13ths, and altered dominants.' },
-      { title: 'Reharmonisation', summary: 'Tritone substitutions, chromatic mediants and new chords under old tunes.' },
+      { title: 'Reharmonization', summary: 'Tritone substitutions, chromatic mediants and new chords under old tunes.' },
       { title: 'Counterpoint', summary: 'Independent lines that fit: species counterpoint for writers.' },
     ],
   },

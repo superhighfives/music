@@ -102,7 +102,7 @@ Arturia's instruments install through Arturia Software Center (ASC), not
    holds the presets and samples. The plug-ins always install on the internal
    drive, but Resources can go on an external drive, preferably an SSD. Set it at
    first launch, or later in Preferences → Folders, where ASC moves the files for
-   you. Don't move the folder by hand: licences can stop working. Keep the drive
+   you. Don't move the folder by hand: licenses can stop working. Keep the drive
    connected when you use Live.
 5. Activate V Collection 11 Pro, then install instruments as you need them. All
    45 don't fit on every machine, and a machine doesn't need all of them. Start
