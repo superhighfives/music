@@ -8,6 +8,7 @@ import { majorScale } from './chapters/major-scale'
 import { meter } from './chapters/meter'
 import { minorScales } from './chapters/minor-scales'
 import { pentatonic } from './chapters/pentatonic'
+import { progressions } from './chapters/progressions'
 import { rhythm } from './chapters/rhythm'
 import { seventhChords } from './chapters/seventh-chords'
 import { staff } from './chapters/staff'
@@ -56,9 +57,8 @@ export const PARTS: Part[] = [
     title: 'Theory for songwriting',
     level: 'Intermediate',
     blurb: 'The progressions, melodies and forms behind songs you know.',
-    chapters: [],
+    chapters: [progressions],
     planned: [
-      { title: 'Progressions that work', summary: 'I–V–vi–IV, ii–V–I, the 50s and the Andalusian cadence.' },
       { title: 'Writing melody', summary: 'Contour, chord tones, motifs and where to leap.' },
       { title: 'Song form', summary: 'Verses, choruses, bridges and phrase lengths.' },
       { title: 'Borrowed chords', summary: 'Mixing major and minor: ♭VI, ♭VII and iv in a major key.' },
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Part IV opens with Progressions that work: I–V–vi–IV, the 50s, ii–V–I, the Andalusian cadence and the 12-bar blues.'],
   ['2026-11-30', 'Cadences and function close Part III: tonic, predominant and dominant, and the four cadences.'],
   ['2026-11-30', 'Inversions and voice leading: slash chords, walking bass lines, and smooth moves between chords.'],
   ['2026-11-30', 'Seventh chords: the five types, sevenths in a key, and why V7 pulls home.'],

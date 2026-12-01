@@ -1,0 +1,55 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">A <i>progression</i> is a series of chords. A handful of them turn up again and again, across decades and genres, because they do something the ear loves: they leave home and return in a satisfying way. This chapter collects the most useful ones, all with Roman numerals so you can play them in any key.</p>
+
+<Section id="why" title="What makes a progression work">
+  <p>Two ideas from the last few chapters explain most progressions:</p>
+  <ul>
+    <li><b>Function.</b> Chords tend to travel tonic → predominant → dominant → tonic. Progressions that follow that path feel natural.</li>
+    <li><b>Root movement.</b> Roots that fall by a <b>5th</b> (G to C, D to G) make the strongest moves. Roots that move by <b>step</b> sound smooth. Roots that move by a <b>3rd</b> (C to Am) are gentle, because the two chords share two notes.</li>
+  </ul>
+  <p>Every progression below uses one or both. Each example is played with smooth voice leading, the way a pianist would play it.</p>
+</Section>
+
+<Section id="four-chords" title="I–V–vi–IV">
+  <p>Four chords, all from the key, looping over and over. In C major: C, G, Am, F. It sits under a huge number of pop songs; “Let It Be” is one of the best known.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'B3+D4+G4', 'C4+E4+A4', 'C4+F4+A4']} names={['I', 'V', 'vi', 'IV']} beats={4} bpm={88} time={[4, 4]} label="I, V, vi, IV in C major: C, G, A minor, F" caption="I–V–vi–IV in C. Loop it." />
+  <p>Start the same loop on vi and you get <b>vi–IV–I–V</b>: Am, F, C, G. Same chords, same order, but beginning on the minor chord makes it sound more wistful. Many songs use one version in the verse and the other in the chorus.</p>
+</Section>
+
+<Section id="fifties" title="The 50s progression: I–vi–IV–V">
+  <p>Swap the middle and you get <b>I–vi–IV–V</b>, the sound of 1950s doo-wop and “Stand By Me”. It's a textbook trip: tonic, a second tonic chord, predominant, dominant, and back.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+E4+A4', 'C4+F4+A4', 'B3+D4+G4']} names={['I', 'vi', 'IV', 'V']} beats={4} bpm={84} time={[4, 4]} label="I, vi, IV, V in C major: C, A minor, F, G" caption="I–vi–IV–V. The top voice barely moves." />
+</Section>
+
+<Section id="two-five-one" title="ii–V–I">
+  <p>In jazz, the most important progression is <b>ii–V–I</b>, usually with seventh chords: Dm7, G7, Cmaj7. The roots fall in 5ths, D to G to C, the strongest move there is, twice in a row.</p>
+  <Progression client:visible chords={['D4+F4+A4+C5', 'D4+F4+G4+B4', 'C4+E4+G4+B4']} names={['ii7', 'V7', 'Imaj7']} beats={[4, 4, 8]} bpm={96} label="D minor 7, G7, C major 7: a ii–V–I in C" caption="Dm7 → G7 → Cmaj7. Watch the 7th of each chord step down into the next." />
+  <p>Listen to the voice leading. The C in Dm7 falls to B in G7, and the F in G7 falls to E in Cmaj7. Jazz musicians practice ii–V–I in all twelve keys, because standards are full of them, often several in a row, each in a different key.</p>
+</Section>
+
+<Section id="andalusian" title="The Andalusian cadence">
+  <p>In a minor key, one progression stands out: <b>i–♭VII–♭VI–V</b>. In A minor: Am, G, F, E. The bass walks straight down the scale, A G F E, and the last chord is a major V with a G♯ that pulls back up to A.</p>
+  <Progression client:visible clef="grand" chords={['A2+C4+E4+A4', 'G2+B3+D4+G4', 'F2+A3+C4+F4', 'E2+B3+E4+G#4']} names={['i', '♭VII', '♭VI', 'V']} beats={4} bpm={92} label="A minor, G, F, E: the Andalusian cadence, with the bass walking down A, G, F, E" caption="Am → G → F → E. The bass steps down, then the G♯ pulls back up to A." />
+  <p>It's named for Andalusia in Spain and the flamenco music that uses it, and it's the engine of “Hit the Road Jack”. The ♭ in ♭VII and ♭VI means those chords are built on the lowered 7th and 6th, measured against the major scale.</p>
+</Section>
+
+<Section id="blues" title="The 12-bar blues">
+  <p>The <b>12-bar blues</b> uses only I, IV and V, in a fixed twelve-bar pattern:</p>
+  <Big>I I I I | IV IV I I | V IV I I</Big>
+  <Progression client:visible chords={['C4+E4+G4+Bb4', 'C4+E4+G4+Bb4', 'C4+E4+G4+Bb4', 'C4+E4+G4+Bb4', '|', 'C4+Eb4+F4+A4', 'C4+Eb4+F4+A4', 'C4+E4+G4+Bb4', 'C4+E4+G4+Bb4', '|', 'B3+D4+F4+G4', 'C4+Eb4+F4+A4', 'C4+E4+G4+Bb4', 'C4+E4+G4+Bb4']} names={['I7', '', '', '', 'IV7', '', 'I7', '', 'V7', 'IV7', 'I7', '']} beats={4} bpm={132} time={[4, 4]} label="A 12-bar blues in C with dominant 7th chords: four bars of C7, two of F7, two of C7, then G7, F7, C7, C7" caption="Twelve bars of blues in C. Every chord is a dominant 7th, which is part of the blues sound." />
+  <p>Every chord is played as a dominant 7th, even I and IV, which aren't dominant 7ths in a major key. That clash is a big part of the blues sound. The same twelve bars sit under early rock and roll and a great deal of jazz.</p>
+</Section>
+
+<Section id="your-own" title="Making your own">
+  <p>These progressions aren't rules. They're proven starting points. To make your own, pick a key and play its diatonic chords in different orders, keeping an ear on the path home. Then try small changes: swap IV for ii, swap I for vi, or end a phrase on V to leave it open.</p>
+  <Aside label="Loops and lines">Modern pop often loops one short progression for a whole section, and builds interest with the melody, rhythm and production instead. Older songs more often write a longer progression with a clear cadence at the end of each phrase. Both work, and many songs use both.</Aside>
+  <Try title="Try it">
+    <p class="prompt">On a piano or in your DAW, loop I–V–vi–IV for four bars, then switch to vi–IV–I–V. Then try ending the loop on V instead of IV, and listen to how it wants to restart.</p>
+  </Try>
+</Section>
