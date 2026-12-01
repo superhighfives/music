@@ -17,6 +17,7 @@ import { seventhChords } from './chapters/seventh-chords'
 import { songForm } from './chapters/song-form'
 import { staff } from './chapters/staff'
 import { steps } from './chapters/steps'
+import { syncopation } from './chapters/syncopation'
 import { triads } from './chapters/triads'
 import type { Card, Chapter, Part } from './types'
 
@@ -61,9 +62,8 @@ export const PARTS: Part[] = [
     title: 'Theory for songwriting',
     level: 'Intermediate',
     blurb: 'The progressions, melodies and forms behind songs you know.',
-    chapters: [progressions, melody, songForm, borrowedChords, modes],
+    chapters: [progressions, melody, songForm, borrowedChords, modes, syncopation],
     planned: [
-      { title: 'Syncopation and groove', summary: 'Off-beats, anticipation, swing and feel.' },
     ],
   },
   {
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Syncopation and groove close Part IV: off-beats, 3 + 3 + 2, anticipation, swing and feel.'],
   ['2026-11-30', 'Modes for songwriting: Lydian to Locrian, and the chord that gives each mode away.'],
   ['2026-11-30', 'Borrowed chords: the minor iv, ♭VII, ♭VI–♭VII–I, and the Picardy third.'],
   ['2026-11-30', 'Song form: verses, choruses, bridges, AABA and strophic forms, and phrase lengths.'],

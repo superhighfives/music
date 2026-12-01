@@ -1,0 +1,54 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Rhythm } from '~/theory/components/Rhythm'
+
+<p class="lede">A rhythm that lands on every beat is steady, but it doesn't make anyone dance. Groove comes from the notes that land somewhere unexpected: between the beats, on the weak beats, or a fraction early or late. This chapter covers the tools that turn a rhythm into a groove.</p>
+
+<Section id="syncopation" title="Syncopation">
+  <p>In the meter chapter, you met strong and weak beats. <Term>Syncopation</Term> means putting the emphasis where the ear doesn't expect it: on a weak beat, or between beats, on an “&”. Compare a straight rhythm with a syncopated one:</p>
+  <Rhythm client:visible rhythm="q q q q q q q q" bpm={96} time={[4, 4]} label="Eight quarter notes, one on every beat" caption="Straight: every note on a beat." />
+  <Rhythm client:visible rhythm="e q e q q e q e q q" bpm={96} time={[4, 4]} label="A syncopated rhythm: notes on 1, the and of 1, the and of 2, 3 and 4, twice" caption="Syncopated: the second note jumps in early, on the “&” of 1, and holds across beat 2." />
+  <p>The second rhythm has no note starting on beat 2. Instead, a note starts just before it and rings through it. The beat is still there in your body, but the music pushes against it. That tension is what syncopation feels like.</p>
+</Section>
+
+<Section id="off-beats" title="Off-beats">
+  <p>The simplest syncopation plays only the <b>off-beats</b>: the “&”s between the beats. It's the choppy guitar of ska and reggae, and the open hi-hat of a lot of dance music.</p>
+  <Rhythm client:visible rhythm="re e re e re e re e" bpm={100} time={[4, 4]} label="Eighth rests on the beats and eighth notes on every and" caption="Rest on the beat, play on the “&”." />
+  <Aside label="Hold the beat inside">Off-beat rhythms only work if you feel the beat you're not playing. Tap your foot on 1 2 3 4 and play between the taps. If you lose the foot, you'll drift onto the beat without noticing.</Aside>
+</Section>
+
+<Section id="three-three-two" title="3 + 3 + 2">
+  <p>Take a bar of eight eighth notes and group them unevenly, 3 + 3 + 2. Accent the start of each group and you get notes on <b>1</b>, the <b>& of 2</b>, and <b>4</b>:</p>
+  <Big>1 2 3 | 1 2 3 | 1 2</Big>
+  <Rhythm client:visible rhythm="q. q. q q. q. q" bpm={100} time={[4, 4]} label="Two bars of dotted quarter, dotted quarter, quarter: the 3 plus 3 plus 2 rhythm" caption="Dotted quarter, dotted quarter, quarter: 3 + 3 + 2 eighths." />
+  <p>This rhythm, called the <Term>tresillo</Term>, came from Afro-Cuban music and spread everywhere: Latin music, rock and roll, reggaeton, and a huge share of modern pop, often in the kick drum, bass or synth. Once you know it, you'll hear it constantly.</p>
+</Section>
+
+<Section id="anticipation" title="Anticipation">
+  <p>A chord change usually lands on beat 1 of a bar. Move it an eighth note <b>earlier</b>, onto the & of 4 of the bar before, and it's an <Term>anticipation</Term>, or push. The new chord arrives before you expect it, and the music leans forward.</p>
+  <Rhythm client:visible rhythm="h q. e h h" bpm={88} time={[4, 4]} label="A half note, a dotted quarter, then an eighth note on the and of 4, then two half notes" caption="The eighth note on the “&” of 4 is the push: in a song, it would hold over into the next bar." />
+  <p>Pop and rock use anticipations constantly, in the chords, the bass and the melody. Sung lyrics often push too, landing a syllable early so the line sounds like speech instead of a march.</p>
+</Section>
+
+<Section id="swing" title="Swing">
+  <p>So far every pair of eighth notes has been even. In <Term>swing</Term>, they're played <b>long-short</b>: the first note takes about two-thirds of the beat and the second the last third. Jazz, blues, shuffles and a lot of hip hop are swung. The music is usually written in plain eighths, and the players just know to swing them.</p>
+  <Rhythm client:visible rhythm="e e e e e e e e" bpm={96} time={[4, 4]} label="Eight straight eighth notes" caption="Straight eighths: even, 1 & 2 & 3 & 4 &." />
+  <Rhythm client:visible rhythm="q e q e q e q e" beats={4} unit={1.5} bpm={96} time={[12, 8]} label="Swung eighths, shown in 12/8 as quarter-eighth pairs" caption="Swung: each beat split long-short, written out here in 12/8 to show the real lengths." />
+  <p>Swing can be light or heavy. A gentle swing is close to straight; a hard shuffle is close to the 2:1 above. Most DAWs have a swing control that slides every second eighth or sixteenth later by a set amount.</p>
+</Section>
+
+<Section id="feel" title="Feel">
+  <p>The last layer of groove lives between the grid lines, and notation can't show it:</p>
+  <ul>
+    <li><b>Placement.</b> Playing a hair behind the beat makes a groove sound relaxed; a hair ahead makes it urgent. Bass players and drummers often sit in different spots on purpose.</li>
+    <li><b>Dynamics.</b> Accents and <b>ghost notes</b>, quiet in-between hits, give a pattern shape.</li>
+    <li><b>Space.</b> What you don't play matters as much as what you do. A rest in the right place is a hook.</li>
+  </ul>
+  <Aside label="In the DAW">Quantizing everything to the grid can remove the feel along with the mistakes. Try quantizing only partway, or use a groove template, which shifts notes and velocities toward a recorded human performance.</Aside>
+  <Try title="Make a groove">
+    <p class="prompt">Program a kick on 1 and 3, a snare on 2 and 4, and eighth-note hi-hats. Then move one kick to the & of 2, add swing, and lower every second hi-hat. Listen to how each change adds groove.</p>
+  </Try>
+</Section>
