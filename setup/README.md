@@ -98,8 +98,12 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 2. Sign in with the arturia.com account that holds V Collection 11 Pro.
 3. In ASC's Preferences → Advanced, turn on VST3 and AU, and turn off VST2 and
    AAX. Sets use VST3, as in System above.
-4. Before the first install, check where ASC puts content. Presets and sounds
-   have their own path, apart from the plug-in folders.
+4. Before the first install, choose where ASC puts the Resources folder, which
+   holds the presets and samples. The plug-ins always install on the internal
+   drive, but Resources can go on an external drive, preferably an SSD. Set it at
+   first launch, or later in Preferences → Folders, where ASC moves the files for
+   you. Don't move the folder by hand: licences can stop working. Keep the drive
+   connected when you use Live.
 5. Activate V Collection 11 Pro, then install instruments as you need them. All
    45 don't fit on every machine, and a machine doesn't need all of them. Start
    with Analog Lab Pro, CS-80 V, Jup-8 V, Prophet-VS V, Solina V, Augmented
