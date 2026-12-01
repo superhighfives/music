@@ -1,0 +1,47 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { FormMap } from '~/theory/content/chapters/song-form'
+
+<p class="lede">A song isn't one long stream of music. It's built from sections that repeat and contrast: a verse that tells the story, a chorus that everyone sings back, a bridge that takes you somewhere new. The way those sections are arranged is the song's <i>form</i>, and a few forms account for most of the songs you know.</p>
+
+<Section id="sections" title="The sections of a song">
+  <ul>
+    <li><b>Intro</b>: sets the mood and tempo before the voice comes in.</li>
+    <li><b>Verse</b>: tells the story. Each verse uses the same music with new words.</li>
+    <li><b>Pre-chorus</b>: a short section that builds tension from the verse into the chorus.</li>
+    <li><b>Chorus</b>: the hook, the part people remember. It repeats the same music <i>and</i> the same words each time.</li>
+    <li><b>Bridge</b>: a contrasting section, usually heard once, often before the last chorus. It might change the chords, the melody's range or the feel.</li>
+    <li><b>Outro</b>: winds the song down, often by repeating the chorus or the intro.</li>
+  </ul>
+  <p>Not every song has every section. What matters is the balance between <b>repetition</b>, which makes a song familiar, and <b>contrast</b>, which keeps it interesting.</p>
+</Section>
+
+<Section id="forms" title="Common forms">
+  <FormMap />
+  <p><b>Verse–chorus</b> is the form of most modern pop: verse, chorus, verse, chorus, bridge, chorus, with an intro, pre-choruses and an outro added as needed. Each chorus feels like an arrival because the verse and pre-chorus build toward it.</p>
+  <p><b>AABA</b>, sometimes called 32-bar form, has four sections of about eight bars. The main melody, A, plays twice, then a contrasting <b>B</b> section (the bridge, or middle eight), then A once more. Songs from the 1920s to the 1960s used it constantly; “Over the Rainbow” is a classic example.</p>
+  <p><b>Strophic</b> form repeats one section over and over with new words, like the verses of a hymn or a folk ballad. The 12-bar blues is usually strophic: twelve bars, again and again, with a new verse or solo each time.</p>
+  <Aside label="Letters for sections">Musicians label sections with letters: A for the first idea, B for the next new one, and so on. Verse–chorus with a bridge might be written ABABCB. The letters show what repeats and what's new, whatever the sections are called.</Aside>
+</Section>
+
+<Section id="phrases" title="Phrase lengths">
+  <p>Just as beats group into bars, bars group into phrases, and phrases into sections. Most phrases are <b>4 bars</b>, and most sections are <b>8 or 16</b>. Listeners don't count, but they feel these lengths, the same way they feel the downbeat of a bar.</p>
+  <Big>Beats make bars. Bars make phrases. Phrases make sections.</Big>
+  <p>Because the ear expects 4s and 8s, changing them is a strong effect. Drop a bar and the next section arrives early, with a jolt. Add two bars and a moment stretches out. Songwriters use both on purpose, often just before a chorus.</p>
+</Section>
+
+<Section id="contrast" title="Making sections contrast">
+  <p>A chorus that sounds just like the verse won't feel like an arrival. Change at least one thing when the section changes:</p>
+  <ul>
+    <li><b>Melody range</b>: move the chorus melody higher than the verse.</li>
+    <li><b>Rhythm</b>: wordy, fast verses against longer notes in the chorus, or the other way round.</li>
+    <li><b>Harmony</b>: start the verse on vi and the chorus on I, or change the chord loop.</li>
+    <li><b>Arrangement</b>: add drums, bass or harmonies in the chorus, and pull them back for the next verse.</li>
+  </ul>
+  <Try title="Map a song">
+    <p class="prompt">Pick a song you like and write down its sections as it plays, with the number of bars in each. Count bars by counting “1 2 3 4” and tapping on each 1. Note what changes when the chorus arrives.</p>
+  </Try>
+</Section>
