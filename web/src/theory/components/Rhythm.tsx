@@ -9,6 +9,8 @@ interface Props {
   rhythm: string
   /** Beats in a bar, for barlines, counting and the metronome's accent. */
   beats?: number
+  /** How long one beat is, in quarter notes: 1.5 for compound time such as 6/8, where the beat is a dotted quarter. */
+  unit?: number
   bpm?: number
   /** The note it plays, as MIDI. */
   pitch?: number
@@ -24,10 +26,11 @@ const LINE = 58
 const STEM = 30
 
 /** One line of rhythm, played on a note with a metronome. Each note lights up as it sounds. */
-export function Rhythm({ rhythm, beats = 4, bpm = 84, pitch = 72, counts = true, time, caption, label }: Props) {
+export function Rhythm({ rhythm, beats = 4, unit = 1, bpm = 84, pitch = 72, counts = true, time, caption, label }: Props) {
   const player = usePlayer()
   const titleId = useId()
   const events = parseRhythm(rhythm)
+  const bar = beats * unit
   const starts: number[] = []
   events.reduce((t, e) => (starts.push(t), t + beatsOf(e)), 0)
   // Like engraved music, space grows more slowly than length, so sixteenths have room and whole notes don't sprawl.
@@ -38,7 +41,7 @@ export function Rhythm({ rhythm, beats = 4, bpm = 84, pitch = 72, counts = true,
     evX.push(cursor)
     cursor += 22 + beatsOf(e) * 40
     const end = starts[i] + beatsOf(e)
-    if (Math.abs(end / beats - Math.round(end / beats)) < 1e-6) {
+    if (Math.abs(end / bar - Math.round(end / bar)) < 1e-6) {
       barX.push(cursor - 8)
       cursor += 12
     }
@@ -46,13 +49,13 @@ export function Rhythm({ rhythm, beats = 4, bpm = 84, pitch = 72, counts = true,
   const width = cursor + 4
   const height = LINE + (counts ? 40 : 18)
 
-  // Eighths and sixteenths in the same beat share a beam.
+  // Eighths and sixteenths in the same beat share a beam: pairs in 4/4, threes in 6/8.
   const beamOf = events.map(() => -1)
   let group = 0
   events.forEach((e, i) => {
     const beamable = !e.rest && DURATIONS_BEAMED.has(e.value)
     const prev = i - 1
-    if (beamable && prev >= 0 && beamOf[prev] >= 0 && Math.floor(starts[prev]) === Math.floor(starts[i])) beamOf[i] = beamOf[prev]
+    if (beamable && prev >= 0 && beamOf[prev] >= 0 && Math.floor(starts[prev] / unit + 1e-6) === Math.floor(starts[i] / unit + 1e-6)) beamOf[i] = beamOf[prev]
     else if (beamable) beamOf[i] = ++group
   })
   const groups = new Map<number, number[]>()
@@ -63,7 +66,8 @@ export function Rhythm({ rhythm, beats = 4, bpm = 84, pitch = 72, counts = true,
     player.playing
       ? player.stop()
       : player.start(
-          events.map((e) => ({ notes: e.rest ? [] : [pitch], beats: beatsOf(e) })),
+          // The player counts in beats, so in compound time each step is measured in dotted quarters.
+          events.map((e) => ({ notes: e.rest ? [] : [pitch], beats: beatsOf(e) / unit })),
           { bpm, click: beats },
         )
 
@@ -118,7 +122,7 @@ export function Rhythm({ rhythm, beats = 4, bpm = 84, pitch = 72, counts = true,
         {counts
           ? events.map((e, i) => (
               <text key={i} className={player.current === i ? 'count now' : 'count'} x={evX[i] + 10} y={LINE + 34} textAnchor="middle">
-                {e.rest ? `(${countAt(starts[i], beats)})` : countAt(starts[i], beats)}
+                {e.rest ? `(${countAt(starts[i], beats, unit)})` : countAt(starts[i], beats, unit)}
               </text>
             ))
           : null}
@@ -138,8 +142,12 @@ const REST_SHIFT: Record<string, number> = { half: -7, whole: 1 }
 const flagPath = (x: number, y: number) =>
   `M${x},${y} C${x + 1},${y + 8} ${x + 13},${y + 11} ${x + 9},${y + 25} C${x + 10},${y + 16} ${x + 4},${y + 13} ${x},${y + 11}Z`
 
-/** "1", "&", "e" or "a", for where a note starts in the bar. */
-function countAt(beat: number, beats: number) {
+/** "1", "&", "e" or "a", for where a note starts in the bar. Compound time counts each eighth instead: 1 2 3 4 5 6. */
+function countAt(beat: number, beats: number, unit: number) {
+  if (unit !== 1) {
+    const eighth = (beat % (beats * unit)) * 2
+    return Math.abs(eighth - Math.round(eighth)) < 1e-6 ? String(Math.round(eighth) + 1) : '&'
+  }
   const inBar = beat % beats
   const whole = Math.floor(inBar + 1e-6)
   const frac = Math.round((inBar - whole) * 4) / 4

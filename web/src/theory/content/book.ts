@@ -1,5 +1,6 @@
 import { keyboard } from './chapters/keyboard'
 import { majorScale } from './chapters/major-scale'
+import { meter } from './chapters/meter'
 import { rhythm } from './chapters/rhythm'
 import { staff } from './chapters/staff'
 import { steps } from './chapters/steps'
@@ -19,10 +20,8 @@ export const PARTS: Part[] = [
     title: 'Sound and the page',
     level: 'Foundations',
     blurb: 'The keyboard, the staff and the beat: how notes are named, written and counted.',
-    chapters: [keyboard, steps, staff, rhythm],
-    planned: [
-      { title: 'Meter and time signatures', summary: 'Bars, strong and weak beats, 4/4, 3/4 and 6/8.' },
-    ],
+    chapters: [keyboard, steps, staff, rhythm, meter],
+    planned: [],
   },
   {
     id: 'scales',
@@ -97,6 +96,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Meter and time signatures closes Part I: strong and weak beats, 3/4, 2/4 and compound 6/8.'],
   ['2026-11-26', 'Part I’s first four chapters, from the keyboard to rhythm, and Part II opens with the major scale.'],
   ['2026-11-26', 'The book opens: Part I begins with Notes and the keyboard, plus the daily email.'],
 ]

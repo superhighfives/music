@@ -1,0 +1,66 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Rhythm } from '~/theory/components/Rhythm'
+import { MeterMap } from '~/theory/content/chapters/meter'
+
+<p class="lede">In the last chapter, beats came in groups of four. Not every song counts to four, though. A waltz sways in threes, a march steps in twos, and some songs rock back and forth in long, lilting beats. This chapter is about how beats are grouped, and how a time signature tells you the grouping before you play a note.</p>
+
+<Section id="strong-weak" title="Strong and weak beats">
+  <p>Beats aren't all equal. Count along to almost any song and some beats feel heavier than others. In a group of four, beat 1 is the strongest, beat 3 is a little strong, and beats 2 and 4 are weak. That repeating pattern of strong and weak is the <Term>meter</Term>.</p>
+  <Try title="Feel the pattern">
+    <p class="prompt">Press play and count along. The metronome clicks higher on beat 1, where each bar starts.</p>
+    <Rhythm client:visible rhythm="q q q q q q q q" bpm={84} time={[4, 4]} label="Two bars of 4/4 quarter notes, counted 1 2 3 4" />
+  </Try>
+  <Big>Four beats: strong, weak, medium, weak.</Big>
+  <MeterMap />
+  <Aside label="The backbeat">In most pop and rock, the snare drum hits on beats 2 and 4, the weak beats. That's called the <b>backbeat</b>, and it's why people clap on 2 and 4. Putting the snap on the weak beats gives a song its push.</Aside>
+</Section>
+
+<Section id="time-signatures" title="Reading a time signature">
+  <p>A <Term>time signature</Term> is the pair of stacked numbers at the start of a piece. It isn't a fraction. Each number has its own job:</p>
+  <ul>
+    <li>The <b>top number</b> says how many beats are in each bar.</li>
+    <li>The <b>bottom number</b> says which note value gets one beat: <b>4</b> for a quarter note, <b>2</b> for a half note, <b>8</b> for an eighth note.</li>
+  </ul>
+  <p>So <b>4/4</b> means four quarter-note beats in every bar. It's by far the most common time signature, which is why it's also called <b>common time</b>.</p>
+  <Rhythm client:visible rhythm="q q h q e e q q" bpm={84} time={[4, 4]} label="Two bars of 4/4: quarter, quarter, half, then quarter, two eighths, quarter, quarter" caption="Every bar of 4/4 adds up to four beats, whatever notes fill it." />
+  <Aside label="C and ¢">You'll often see 4/4 written as a large <b>C</b>, for common time. A C with a line through it is <b>cut time</b>: 2/2, two half-note beats to a bar. It's used for fast music that would be busy to count in four.</Aside>
+</Section>
+
+<Section id="three" title="Three to a bar: 3/4">
+  <p>In <b>3/4</b>, every bar holds three quarter-note beats: strong, weak, weak. It's the meter of the waltz, and of “Happy Birthday”. Count “1 2 3, 1 2 3” and you'll feel it sway.</p>
+  <Rhythm client:visible rhythm="q q q q q q" beats={3} bpm={96} time={[3, 4]} label="Two bars of 3/4 quarter notes, counted 1 2 3" />
+  <Rhythm client:visible rhythm="h q h q h." beats={3} bpm={120} time={[3, 4]} label="A waltz rhythm in 3/4: half then quarter, twice, then a dotted half" caption="Long on the strong beat, short on the weak one: a waltz in three bars." />
+</Section>
+
+<Section id="two" title="Two to a bar: 2/4">
+  <p>In <b>2/4</b>, there are just two beats to a bar: strong, weak. It feels like walking, left, right, left, right, which is why marches are often written in 2/4.</p>
+  <Rhythm client:visible rhythm="q q e e q q q" beats={2} bpm={104} time={[2, 4]} label="Three bars of 2/4: quarters and eighths, counted 1 2" />
+</Section>
+
+<Section id="compound" title="Compound time: 6/8">
+  <p>So far, each beat has split into two: “1 &amp;”. In <Term>compound time</Term>, each beat splits into <b>three</b>. The most common compound meter is <b>6/8</b>: six eighth notes to a bar, grouped in two sets of three.</p>
+  <p>Read the time signature the usual way and you'd expect six beats. But at most speeds you feel <b>two</b>, one at the start of each group, and each beat lasts a dotted quarter. Count the eighths “1 2 3 4 5 6”, leaning on 1 and 4.</p>
+  <Try title="Hear the two big beats">
+    <p class="prompt">The metronome clicks on each beat: twice a bar, on 1 and 4.</p>
+    <Rhythm client:visible rhythm="e e e e e e e e e e e e" beats={2} unit={1.5} bpm={60} time={[6, 8]} label="Two bars of 6/8 eighth notes, beamed in threes and counted 1 to 6" />
+  </Try>
+  <p>A quarter note followed by an eighth fills one beat of 6/8. That long-short pair gives compound time its lilt, like a boat rocking.</p>
+  <Rhythm client:visible rhythm="q e q e q. q." beats={2} unit={1.5} bpm={60} time={[6, 8]} label="6/8: quarter, eighth, quarter, eighth, then two dotted quarters" caption="Long, short, long, short: the rocking feel of 6/8." />
+</Section>
+
+<Section id="three-or-six" title="Six eighths, two ways">
+  <p>A bar of 3/4 and a bar of 6/8 both hold six eighth notes. The difference is how they're grouped, and you can hear it.</p>
+  <Rhythm client:visible rhythm="e e e e e e e e e e e e" beats={3} bpm={80} time={[3, 4]} label="Two bars of 3/4 eighth notes, beamed in pairs and counted 1 and 2 and 3 and" caption="3/4: three beats, each split in two." />
+  <Rhythm client:visible rhythm="e e e e e e e e e e e e" beats={2} unit={1.5} bpm={60} time={[6, 8]} label="Two bars of 6/8 eighth notes, beamed in threes" caption="6/8: two beats, each split in three." />
+  <Big>3/4 is three beats split in two. 6/8 is two beats split in three.</Big>
+  <p>The beams show the grouping on the page: pairs in 3/4, threes in 6/8. Slower songs sometimes use <b>12/8</b>, four of those three-note beats to a bar. It's common in slow blues and ballads.</p>
+</Section>
+
+<Section id="by-ear" title="Finding the meter by ear">
+  <p>To find the meter of a song, listen for the strongest beat, usually a kick drum or a low bass note, and count until it comes around again. Four counts means 4/4. Three means 3/4. If each beat seems to split into three, like a gallop, you're in compound time.</p>
+  <Aside label="When it's hard to tell">Some songs blur the line between 3/4 and 6/8, and players argue about which one to write. Both can be right: what matters is the feel you play.</Aside>
+</Section>
