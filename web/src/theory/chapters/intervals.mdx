@@ -1,0 +1,73 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Staff } from '~/theory/components/Staff'
+import { Progression } from '~/theory/components/Progression'
+import { IntervalExplorer, SpelledInterval } from '~/theory/components/explorers'
+
+<p class="lede">Half steps and whole steps measure small distances. To talk about any distance, from one note to the very next or across a whole octave, musicians use intervals. An interval's name tells you how far apart two notes are, and with practice, what they'll sound like together.</p>
+
+<Section id="number" title="The number: count the letters">
+  <p>An <Term>interval</Term> has two parts: a number and a quality. The number is easy. Count the letters from the bottom note to the top one, <b>counting both ends</b>.</p>
+  <ul>
+    <li>C to D: C, D. Two letters, a <b>2nd</b>.</li>
+    <li>C to E: C, D, E. Three letters, a <b>3rd</b>.</li>
+    <li>C to G: C, D, E, F, G. Five letters, a <b>5th</b>.</li>
+  </ul>
+  <p>Two notes on the same letter are a <b>unison</b>, and C to the next C is an <b>octave</b>, an 8th. On the staff, the number is easy to see: a 3rd goes from line to line or space to space, a 2nd from a line to the next space.</p>
+  <Staff client:visible items="C4+D4 C4+E4 C4+F4 C4+G4 C4+A4 C4+B4 C4+C5" label="Intervals from C: a 2nd, 3rd, 4th, 5th, 6th, 7th and octave" caption="From C: 2nd, 3rd, 4th, 5th, 6th, 7th, octave. Click one to hear it." />
+  <p>Sharps and flats never change the number. C to E♭ is still a 3rd, because it's still C, D, E.</p>
+</Section>
+
+<Section id="quality" title="The quality: perfect, major or minor">
+  <p>The number alone isn't enough. C to E and C to E♭ are both 3rds, but they sound very different. The <Term>quality</Term> says which one you mean, and it comes from counting half steps.</p>
+  <ul>
+    <li><b>Perfect:</b> unisons, 4ths, 5ths and octaves. They sound so stable and open that they're called perfect.</li>
+    <li><b>Major or minor:</b> 2nds, 3rds, 6ths and 7ths come in two sizes. Minor is one half step smaller than major.</li>
+  </ul>
+  <p>Here's every interval within an octave, in half steps:</p>
+  <ul>
+    <li><b>1</b> minor 2nd, <b>2</b> major 2nd</li>
+    <li><b>3</b> minor 3rd, <b>4</b> major 3rd</li>
+    <li><b>5</b> perfect 4th, <b>6</b> tritone, <b>7</b> perfect 5th</li>
+    <li><b>8</b> minor 6th, <b>9</b> major 6th</li>
+    <li><b>10</b> minor 7th, <b>11</b> major 7th, <b>12</b> octave</li>
+  </ul>
+  <p>Make a perfect or major interval a half step bigger and it's <b>augmented</b>. Make a perfect or minor one a half step smaller and it's <b>diminished</b>. The <Term>tritone</Term>, six half steps, sits right in the middle of the octave. Spelled C to F♯ it's an augmented 4th; spelled C to G♭ it's a diminished 5th.</p>
+  <Try title="Measure any two notes">
+    <p class="prompt">Press two keys to see how many half steps apart they are, and the interval's name. Then play them.</p>
+    <IntervalExplorer client:visible />
+  </Try>
+</Section>
+
+<Section id="from-scale" title="A shortcut: measure from a major scale">
+  <p>Counting half steps works, but there's a faster way. From the tonic of a major scale, every note of the scale is a <b>major or perfect</b> interval above it:</p>
+  <Big>Major 2nd, major 3rd, perfect 4th, perfect 5th, major 6th, major 7th.</Big>
+  <p>So to name an interval, imagine the major scale of the bottom note. If the top note is in that scale, the interval is major or perfect. If it's a half step lower, a major interval becomes minor. D to F♯ is a major 3rd, because F♯ is in D major. D to F is a minor 3rd.</p>
+  <Aside label="Same sound, different name">Two intervals can sound the same but have different names, because the number comes from the letters. <SpelledInterval a="C4" b="D#4" /> and <SpelledInterval a="C4" b="Eb4" /> are the same keys on the piano. Which spelling is right depends on the key and the chord the notes belong to.</Aside>
+</Section>
+
+<Section id="inversion" title="Turning intervals upside down">
+  <p>Take C up to E, a major 3rd, and move the C up an octave. Now it's E up to C, a minor 6th. Flipping an interval like this is called <Term>inversion</Term>, and it follows two simple rules:</p>
+  <ul>
+    <li>The two numbers add up to <b>9</b>: 2nds become 7ths, 3rds become 6ths, 4ths become 5ths.</li>
+    <li>Major becomes minor, minor becomes major, and perfect stays perfect.</li>
+  </ul>
+  <Progression client:visible chords={['C4+E4', 'E4+C5']} names={['M3', 'm6']} beats={2} bpm={60} label="C and E, a major 3rd, then E and C above it, a minor 6th" caption="The same two letters, flipped: a major 3rd inverts to a minor 6th." />
+</Section>
+
+<Section id="by-ear" title="Hearing intervals">
+  <p>Each interval has its own color. Perfect 5ths sound hollow and strong. Major 3rds sound bright, minor 3rds darker. Minor 2nds rub and clash, and the tritone sounds restless, as if it wants to move.</p>
+  <p>A handy trick for learning them by ear is to tie each one to a tune that starts with it:</p>
+  <ul>
+    <li><b>Minor 2nd:</b> the Jaws theme</li>
+    <li><b>Major 3rd:</b> “When the Saints Go Marching In”</li>
+    <li><b>Perfect 4th:</b> “Here Comes the Bride”</li>
+    <li><b>Perfect 5th:</b> “Twinkle, Twinkle, Little Star”</li>
+    <li><b>Major 6th:</b> “My Bonnie Lies Over the Ocean”</li>
+    <li><b>Octave:</b> “Somewhere Over the Rainbow”</li>
+  </ul>
+  <Progression client:visible chords={['C4', 'C#4', 'C4', 'E4', 'C4', 'F4', 'C4', 'G4', 'C4', 'A4', 'C4', 'C5']} names={['', 'm2', '', 'M3', '', 'P4', '', 'P5', '', 'M6', '', '8ve']} beats={1} bpm={92} label="Six intervals up from C, one after another: minor 2nd, major 3rd, perfect 4th, perfect 5th, major 6th and octave" caption="Each pair starts on C. Sing the song that matches each leap." />
+</Section>

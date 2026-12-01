@@ -1,3 +1,4 @@
+import { intervals } from './chapters/intervals'
 import { keySignatures } from './chapters/key-signatures'
 import { keyboard } from './chapters/keyboard'
 import { majorScale } from './chapters/major-scale'
@@ -31,9 +32,8 @@ export const PARTS: Part[] = [
     title: 'Scales and keys',
     level: 'Beginner',
     blurb: 'The patterns melodies are made from, and the twelve keys they move between.',
-    chapters: [majorScale, keySignatures, minorScales],
+    chapters: [majorScale, keySignatures, minorScales, intervals],
     planned: [
-      { title: 'Intervals', summary: 'Naming the distance between any two notes, and hearing it.' },
       { title: 'Pentatonic and blues scales', summary: 'Five notes that never clash, and the blue note.' },
     ],
   },
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Intervals: numbers, qualities, inversion, and tunes to hear each one by.'],
   ['2026-11-30', 'Minor scales: natural, harmonic and melodic minor, and relative and parallel keys.'],
   ['2026-11-30', 'Key signatures and the circle of fifths: reading any signature, and a playable circle of every key.'],
   ['2026-11-30', 'Meter and time signatures closes Part I: strong and weak beats, 3/4, 2/4 and compound 6/8.'],
