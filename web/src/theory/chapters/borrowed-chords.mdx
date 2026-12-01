@@ -1,0 +1,44 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+import { DiatonicExplorer } from '~/theory/components/explorers'
+
+<p class="lede">The seven chords of a major key are a fine palette, but songwriters often reach outside it. The most common place to reach is the minor key on the same tonic. Borrow a chord from there and a bright song suddenly darkens for a moment, then brightens again. It's one of the most expressive tools in pop.</p>
+
+<Section id="mixture" title="Borrowing from the parallel minor">
+  <p>C major and C minor share a tonic, so they're <b>parallel</b> keys. Because they share a home, a song in C major can use chords from C minor without losing its way. This is called <Term>modal mixture</Term>, or simply borrowing.</p>
+  <p>The borrowed chords come with C minor's three lowered notes: <b>E♭, A♭ and B♭</b>, the ♭3, ♭6 and ♭7. Compare the two families:</p>
+  <Try title="Major and its parallel minor">
+    <p class="prompt">Switch between major and natural minor on the same root. The chords that change are the ones you can borrow.</p>
+    <DiatonicExplorer client:visible scales={['major', 'minor']} />
+  </Try>
+  <p>The most-borrowed chords in a major key are <b>iv</b>, <b>♭VII</b> and <b>♭VI</b>. The flat sign means the chord is built on a lowered scale degree: ♭VI in C is built on A♭, not A.</p>
+</Section>
+
+<Section id="minor-four" title="The minor iv">
+  <p>In C major, IV is F major, F A C. In C minor, it's F minor, F A♭ C. Use the minor version in a major key and you get the <b>minor iv</b>, a sigh in the middle of a progression.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'C4+F4+Ab4', 'C4+E4+G4']} names={['I', 'IV', 'iv', 'I']} beats={4} bpm={72} time={[4, 4]} label="C, F, F minor, C: I, IV, minor iv, I" caption="I–IV–iv–I. Listen to the top voice: A, then A♭, then G." />
+  <p>The magic is in one voice: A falls to A♭, then to G, a chromatic line sliding down into the home chord. Ballads use it constantly, often just before the last chorus or at the very end.</p>
+</Section>
+
+<Section id="flat-seven" title="♭VII: the rock chord">
+  <p>In C major, ♭VII is <b>B♭ major</b>, B♭ D F. It's everywhere in rock, and it gives a confident, open sound. A favorite loop is <b>I–♭VII–IV–I</b>:</p>
+  <Progression client:visible chords={['C4+E4+G4', 'Bb3+D4+F4', 'A3+C4+F4', 'C4+E4+G4']} names={['I', '♭VII', 'IV', 'I']} beats={4} bpm={100} time={[4, 4]} label="C, B flat, F, C: I, flat VII, IV, I" caption="I–♭VII–IV–I. From ♭VII, the roots fall a 4th twice on the way home: B♭ to F to C." />
+  <p>♭VII also works in place of V. It comes home without a leading tone, so the ending sounds strong but relaxed, rather than tense then resolved.</p>
+</Section>
+
+<Section id="flat-six" title="♭VI and the heroic ending">
+  <p>In C major, ♭VI is <b>A♭ major</b>, A♭ C E♭. On its own it sounds dramatic, like a cloud crossing the sun. Followed by ♭VII and then I, the three major chords climb by whole steps into the tonic:</p>
+  <Progression client:visible chords={['Ab3+C4+Eb4', 'Bb3+D4+F4', 'C4+E4+G4']} names={['♭VI', '♭VII', 'I']} beats={[2, 2, 6]} bpm={92} label="A flat, B flat, C: flat VI, flat VII, I" caption="♭VI–♭VII–I. A♭, B♭, C: two steps up and home." />
+  <Big>♭VI → ♭VII → I</Big>
+  <p>It's a triumphant ending, heard everywhere from film scores to video games to stadium rock. Notice it never touches V at all.</p>
+</Section>
+
+<Section id="picardy" title="Borrowing the other way">
+  <p>Minor-key music borrows too. The oldest example is the <Term>Picardy third</Term>: a piece in a minor key ends on a <b>major</b> tonic chord, raising the 3rd for a final ray of light. Composers in the 1600s and 1700s used it so often that it became a signature of the era.</p>
+  <Progression client:visible chords={['A3+C4+E4', 'A3+D4+F4', 'G#3+B3+E4', 'A3+C#4+E4']} names={['i', 'iv', 'V', 'I']} beats={[2, 2, 2, 6]} bpm={66} label="A minor, D minor, E major, then A major: a Picardy third" caption="i–iv–V, then a major I instead of minor. C♯ for C."/>
+  <Aside label="Use sparingly">One borrowed chord in a section is color. Several in a row start to sound like you've changed key, which is the subject of the modulation chapter. Both are useful; just know which one you mean.</Aside>
+</Section>

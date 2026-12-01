@@ -1,3 +1,4 @@
+import { borrowedChords } from './chapters/borrowed-chords'
 import { cadences } from './chapters/cadences'
 import { chordsInAKey } from './chapters/chords-in-a-key'
 import { intervals } from './chapters/intervals'
@@ -59,9 +60,8 @@ export const PARTS: Part[] = [
     title: 'Theory for songwriting',
     level: 'Intermediate',
     blurb: 'The progressions, melodies and forms behind songs you know.',
-    chapters: [progressions, melody, songForm],
+    chapters: [progressions, melody, songForm, borrowedChords],
     planned: [
-      { title: 'Borrowed chords', summary: 'Mixing major and minor: ♭VI, ♭VII and iv in a major key.' },
       { title: 'Modes for songwriting', summary: 'Dorian, Mixolydian, Lydian: the color of each.' },
       { title: 'Syncopation and groove', summary: 'Off-beats, anticipation, swing and feel.' },
     ],
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Borrowed chords: the minor iv, ♭VII, ♭VI–♭VII–I, and the Picardy third.'],
   ['2026-11-30', 'Song form: verses, choruses, bridges, AABA and strophic forms, and phrase lengths.'],
   ['2026-11-30', 'Writing melody: contour, steps and leaps, chord tones, motifs and question-and-answer phrases.'],
   ['2026-11-30', 'Part IV opens with Progressions that work: I–V–vi–IV, the 50s, ii–V–I, the Andalusian cadence and the 12-bar blues.'],
