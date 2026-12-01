@@ -1,0 +1,56 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+import { ChordExplorer } from '~/theory/components/explorers'
+
+<p class="lede">Stacking 3rds gave us triads, then seventh chords. Keep stacking and you reach the lush chords of jazz, soul, neo-soul and film music: 9ths, 11ths and 13ths. Bend a few of their notes and you get altered chords, full of tension. This chapter shows how they're built, how they're named, and how to play them without needing ten fingers on each hand.</p>
+
+<Section id="extensions" title="Past the 7th">
+  <p>Above the 7th, the next 3rd up is the <b>9th</b>, then the <b>11th</b>, then the <b>13th</b>. After that you're back at the root, two octaves up. These notes are called <Term>extensions</Term>.</p>
+  <Big>9 = 2, 11 = 4, 13 = 6, an octave higher.</Big>
+  <p>So the 9th of C is D, the 11th is F and the 13th is A. They're numbered above the octave because in a chord they're heard on top, as color added to a seventh chord, not as part of the basic triad.</p>
+  <Progression client:visible chords={['C4+E4+G4+Bb4', 'C4+E4+G4+Bb4+D5', 'C4+E4+Bb4+D5+A5']} names={['C7', 'C9', 'C13']} beats={3} bpm={60} label="C7, C9, and C13: a dominant 7th chord with extensions added" caption="C7, then C9 (add D), then C13 (add A; the 5th and 11th left out)." />
+</Section>
+
+<Section id="names" title="Naming extended chords">
+  <p>A number in a chord symbol usually implies the notes below it, including the 7th:</p>
+  <ul>
+    <li><b>Cmaj9</b>: Cmaj7 plus the 9th. C E G B D.</li>
+    <li><b>C9</b>: C7 plus the 9th. C E G B♭ D.</li>
+    <li><b>Cm9</b>: Cm7 plus the 9th. C E♭ G B♭ D.</li>
+    <li><b>C13</b>: C7 plus the 13th, and usually the 9th. C E G B♭ D A.</li>
+  </ul>
+  <p>The exception is <b>add</b>: <b>Cadd9</b> is just a triad with a 9th, C E G D, and no 7th. It's the open, shimmering sound of a lot of acoustic pop.</p>
+  <Try title="Build extended chords">
+    <p class="prompt">Pick a root, then compare add9, maj9, 9, m9 and 13. Notice how the 7th changes the feel of the 9th above it.</p>
+    <ChordExplorer client:visible types={['add9', 'maj9', 'dom9', 'm9', 'dom13']} />
+  </Try>
+  <Aside label="The trouble with 11">The natural 11th is a minor 9th above a major 3rd, and that clash is harsh. So <b>11th chords are usually minor</b>, like Cm11, where the 3rd is E♭ and doesn't rub. On major chords, players raise the 11th to <b>♯11</b> (F♯ in C), which gives the Lydian sound from the modes chapter.</Aside>
+</Section>
+
+<Section id="voicing" title="Voicing big chords">
+  <p>A full 13th chord has seven notes: every note of the scale at once. Played as a stack, it's a muddy cluster. Players leave notes out:</p>
+  <ul>
+    <li><b>Drop the 5th first.</b> It adds the least color.</li>
+    <li><b>Drop the root</b> if a bass player or left hand is already playing it.</li>
+    <li><b>Keep the 3rd and 7th.</b> They tell the ear whether the chord is major, minor or dominant.</li>
+    <li><b>Keep the extension</b> you want to hear. That's the point of the chord.</li>
+  </ul>
+  <p>Here's a ii–V–I in C with extended chords, voiced the way a jazz pianist might: the bass plays roots, and the right hand plays four notes that move as little as possible.</p>
+  <Progression client:visible clef="grand" chords={['D3+F4+A4+C5+E5', 'G2+F4+A4+B4+E5', 'C3+E4+G4+B4+D5']} names={['Dm9', 'G13', 'Cmaj9']} beats={[4, 4, 8]} bpm={84} label="D minor 9, G13, C major 9: a ii–V–I with extensions, roots in the bass" caption="Dm9 → G13 → Cmaj9. The right hand barely moves: C falls to B, then F to E and A to G." />
+</Section>
+
+<Section id="altered" title="Altered dominants">
+  <p>On a dominant 7th chord, the 9th and the 5th can be bent a half step up or down. These <Term>altered</Term> notes add extra tension, which resolves when the chord moves to I:</p>
+  <ul>
+    <li><b>♭9</b>: C7♭9 adds D♭. Dark and dramatic.</li>
+    <li><b>♯9</b>: C7♯9 adds D♯. It sounds like a minor 3rd on top of a major chord, gritty and bluesy.</li>
+    <li><b>♭5</b> or <b>♯11</b>: G♭ in C7. Bright and tense.</li>
+    <li><b>♯5</b> or <b>♭13</b>: G♯ in C7. Restless, wanting to rise.</li>
+  </ul>
+  <Progression client:visible clef="grand" chords={['C3+E4+Bb4+D#5', 'F3+F4+A4+C5', '|', 'G2+F4+B4+Ab5', 'C3+E4+C5+G5']} names={['C7♯9', 'F', 'G7♭9', 'C']} beats={[4, 4, 4, 4]} bpm={72} label="C7 sharp 9 resolving to F, then G7 flat 9 resolving to C" caption="C7♯9 → F, then G7♭9 → C. In G7♭9, F falls to E, B rises to C and the altered A♭ falls to G." />
+  <Aside label="The Hendrix chord">E7♯9 is nicknamed the Hendrix chord, after the riff of “Purple Haze”. Guitarists love it because the ♯9 and the major 3rd ring against each other, half major and half minor at once: the blues in one chord.</Aside>
+</Section>

@@ -1,6 +1,7 @@
 import { borrowedChords } from './chapters/borrowed-chords'
 import { cadences } from './chapters/cadences'
 import { chordsInAKey } from './chapters/chords-in-a-key'
+import { extendedChords } from './chapters/extended-chords'
 import { intervals } from './chapters/intervals'
 import { inversions } from './chapters/inversions'
 import { keySignatures } from './chapters/key-signatures'
@@ -73,9 +74,8 @@ export const PARTS: Part[] = [
     title: 'Advanced harmony',
     level: 'Advanced',
     blurb: 'Leaving the key and coming back: the tools of jazz, film and adventurous pop.',
-    chapters: [secondaryDominants, modulation],
+    chapters: [secondaryDominants, modulation, extendedChords],
     planned: [
-      { title: 'Extended and altered chords', summary: '9ths, 11ths, 13ths, and altered dominants.' },
       { title: 'Reharmonization', summary: 'Tritone substitutions, chromatic mediants and new chords under old tunes.' },
       { title: 'Counterpoint', summary: 'Independent lines that fit: species counterpoint for writers.' },
     ],
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Extended and altered chords: 9ths, 11ths and 13ths, voicing big chords, and altered dominants.'],
   ['2026-11-30', 'Modulation: closely related keys, pivot chords, direct shifts, the truck-driver’s change and common tones.'],
   ['2026-11-30', 'Part V opens with Secondary dominants: V of V, every secondary dominant in a key, and chains of dominants.'],
   ['2026-11-30', 'Syncopation and groove close Part IV: off-beats, 3 + 3 + 2, anticipation, swing and feel.'],

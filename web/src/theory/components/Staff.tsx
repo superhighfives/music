@@ -132,6 +132,18 @@ export function Staff({ clef = 'treble', items, keySig = 0, time, current, heads
             shifted = j > 0 && staffStep(n) - staffStep(sorted[j - 1]) === 1 && !shifted
             offset.set(n, shifted ? 11 : 0)
           })
+          // Accidentals closer than a 7th would overlap, so each one steps left into the first column that has room, top note first.
+          const accColumn = new Map<Note, number>()
+          const columnBottoms: number[] = []
+          ;[...notes]
+            .filter((n) => n.acc !== sigAccs[n.letter])
+            .sort((a, b) => staffStep(b) - staffStep(a))
+            .forEach((n) => {
+              let c = columnBottoms.findIndex((bottom) => bottom - staffStep(n) >= 6)
+              if (c < 0) c = columnBottoms.push(staffStep(n)) - 1
+              else columnBottoms[c] = staffStep(n)
+              accColumn.set(n, c)
+            })
           return (
             <g
               key={i}
@@ -173,7 +185,7 @@ export function Staff({ clef = 'treble', items, keySig = 0, time, current, heads
                       <line key={s} className="line ledger" x1={nx - 10} x2={nx + 10} y1={y(c, s)} y2={y(c, s)} />
                     ))}
                     {showAcc ? (
-                      <text className="glyph acc" x={nx - 11 - (offset.get(n) ?? 0)} y={ny} fontSize={GAP * 3} textAnchor="end" dominantBaseline="central">
+                      <text className="glyph acc" x={nx - 11 - (offset.get(n) ?? 0) - (accColumn.get(n) ?? 0) * 9} y={ny} fontSize={GAP * 3} textAnchor="end" dominantBaseline="central">
                         {n.acc === 0 ? '♮' : ACCIDENTALS[n.acc]}
                       </text>
                     ) : null}
