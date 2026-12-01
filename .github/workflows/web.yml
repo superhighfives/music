@@ -11,7 +11,7 @@ on:
     paths: ["web/**", ".github/workflows/web.yml"]
   workflow_dispatch:
 
-# One run per stage at a time. A deploy is not cancelled halfway, so state stays consistent.
+# One run per stage at a time. A deploy is not canceled halfway, so state stays consistent.
 concurrency:
   group: web-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false

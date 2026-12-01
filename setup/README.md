@@ -1,7 +1,7 @@
 # setup
 
 How the Mac Mini studio is set up: tools, Claude driving Live, plugins and their
-licences, and the workarounds we hit. Follow it top to bottom to rebuild the Mini
+licenses, and the workarounds we hit. Follow it top to bottom to rebuild the Mini
 or set up another machine. [`GUIDE.md`](GUIDE.md) is the wider "AI in Ableton"
 starter guide: what each tool is for and what's worth buying.
 
@@ -68,21 +68,21 @@ Installers aren't in git: download them from each vendor's account, check the
 signature (`pkgutil --check-signature <pkg>`), then install with
 [`scripts/install-pkgs.sh`](scripts/install-pkgs.sh).
 
-| Plugin | Licence / where to get it |
+| Plugin | License / where to get it |
 | --- | --- |
 | Soundtoys 5.5 bundle (23 plugins, incl. SuperPlate and SpaceBlender) | soundtoys.com account; activate in iLok License Manager |
 | FabFilter Saturn 2, Timeless 3, Twin 3, Volcano 3 | fabfilter.com account; enter each key on first open |
-| FabFilter Saturn, Timeless 2, Twin 2, Volcano 2 (legacy, optional) | Same licence. Install only to open older sets that use them. fabfilter.com/support/downloads |
+| FabFilter Saturn, Timeless 2, Twin 2, Volcano 2 (legacy, optional) | Same license. Install only to open older sets that use them. fabfilter.com/support/downloads |
 | Arturia V Collection 11 Pro (45 instruments + Analog Lab Pro) | arturia.com account; install and activate in Arturia Software Center. Steps below |
-| Synplant 2 + PhenoType | soniccharge.com account; authorise in Sonic Charge Authenticator. Install with [`scripts/install-synplant.sh`](scripts/install-synplant.sh) |
+| Synplant 2 + PhenoType | soniccharge.com account; authorize in Sonic Charge Authenticator. Install with [`scripts/install-synplant.sh`](scripts/install-synplant.sh) |
 | Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app` and the standalone `MRT2.app` to /Applications before first open (earlier builds shipped separate `MRT2 - Collider.app` and `MRT2 - Jam.app`); opening the AU app once registers the plugin. It shows in Live under Plug-Ins → AUv3 → Google. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. The Mini's base M4 runs the small model; first launch downloads its weights (about 450 MB) |
 | Goodhertz LA-210 | Free, from [goodhertz.com/la-210](https://goodhertz.com/la-210); needs a Goodhertz account. Still in beta |
-| iZotope Ozone 12 Elements | iZotope / Native Instruments account; authorise in Native Access |
+| iZotope Ozone 12 Elements | iZotope / Native Instruments account; authorize in Native Access |
 | iZotope RX 12 Standard | Same iZotope / Native Instruments account (Native Access) |
 | Melodyne 5 Editor | celemony.com account |
 | Tonalic Essentials | Same celemony.com account as Melodyne |
-| AutoTune Advanced | antarestech.com account; authorise through that account |
-| Harmony Engine | antarestech.com account; authorise through that account |
+| AutoTune Advanced | antarestech.com account; authorize through that account |
+| Harmony Engine | antarestech.com account; authorize through that account |
 | ClyphX Pro 1.3.1 (for Live 12.1; still current, works on 12.4.15) | Isotonik account. Copy `Remote Scripts/*` to User Library → Remote Scripts and `Factory Packs (Lessons)/*` to Factory Packs |
 | Chord-O-Mat 3 | user.soundmanufacture.net account. `.amxd` files in User Library → Presets → MIDI Effects → Max MIDI Effect |
 | Circle of Fifth | user.soundmanufacture.net (same account as Chord-O-Mat). Same Max MIDI Effect folder. The zip holds 1.0.0 and 1.0.1; if the circle draws offset, try the other |
@@ -118,7 +118,7 @@ Arturia's instruments install through Arturia Software Center (ASC), not
   Surfaces across but can reset the sample rate to 44.1 kHz, and logs move to the
   new `~/Library/Preferences/Ableton/Live <version>` folder. Recheck the System
   settings above after each update.
-- **The plugin scan can stall on Harmony Engine.** Look for a licence prompt, or
+- **The plugin scan can stall on Harmony Engine.** Look for a license prompt, or
   activate it in Auto-Tune Central and reopen Live. New plugins don't show in
   Live's browser until the scan finishes (the end of `PluginScanner.txt` in
   Live's preferences folder says `finished scanning plugins`).
@@ -133,8 +133,8 @@ Arturia's instruments install through Arturia Software Center (ASC), not
   Plug-Ins settings.
 - **Claude's shell can't see third-party Audio Units.** `auval` there lists only
   Apple's. Check Live's browser instead (Claude can, through AbletonMCP).
-- **Soundtoys licence missing in iLok.** Check your Soundtoys account's iLok ID
-  matches the one you're signed in with. Upgrades replace the old licence.
+- **Soundtoys license missing in iLok.** Check your Soundtoys account's iLok ID
+  matches the one you're signed in with. Upgrades replace the old license.
 
 ## Generated textures
 

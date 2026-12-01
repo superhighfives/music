@@ -43,11 +43,11 @@ The **Perform** tab builds a whole rig in the current key:
 Bloom and Bass clips** to move the harmony — the loops keep running underneath.
 Bass defaults on, rhythm off; the bed caps at 3 layers so the whole rig stays
 within Push's 8-column grid. An optional **Soften mix** drops a gentle high-cut on
-the master to tame harsh frequencies. Clips take their track's colour, so each
-column reads as one colour.
+the master to tame harsh frequencies. Clips take their track's color, so each
+column reads as one color.
 
 The extension doesn't talk to Push directly — it doesn't need to. Push is a live
-view of the Live Set, so everything generated (clips, scenes, colours) shows up
+view of the Live Set, so everything generated (clips, scenes, colors) shows up
 and is playable on the hardware. A couple of things stay in your hands: **set
 Live's scale first** (the SDK can read it but not set it — everything generates
 in-key to match), and **advance chords by tapping the Bloom pads** rather than

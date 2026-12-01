@@ -118,7 +118,7 @@ const VOICING_STEP: Record<Exclude<VoicingId, "scale">, number> = {
 /**
  * Build a `voices`-note chord around `center`, snapped into the key.
  *
- * - `fifths` / `quartal` stack their interval upward from the centre, so the
+ * - `fifths` / `quartal` stack their interval upward from the center, so the
  *   voicing stays open and low-clash — exactly what wide ambient pads want.
  * - `scale` walks outward through adjacent scale degrees for a denser cluster.
  */
@@ -133,7 +133,7 @@ export function buildVoicing(
   const out = new Set<number>([base]);
 
   if (voicing === "scale") {
-    // Alternate above/below the centre along the scale.
+    // Alternate above/below the center along the scale.
     let step = 1;
     let dir = 1;
     while (out.size < voices) {
@@ -178,7 +178,7 @@ export interface DriftLayer {
 
 export type SpreadId = "narrow" | "wide" | "full";
 
-/** MIDI centre range each spread distributes its layers across. */
+/** MIDI center range each spread distributes its layers across. */
 const SPREADS: Record<SpreadId, [number, number]> = {
   narrow: [48, 67], // C3–G4, close and warm
   wide: [40, 76], // E2–E5
@@ -296,7 +296,7 @@ export function chordPitchClasses(
 
 /**
  * Voice a chord (given as pitch classes) as the `voices` pitches nearest a
- * register centre. Low layers land on the low chord tones, high layers on the
+ * register center. Low layers land on the low chord tones, high layers on the
  * high ones — the register does the spacing.
  */
 export function voiceChordInRegister(
@@ -343,7 +343,7 @@ export function motionOffsets(motion: MotionId, steps: number, seed: number): nu
   return out;
 }
 
-/** MIDI centre range Bloom spreads its layers across (E2–F#5). */
+/** MIDI center range Bloom spreads its layers across (E2–F#5). */
 const BLOOM_RANGE: [number, number] = [40, 78];
 
 export interface BloomOptions {
@@ -548,7 +548,7 @@ export function generateAleatoric(opts: AleatoricOptions): DriftNote[] {
 
 // --- Rhythm generator --------------------------------------------------------
 
-/** Sixteenth-note steps per bar — the grid rhythm patterns are quantised to. */
+/** Sixteenth-note steps per bar — the grid rhythm patterns are quantized to. */
 const RHYTHM_STEPS_PER_BAR = 16;
 
 /**

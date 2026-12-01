@@ -102,7 +102,7 @@ expect("random motion starts on the tonic", motionOffsets("random", 6, 99)[0], 0
 expect("random motion is seed-deterministic", motionOffsets("random", 6, 99), motionOffsets("random", 6, 99));
 assert("random motion stays within a fifth", motionOffsets("random", 32, 5).every((o) => o >= -4 && o <= 4));
 
-// Register voicing picks notes near the centre, in the chord.
+// Register voicing picks notes near the center, in the chord.
 const voiced = voiceChordInRegister([0, 4, 7], 60, 3);
 assert("register voicing returns requested voice count", voiced.length === 3);
 assert("register voicing is ascending", voiced.every((p, i) => i === 0 || p > voiced[i - 1]));
@@ -170,7 +170,7 @@ const chordPcsF = new Set(chordPitchClasses(5, "lydian", 0, "triad"));
 const isChord = (n: { pitch: number }) => chordPcsF.has(((n.pitch % 12) + 12) % 12);
 const chordShareWeighted = generateAleatoric({ ...aleaOpts, weight: "chord" }).filter(isChord).length;
 const chordShareFlat = generateAleatoric({ ...aleaOpts, weight: "scale" }).filter(isChord).length;
-assert("chord weighting favours chord tones", chordShareWeighted >= chordShareFlat);
+assert("chord weighting favors chord tones", chordShareWeighted >= chordShareFlat);
 
 // --- Euclidean rhythm ---
 expect("euclid(4,16) is downbeat quarters", euclid(4, 16).map((h, i) => (h ? i : -1)).filter((i) => i >= 0), [0, 4, 8, 12]);

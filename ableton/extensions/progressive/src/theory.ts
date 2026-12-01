@@ -125,7 +125,7 @@ export function romanLabel(mode: Mode, root: number, degree: number, notes: numb
  *
  * Without `previous`, the chord is voiced in root position with its root placed
  * near `center`. With `previous` and smart voicing on, we choose octave
- * placements for each chord tone that minimise total movement from the previous
+ * placements for each chord tone that minimize total movement from the previous
  * voicing — simple greedy voice-leading that keeps common tones put and moves
  * the rest by the smallest step.
  */
@@ -220,7 +220,7 @@ function orderDegrees(degrees: number[], direction: Direction): number[] {
 }
 
 /**
- * Semitone offset applied to a chord's voicing centre based on its position in
+ * Semitone offset applied to a chord's voicing center based on its position in
  * the progression. "up"/"down" ramp by up to an octave across the whole
  * progression; "random" picks a whole-octave shift per chord.
  */

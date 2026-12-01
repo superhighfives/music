@@ -3,7 +3,7 @@
 An Ableton Live 12 Extension for songwriting. Pick a **key** and **major/minor**,
 choose some famous **chord progressions** (I–V–vi–IV, ii–V–I, 12‑bar blues…),
 and Progressive lays each chord out as a **looping Session clip** on a MIDI track —
-grouped by progression, colour‑coded, ready to play.
+grouped by progression, color‑coded, ready to play.
 
 Because they're ordinary Session clips, every chord (and every progression) is
 **MIDI‑mappable and key‑mappable through Live's own MIDI Map mode**, and launching
@@ -43,7 +43,7 @@ achieved through Live's own features.
   from Live's current scale** (Scale Mode root + name).
 - Writes one chord clip per chord into the track, in your chosen **output**:
   - **Session clips** — chords fill the track's slots top‑down (reusing empty
-    scenes, creating new ones only when needed). Each progression is a coloured
+    scenes, creating new ones only when needed). Each progression is a colored
     group with its name on the first scene. Every clip is launchable and
     MIDI‑mappable.
   - **Arrangement row** — chords laid end to end along the timeline, starting

@@ -13,7 +13,7 @@ const CARDS = [
     name: 'Chords',
     section: 'chords',
     mark: 2,
-    blurb: 'Chord shapes on the Ableton Move pad grid, in any key, scale and layout. Learn, play along with songs, and practise to a playhead.',
+    blurb: 'Chord shapes on the Ableton Move pad grid, in any key, scale and layout. Learn, play along with songs, and practice to a playhead.',
     art: { type: '2x2', size: 2, scale: 1.4, rotation: 0, speed: 0.6 },
   },
   {
@@ -135,7 +135,7 @@ const CARDS = [
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const system = matchMedia('(prefers-color-scheme: dark)')
 
-  // The shader reads hex or rgb, not oklch or light-dark(): a canvas resolves any CSS colour to rgb.
+  // The shader reads hex or rgb, not oklch or light-dark(): a canvas resolves any CSS color to rgb.
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
   const toRgb = (css: string) => {
     ctx.clearRect(0, 0, 1, 1)
@@ -144,16 +144,16 @@ const CARDS = [
     const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
     return `rgb(${r}, ${g}, ${b})`
   }
-  // A variable reads back as written (light-dark(…)): set as an element's colour, it resolves for the current theme.
+  // A variable reads back as written (light-dark(…)): set as an element's color, it resolves for the current theme.
   const resolve = (card: HTMLElement, variable: string) => {
     const probe = document.createElement('span')
     probe.style.cssText = `display: none; color: var(${variable})`
     card.append(probe)
-    const colour = getComputedStyle(probe).color
+    const color = getComputedStyle(probe).color
     probe.remove()
-    return getShaderColorFromString(toRgb(colour))
+    return getShaderColorFromString(toRgb(color))
   }
-  const colours = (card: HTMLElement) => ({ u_colorBack: resolve(card, '--cell'), u_colorFront: resolve(card, '--lit-ink') })
+  const colors = (card: HTMLElement) => ({ u_colorBack: resolve(card, '--cell'), u_colorFront: resolve(card, '--lit-ink') })
 
   const shaders: { card: HTMLElement; shader: ShaderMount }[] = []
   for (const node of document.querySelectorAll<HTMLElement>('.art[data-art]')) {
@@ -164,7 +164,7 @@ const CARDS = [
       node,
       ditheringFragmentShader,
       {
-        ...colours(card),
+        ...colors(card),
         u_shape: DitheringShapes.warp,
         u_type: DitheringTypes[art.type],
         u_pxSize: art.size,
@@ -186,7 +186,7 @@ const CARDS = [
   }
 
   // The theme toggle sets data-theme on <html>; without one, the page follows the system.
-  const recolour = () => shaders.forEach(({ card, shader }) => shader.setUniforms(colours(card)))
-  new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  system.addEventListener('change', recolour)
+  const recolor = () => shaders.forEach(({ card, shader }) => shader.setUniforms(colors(card)))
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  system.addEventListener('change', recolor)
 </script>

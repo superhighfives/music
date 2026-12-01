@@ -589,7 +589,7 @@ async function buildPlayTrack(
  * start everything, then tap the Bloom + Bass clips down their columns to move
  * the harmony (the loops keep running). The play track stays empty.
  *
- * No clip colours are set — each clip inherits its track's colour, so every clip
+ * No clip colors are set — each clip inherits its track's color, so every clip
  * matches its column.
  */
 async function runPerform(
@@ -722,8 +722,8 @@ async function runPerform(
 
       const base = await reserveScenes(song, allTracks, sceneCount);
 
-      // No clip colour is set anywhere: a new clip defaults to its track's
-      // colour, so every clip matches its column.
+      // No clip color is set anywhere: a new clip defaults to its track's
+      // color, so every clip matches its column.
       const writeClip = async (
         track: MidiTrack<"1.0.0">,
         sceneOffset: number,

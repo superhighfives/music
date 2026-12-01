@@ -86,7 +86,7 @@ def to_wav(src, dest):
 
 
 def parse_key(text):
-    """"D minor" -> (2, "minor"); "Bb" -> (10, None). None if unrecognised."""
+    """"D minor" -> (2, "minor"); "Bb" -> (10, None). None if unrecognized."""
     m = re.fullmatch(r"\s*([A-Ga-g])([#b]?)\s*(major|minor|maj|min|m)?\s*", text)
     if not m:
         return None
@@ -163,7 +163,7 @@ def main():
         p.error("--steps must be 4-8")
     key = parse_key(args.key) if args.key else None
     if args.key and not key:
-        p.error(f'--key not recognised: "{args.key}" (try "D minor", "Bb major" or "D")')
+        p.error(f'--key not recognized: "{args.key}" (try "D minor", "Bb major" or "D")')
     # A fixed seed gives the same audio every time, so retrying can't help.
     tries = 1 if (not key or args.seed is not None) else max(1, args.tries)
 

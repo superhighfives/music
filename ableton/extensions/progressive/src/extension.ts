@@ -21,7 +21,7 @@ const VELOCITY = 90;
 /** Built-in Live instruments offered as the auto-added default. */
 const INSTRUMENTS = ["Drift", "Wavetable", "Operator", "Meld"] as const;
 
-/** Distinct clip colours, one per progression group (packed 0xRRGGBB). */
+/** Distinct clip colors, one per progression group (packed 0xRRGGBB). */
 const GROUP_COLORS = [
   0xff6b6b, 0xffa94d, 0xffd43b, 0x69db7c, 0x4dabf7, 0xb197fc, 0xf783ac, 0x63e6be,
 ];
@@ -41,7 +41,7 @@ interface DialogResult {
   instrument: string; // an INSTRUMENTS value, or "None"
 }
 
-/** Write a chord's notes/name/colour into a freshly created MIDI clip. */
+/** Write a chord's notes/name/color into a freshly created MIDI clip. */
 function writeChord(
   clip: MidiClip<"1.0.0">,
   pitches: number[],
@@ -57,11 +57,11 @@ function writeChord(
   }));
   clip.name = name;
   clip.looping = true;
-  // The colour format isn't documented; never let it sink the clip.
+  // The color format isn't documented; never let it sink the clip.
   try {
     clip.color = color;
   } catch (err) {
-    console.warn("Progressive: couldn't set clip colour.", err);
+    console.warn("Progressive: couldn't set clip color.", err);
   }
   return clip.notes.length; // read back to confirm the notes persisted
 }
@@ -149,7 +149,7 @@ async function run(context: ExtensionContext<"1.0.0">, handle: Handle) {
   const durationBeats = cfg.lengthBeats > 0 ? cfg.lengthBeats : BAR_BEATS;
 
   // Flatten every chord into a single ordered list, tagged with its group's
-  // colour and whether it starts a new progression (used for scene headers).
+  // color and whether it starts a new progression (used for scene headers).
   const items = groups.flatMap((group, g) =>
     group.chords.map((chord) => ({
       chord,

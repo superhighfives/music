@@ -163,7 +163,7 @@ export function buildGrid(mode: Mode): GridDegree[] {
  *
  * Without `previous`, the chord is voiced in root position with its root placed
  * near `center`. With `previous` and smart voicing on, we choose octave
- * placements for each chord tone that minimise total movement from the previous
+ * placements for each chord tone that minimize total movement from the previous
  * voicing — simple greedy voice-leading that keeps common tones put and moves
  * the rest by the smallest step.
  */

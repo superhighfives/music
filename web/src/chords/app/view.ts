@@ -243,7 +243,7 @@ const ConnectButton = (h: H, status: MoveStatus, className: string) =>
 
 function ConnectScreen(h: H, status: MoveStatus) {
   const problem = CONNECT_PROBLEM[status]
-  // The content centres in the space above the footer, which sits at the bottom of the window in the masthead's width.
+  // The content centers in the space above the footer, which sits at the bottom of the window in the masthead's width.
   return h.main.class('flex flex-1 flex-col overflow-y-auto').children(
     h.div.class('flex flex-1 items-center justify-center px-6 py-12').children(
       h.div.class('flex w-full max-w-md flex-col items-center gap-8 text-center').children(

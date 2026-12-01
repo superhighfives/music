@@ -27,7 +27,7 @@ const STATE_FILE = "chords-state.json";
 /** Built-in Live instruments offered as the auto-added default. */
 const INSTRUMENTS = ["Drift", "Wavetable", "Operator", "Meld"] as const;
 
-/** Distinct clip colours (packed 0xRRGGBB); one is picked per progression. */
+/** Distinct clip colors (packed 0xRRGGBB); one is picked per progression. */
 const GROUP_COLORS = [
   0xff6b6b, 0xffa94d, 0xffd43b, 0x69db7c, 0x4dabf7, 0xb197fc, 0xf783ac, 0x63e6be,
 ];
@@ -57,7 +57,7 @@ interface DialogResult extends DialogState {
   action: "generate" | "save" | "cancel";
 }
 
-/** Pick a stable colour for a progression from its name, so re-runs match. */
+/** Pick a stable color for a progression from its name, so re-runs match. */
 function colorFor(name: string): number {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
@@ -217,7 +217,7 @@ async function run(context: ExtensionContext<"1.0.0">, handle: Handle) {
   try {
     clip.color = color;
   } catch (err) {
-    console.warn("Chords: couldn't set clip colour.", err);
+    console.warn("Chords: couldn't set clip color.", err);
   }
 
   console.log(

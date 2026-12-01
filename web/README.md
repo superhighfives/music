@@ -27,7 +27,7 @@ unsubscribe page). `src/worker.ts` wraps Astro's handler and adds the cron's
 Every section shares one look, `src/site.css`: its tokens, the masthead, cards
 and lists, with one accent per section (`data-section`). Each section's
 stylesheet imports it and adds its own parts: chords uses Tailwind
-(`src/chords/styles.css`, which scans only chords' files and maps its colours
+(`src/chords/styles.css`, which scans only chords' files and maps its colors
 onto the shared tokens), Production `src/production/styles/app.css`, and Theory
 `src/theory/styles/theory.css`. Every page uses `src/layouts/Page.astro` and the
 same masthead (`src/components/Masthead.astro`): home, the section's mark and

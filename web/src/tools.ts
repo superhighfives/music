@@ -115,7 +115,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
         learn: [
           'Sing with your lips almost on the grille, then 20 cm back, and hear the proximity effect.',
           'Record a loud take in a noisy room on the SM58 and the AT2020, and compare the background.',
-          'Put it against a guitar amp’s speaker, just off the centre of the cone.',
+          'Put it against a guitar amp’s speaker, just off the center of the cone.',
         ],
         lessons: ['recording.mics', 'recording.room'],
       },

@@ -1,6 +1,6 @@
-/* The one look every section shares, taken from Production: greyscale cells on a quiet page, Instrument Sans with
+/* The one look every section shares, taken from Production: grayscale cells on a quiet page, Instrument Sans with
    IBM Plex Mono labels, and one accent per section. Sections import this, then add their own parts.
-   Colours use light-dark(), so the theme is only color-scheme: the system's, or the toggle's data-theme. */
+   Colors use light-dark(), so the theme is only color-scheme: the system's, or the toggle's data-theme. */
 
 :root {
   color-scheme: light dark;
@@ -28,7 +28,7 @@
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
-/* Each section's accent, on its .page. The home page's shader art uses the same colours. */
+/* Each section's accent, on its .page. The home page's shader art uses the same colors. */
 [data-section='chords'] {
   --lit: oklch(0.82 0.13 200);
   --lit-ink: light-dark(oklch(0.5 0.1 210), oklch(0.82 0.13 200));
@@ -130,7 +130,7 @@ p { margin: 0; max-width: 38em; text-wrap: pretty; }
 .hero { padding-block: 64px 56px; display: grid; gap: 20px; justify-items: start; }
 .home { display: grid; gap: 72px; }
 .block { display: grid; gap: 20px; }
-/* Each cell outlines itself into the 1px gap, so a short last row leaves blank page, not a block of line colour. */
+/* Each cell outlines itself into the 1px gap, so a short last row leaves blank page, not a block of line color. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--cell); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .cards > * { outline: 1px solid var(--line); }
 .cards > a:focus-visible, .cards > * > a:focus-visible { outline: 2px solid var(--lit); outline-offset: -2px; }
@@ -200,7 +200,7 @@ dialog.viewer .close { right: 16px; top: 12px; }
 
 .empty { padding-block: 80px; display: grid; gap: 14px; }
 
-/* Home: each section's card leads with shader art in that section's colours, the same in light and dark. */
+/* Home: each section's card leads with shader art in that section's colors, the same in light and dark. */
 .cards > li { display: grid; }
 .card .art { aspect-ratio: 2; margin-bottom: 4px; border-radius: 4px; overflow: hidden; }
 

@@ -76,7 +76,7 @@ limited public beta, with full release in early 2027.
 | --- | --- | --- | --- |
 | [Stable Audio 2.5](https://replicate.com/stability-ai/stable-audio-2.5) on Replicate | Text-to-audio up to 190 s, plus audio-to-audio | Pay per run | Yes, trained on licensed data |
 | [Stable Audio 3](https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models) | Open weights, up to 6:20, continuation, inpainting, LoRA fine-tuning | Free locally; [community build](https://replicate.com/jimothyjohn/stable-audio-3-medium) about $0.04 a run | Yes, under $1M a year in revenue |
-| [Magenta RealTime 2](https://officechai.com/ai/google-releases-magenta-realtime-2-for-on-device-live-music-synthesis/) | Free AU plugin that plays AI-generated sound live on a MIDI track | Free | Check the licence before release |
+| [Magenta RealTime 2](https://officechai.com/ai/google-releases-magenta-realtime-2-for-on-device-live-music-synthesis/) | Free AU plugin that plays AI-generated sound live on a MIDI track | Free | Check the license before release |
 | [Synplant 2](https://soniccharge.com/synplant) | Genopatch patches from samples; PhenoType patches from text | Owned | Yes, it's a synth |
 | [Splice](https://www.thefader.com/2026/11/06/splice-launches-its-own-daw-splice-create) | Samples, Stacks, and the free Splice Create beta | From [$12.99 a month](https://pricingsaas.com/companies/splice) | Yes, [royalty-free](https://intercom.help/splice-b7a2d5b83f2e/en/articles/8652642-splice-sounds-licensing-faq) |
 | [ElevenLabs Sound Effects](https://elevenlabs.io/blog/sfx-v3-for-developers) | Ambience and foley from text; seamless loops | Paid plan for the API | Cleared for most commercial use |

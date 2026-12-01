@@ -5,7 +5,7 @@
 @source './';
 @source '../pages/chords.astro';
 
-/* Tailwind's colours, mapped onto the shared tokens. Inline, so each utility reads the token where it is used:
+/* Tailwind's colors, mapped onto the shared tokens. Inline, so each utility reads the token where it is used:
    the neutrals follow light and dark, and led is the section's accent (cyan, from [data-section='chords']).
    White is the ink and neutral-950 the page, so "bg-white text-neutral-950" stays an inverted pair in both themes. */
 @theme inline {
