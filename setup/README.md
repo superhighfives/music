@@ -100,8 +100,12 @@ Arturia's instruments install through Arturia Software Center (ASC), not
    AAX. Sets use VST3, as in System above.
 4. Before the first install, check where ASC puts content. Presets and sounds
    have their own path, apart from the plug-in folders.
-5. Activate V Collection 11 Pro, then install the instruments. Install only the
-   ones you use if disk space is short.
+5. Activate V Collection 11 Pro, then install instruments as you need them. All
+   45 don't fit on every machine, and a machine doesn't need all of them. Start
+   with Analog Lab Pro, CS-80 V, Jup-8 V, Prophet-VS V, Solina V, Augmented
+   STRINGS, Augmented VOICES, Mellotron V, Stage-73 V, Mini V and Buchla Easel
+   V. The sampled ones need the most space: Arturia asks for 6 GB free for each
+   Augmented instrument.
 6. Click **Rescan** in Live's Plug-Ins settings and wait for the scan to finish.
 
 ### Gotchas
