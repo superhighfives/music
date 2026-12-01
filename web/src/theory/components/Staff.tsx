@@ -73,7 +73,9 @@ export function Staff({ clef = 'treble', items, keySig = 0, time, current, heads
   const timeX = sigX + Math.abs(keySig) * 10 + 8
   const startX = timeX + (time ? 30 : 8)
   const width = startX + cols.length * COLUMN + 12
-  const height = (clef === 'grand' ? tops.bass : PAD) + 4 * GAP + PAD + (names ? 18 : 0)
+  // Names or labels get their own row under the staff, clear of low ledger lines.
+  const labeled = names || cols.some((c) => 'notes' in c && c.label)
+  const height = (clef === 'grand' ? tops.bass : PAD) + 4 * GAP + PAD + (labeled ? 18 : 0)
   const staffFor = (n: Note, forced?: Clef): Clef => (clef !== 'grand' ? clef : (forced ?? (midiOf(n) >= 60 ? 'treble' : 'bass')))
 
   return (

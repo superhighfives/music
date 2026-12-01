@@ -7,6 +7,7 @@ import { meter } from './chapters/meter'
 import { minorScales } from './chapters/minor-scales'
 import { pentatonic } from './chapters/pentatonic'
 import { rhythm } from './chapters/rhythm'
+import { seventhChords } from './chapters/seventh-chords'
 import { staff } from './chapters/staff'
 import { steps } from './chapters/steps'
 import { triads } from './chapters/triads'
@@ -44,9 +45,8 @@ export const PARTS: Part[] = [
     title: 'Chords and harmony',
     level: 'Intermediate',
     blurb: 'Stacking notes into chords, and how chords pull towards each other.',
-    chapters: [triads, chordsInAKey],
+    chapters: [triads, chordsInAKey, seventhChords],
     planned: [
-      { title: 'Seventh chords', summary: 'Adding a fourth note: maj7, 7, m7 and half-diminished.' },
       { title: 'Inversions and voice leading', summary: 'Moving between chords with the smallest steps.' },
       { title: 'Cadences and function', summary: 'Tonic, predominant, dominant: tension and release.' },
     ],
@@ -97,6 +97,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-11-30', 'Seventh chords: the five types, sevenths in a key, and why V7 pulls home.'],
   ['2026-11-30', 'Chords in a key: diatonic triads, Roman numerals, I IV V, and chords in minor.'],
   ['2026-11-30', 'Part III opens with Triads: stacking 3rds into major, minor, diminished, augmented and sus chords.'],
   ['2026-11-30', 'Pentatonic and blues scales close Part II: five-note scales, the black keys, and the blue note.'],

@@ -1,0 +1,47 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+import { ChordExplorer, DiatonicExplorer } from '~/theory/components/explorers'
+
+<p class="lede">Triads are the bones of harmony. Add one more note and the chords grow richer: dreamier, bluesier, smoother. Seventh chords are the everyday sound of jazz, soul and R&B, and they're all over pop too. This chapter builds them the same way as triads, one more 3rd at a time.</p>
+
+<Section id="building" title="One more 3rd">
+  <p>Take a triad and stack one more 3rd on top. Now there are four notes: the <b>root</b>, <b>3rd</b>, <b>5th</b> and <b>7th</b>. That new top note is a 7th above the root, which gives the <Term>seventh chord</Term> its name.</p>
+  <p>Like 3rds, 7ths come in sizes. A <b>major 7th</b> is a half step below the octave (C to B). A <b>minor 7th</b> is a whole step below it (C to B♭). Combine each kind of triad with a kind of 7th and you get the five seventh chords you'll meet most.</p>
+</Section>
+
+<Section id="five" title="The five seventh chords">
+  <ul>
+    <li><b>Major 7th</b> (Cmaj7): major triad + major 7th. C E G B. Dreamy and soft.</li>
+    <li><b>Dominant 7th</b> (C7): major triad + minor 7th. C E G B♭. Bluesy and restless.</li>
+    <li><b>Minor 7th</b> (Cm7): minor triad + minor 7th. C E♭ G B♭. Mellow and smooth.</li>
+    <li><b>Half-diminished 7th</b> (Cø7, or Cm7♭5): diminished triad + minor 7th. C E♭ G♭ B♭. Dark and searching.</li>
+    <li><b>Diminished 7th</b> (C°7): diminished triad + diminished 7th. C E♭ G♭ B𝄫. Tense, like a film villain's entrance.</li>
+  </ul>
+  <Progression client:visible chords={['C4+E4+G4+B4', 'C4+E4+G4+Bb4', 'C4+Eb4+G4+Bb4', 'C4+Eb4+Gb4+Bb4', 'C4+Eb4+Gb4+Bbb4']} names={['maj7', '7', 'm7', 'ø7', '°7']} beats={2} bpm={60} label="The five seventh chords on C: major 7th, dominant 7th, minor 7th, half-diminished 7th, diminished 7th" caption="All five on C. From one to the next, a single note moves down a half step." />
+  <p>Listen to how each step darkens the chord: the 7th drops, then the 3rd, then the 5th, then the 7th again. The B𝄫 in the last chord is a double flat, B lowered twice. It sounds the same as A, but it's spelled as a kind of B because it's the chord's 7th.</p>
+  <Try title="Build any seventh chord">
+    <p class="prompt">Pick a root and a type, and compare them by ear.</p>
+    <ChordExplorer client:visible types={['maj7', 'dom7', 'm7', 'm7b5', 'dim7']} />
+  </Try>
+  <Aside label="C7 isn't Cmaj7">The symbol with the bare 7 is the <b>dominant</b> 7th, with the minor 7th: C7 is C E G B♭. It's the most common seventh chord, so it gets the shortest name. For the major 7th, the symbol always says maj7 (sometimes Δ7).</Aside>
+</Section>
+
+<Section id="in-a-key" title="Seventh chords in a key">
+  <p>Add the next 3rd in the key to each diatonic triad, and every chord of the key becomes a seventh chord. In every major key, the pattern is:</p>
+  <Big>Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7</Big>
+  <Try title="Sevenths in every key">
+    <p class="prompt">Change the key, then play the chords. This is the sound of a lot of jazz and soul: the same family of chords as before, each one a little richer.</p>
+    <DiatonicExplorer client:visible sevenths />
+  </Try>
+  <p>Notice that only one chord in the key is a dominant 7th: the one on V. That's where it gets its name. The chord on the dominant is the dominant 7th.</p>
+</Section>
+
+<Section id="dominant" title="Why the dominant 7th pulls">
+  <p>G7 is G B D F. Inside it, between B and F, is a <b>tritone</b>: six half steps, the most restless interval there is. A tritone wants to resolve, and in G7 the easiest way is for both notes to step inward. B rises a half step to C, and F falls a half step to E. Those are the root and 3rd of C major.</p>
+  <Progression client:visible chords={['G3+B3+D4+F4', 'G3+C4+E4', '|', 'G3+B3+F4', 'G3+C4+E4']} names={['G7', 'C', 'G7', 'C']} beats={3} bpm={60} label="G7 resolving to C, twice: the tritone B and F moves inward to C and E" caption="G7 to C. B steps up to C and F steps down to E: the tritone closes in." />
+  <p>That double pull is why V7 to I is the strongest move in tonal music. You hear it at the end of countless songs, hymns and symphonies, and you'll meet it again in the chapter on cadences.</p>
+</Section>
