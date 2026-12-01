@@ -1,0 +1,47 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">A melody is the part people sing in the shower. There's no formula for a great one, but there are habits that most memorable melodies share: a clear shape, a balance of steps and leaps, notes that agree with the chords, and a short idea that keeps coming back. This chapter walks through each one.</p>
+
+<Section id="contour" title="Contour: the shape of a line">
+  <p>Draw a line through the notes of a melody and you see its <Term>contour</Term>. Some phrases rise, some fall, and many make an arch: climbing to a single high point, then coming back down.</p>
+  <Progression client:visible chords={['C4', 'D4', 'E4', 'G4', 'A4', 'G4', 'E4', 'D4', 'C4']} beats={[1, 1, 1, 1, 2, 1, 1, 1, 3]} bpm={96} label="An arch-shaped melody in C: C D E G A, then back down G E D C" caption="An arch: up to one high point, A, then home." />
+  <p>A phrase with one clear peak sounds purposeful. A phrase that bounces between several equal high notes sounds aimless. On a larger scale, many songs save their highest note for the chorus, or for the last time through it.</p>
+</Section>
+
+<Section id="steps-leaps" title="Steps and leaps">
+  <p>Melodies that move mostly by <b>step</b>, to the next note of the scale, are easy to sing and remember. A <b>leap</b>, a jump of a 3rd or more, adds emphasis and surprise. Most good melodies are mostly steps, with a few well-placed leaps.</p>
+  <Big>After a big leap, step back the other way.</Big>
+  <Progression client:visible chords={['C4', 'A4', 'G4', 'F4', 'E4', 'D4', 'C4']} beats={[1, 2, 1, 1, 1, 1, 2]} bpm={92} label="A leap from C up to A, then steps back down: G F E D C" caption="A leap up a 6th, then steps that fill the gap back in." />
+  <p>A big leap opens a gap, and the ear wants it filled. Stepping back in the opposite direction fills it and balances the line. “Somewhere Over the Rainbow” does exactly this: an octave leap up on “Some-where”, then a step back down.</p>
+</Section>
+
+<Section id="chord-tones" title="Chord tones and passing tones">
+  <p>A melody has to agree with the chords under it. The simplest way is to put <Term>chord tones</Term>, notes of the current chord, on the <b>strong beats</b>. Between them, on weaker beats, other notes can connect them:</p>
+  <ul>
+    <li>A <b>passing tone</b> steps from one chord tone to another. Over a C chord, F between E and G.</li>
+    <li>A <b>neighbor tone</b> steps away from a chord tone and comes back. Over a C chord, D between two Es.</li>
+  </ul>
+  <Progression client:visible clef="grand" chords={['C3+G3+E4', 'F4', 'C3+G3+G4', 'E4', 'C3+G3+E4', 'D4', 'C3+G3+E4']} names={['E', 'pass', 'G', '', 'E', 'nbr', 'E']} beats={[1, 1, 1, 1, 1, 1, 2]} bpm={84} label="A melody over a C chord: E, F passing, G, E, E, D neighbor, E" caption="Over C: chord tones (E, G) on the beats, with a passing tone (F) and a neighbor tone (D) between." />
+  <p>When the chord changes, a good melody often moves to the nearest note of the new chord, just like the voice leading inside the chords.</p>
+</Section>
+
+<Section id="motif" title="Motifs and sequences">
+  <p>Most memorable melodies grow from a <Term>motif</Term>: a short idea, just a few notes and a rhythm. The melody repeats it, changes it a little, and builds on it. The most famous motif in classical music opens Beethoven's Fifth Symphony: four notes, short-short-short-long.</p>
+  <Progression client:visible chords={['G4', 'G4', 'G4', 'Eb4', '|', 'F4', 'F4', 'F4', 'D4']} beats={[0.5, 0.5, 0.5, 2.5, 0.5, 0.5, 0.5, 2.5]} bpm={108} label="Beethoven's Fifth Symphony opening: G G G E flat, then F F F D" caption="Short-short-short-long, then the same rhythm a step lower." />
+  <p>Repeating a motif at a different pitch, keeping its shape and rhythm, makes a <Term>sequence</Term>. Beethoven does it at once: G G G E♭, then F F F D. Sequences give a melody direction and make it easy to follow.</p>
+  <Progression client:visible chords={['C4', 'D4', 'E4', 'C4', 'D4', 'E4', 'F4', 'D4', 'E4', 'F4', 'G4', 'E4', 'C5']} beats={[0.5, 0.5, 1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 1, 4]} bpm={100} label="A rising sequence: C D E C, then D E F D, then E F G E, ending on high C" caption="One motif, three times, each a step higher." />
+</Section>
+
+<Section id="phrases" title="Question and answer">
+  <p>Melodies come in <Term>phrases</Term>, often four bars long, like lines of a lyric. A common pairing is <b>question and answer</b>. The first phrase ends somewhere open, often on the 2nd or 5th note of the scale over a V chord. The second phrase starts the same way, then ends on the tonic over I.</p>
+  <Progression client:visible chords={['E4', 'D4', 'C4', 'D4', 'E4', 'E4', 'E4', 'D4', '|', 'E4', 'D4', 'C4', 'D4', 'E4', 'D4', 'D4', 'C4']} beats={[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]} bpm={104} label="A question phrase ending on D, then an answer phrase that starts the same way and ends on C" caption="The question stops on D, unfinished. The answer starts the same way and lands on C." />
+  <Aside label="Keep it singable">If people should sing your melody, keep most of it within about an octave and a half, leave gaps to breathe, and set long notes on open vowels. And sing it yourself: a melody that's awkward to sing is usually awkward to hear.</Aside>
+  <Try title="Write a phrase">
+    <p class="prompt">Over C, F, G, C, write a four-bar phrase: chord tones on beats 1 and 3, steps between them, one leap with a step back. Then write a second phrase that starts the same way but ends on C.</p>
+  </Try>
+</Section>
