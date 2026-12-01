@@ -1,0 +1,49 @@
+import Section from '~/theory/mdx/Section.astro'
+import Big from '~/theory/mdx/Big.astro'
+import Aside from '~/theory/mdx/Aside.astro'
+import Try from '~/theory/mdx/Try.astro'
+import Term from '~/theory/mdx/Term.astro'
+import { Progression } from '~/theory/components/Progression'
+
+<p class="lede">Every tune you know came with chords, but they aren't the only chords that fit. Change what's underneath and a melody can turn darker, brighter, jazzier or stranger without changing a single note. That's reharmonization, and it uses everything from the last few chapters: substitutions, secondary dominants, extensions and a few new moves.</p>
+
+<Section id="one-note" title="One note, many chords">
+  <p>Reharmonization starts with a simple fact: a melody note belongs to many chords. Take the note E. It can be:</p>
+  <ul>
+    <li>the <b>3rd</b> of C major, bright and settled;</li>
+    <li>the <b>5th</b> of A minor, darker;</li>
+    <li>the <b>root</b> of E minor, plain and strong;</li>
+    <li>the <b>7th</b> of Fmaj7, soft and dreamy;</li>
+    <li>the <b>9th</b> of Dm9, lush and open.</li>
+  </ul>
+  <Progression client:visible clef="grand" chords={['C3+G3+C4+E5', 'A2+A3+C4+E5', 'E3+G3+B3+E5', 'F2+A3+C4+E5', 'D3+A3+C4+F4+E5']} names={['C', 'Am', 'Em', 'Fmaj7', 'Dm9']} beats={3} bpm={60} label="The note E on top of five different chords: C, A minor, E minor, F major 7, D minor 9" caption="The same E on top every time. Each chord gives it a different color." />
+  <p>So whenever a melody note lands, you have a menu of chords to choose from. The art is choosing ones that also connect well to the chords around them.</p>
+</Section>
+
+<Section id="diatonic" title="Swapping chords with the same job">
+  <p>The gentlest reharmonization swaps a chord for another with the same function: <b>vi</b> or <b>iii</b> for I, <b>ii</b> for IV. They share two notes with the chord they replace, so most melody notes still fit.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'C4+F4+A4', 'B3+D4+G4', 'C4+E4+G4', '|', 'C4+E4+A4', 'D4+F4+A4', 'B3+D4+G4', 'C4+E4+A4']} names={['I', 'IV', 'V', 'I', 'vi', 'ii', 'V', 'vi']} beats={2} bpm={84} label="I, IV, V, I, then the same with substitutes: vi, ii, V, vi" caption="I–IV–V–I, then vi–ii–V–vi. Same path, darker color, and the last chord is a deceptive surprise." />
+  <p>Add secondary dominants from two chapters ago and you have a second easy tool: put the V7 of a chord in front of it. E7 before Am, A7 before Dm, D7 before G.</p>
+</Section>
+
+<Section id="tritone-sub" title="The tritone substitution">
+  <p>G7 pulls to C because of its tritone, B and F. Now look at D♭7: D♭ F A♭ C♭. Its 3rd and 7th are F and C♭, and C♭ sounds the same as B. It has the <b>same tritone</b>, so it pulls to C just as hard.</p>
+  <Big>Any dominant 7th can be replaced by the dominant 7th a tritone away.</Big>
+  <p>That's the <Term>tritone substitution</Term>, a cornerstone of jazz. In a ii–V–I, it turns the falling 5ths in the bass into a smooth chromatic slide: D, D♭, C.</p>
+  <Progression client:visible clef="grand" chords={['D3+F4+A4+C5', 'G2+F4+G4+B4', 'C3+E4+G4+B4', '|', 'D3+F4+A4+C5', 'Db3+F4+Ab4+Cb5', 'C3+E4+G4+B4']} names={['Dm7', 'G7', 'Cmaj7', 'Dm7', 'D♭7', 'Cmaj7']} beats={[2, 2, 4, 2, 2, 4]} bpm={80} label="D minor 7, G7, C major 7, then D minor 7, D flat 7, C major 7: a ii–V–I and its tritone substitution" caption="ii–V–I, then ii–♭II7–I. In the second, the bass slides down by half steps." />
+</Section>
+
+<Section id="passing" title="Passing diminished chords">
+  <p>When two chords are a whole step apart, a diminished 7th chord on the note between them can bridge the gap. Between C and Dm, play <b>C♯°7</b>: C♯ E G B♭. The bass climbs by half steps, C, C♯, D, and the °7 pulls into Dm like a dominant.</p>
+  <Progression client:visible clef="grand" chords={['C3+E4+G4+C5', 'C#3+E4+G4+Bb4', 'D3+F4+A4+C5', 'G2+F4+G4+B4', 'C3+E4+G4+C5']} names={['C', 'C♯°7', 'Dm7', 'G7', 'C']} beats={2} bpm={84} label="C, C sharp diminished 7, D minor 7, G7, C" caption="C → C♯°7 → Dm7 → G7 → C. The passing chord makes the bass a chromatic line." />
+</Section>
+
+<Section id="mediants" title="Chromatic mediants">
+  <p>Two major chords whose roots are a 3rd apart, sharing just one note, are <Term>chromatic mediants</Term>. From C major: <b>E major</b>, <b>A♭ major</b>, <b>A major</b> and <b>E♭ major</b>. None of them is in the key, yet the move sounds smooth, because the shared note stays put while the others slide.</p>
+  <Progression client:visible chords={['C4+E4+G4', 'B3+E4+G#4', 'C4+E4+G4', 'C4+Eb4+Ab4', 'C4+E4+G4']} names={['C', 'E', 'C', 'A♭', 'C']} beats={3} bpm={66} label="C, E major, C, A flat major, C: chromatic mediants" caption="C → E → C → A♭ → C. E holds in the first move, C in the second." />
+  <p>The effect is bold and a little magical, the sound of heroes, space and wonder. Film composers use chromatic mediants constantly, often with nothing but major chords, to sound grand without sounding like a standard progression.</p>
+  <Aside label="Taste comes first">Reharmonization is easy to overdo. Every chord changed is a chord the listener has to process, and a melody can drown under too much color. Change a few chords at important moments, such as the end of a phrase or the return of a chorus, and leave the rest alone.</Aside>
+  <Try title="Reharmonize a line">
+    <p class="prompt">Take a simple tune you know and find one long melody note. Try five chords under it from the list at the top of this chapter. Keep the one that fits the moment, and check that the chords before and after still connect.</p>
+  </Try>
+</Section>
