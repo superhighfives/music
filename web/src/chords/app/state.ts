@@ -160,6 +160,8 @@ export const ChordsModel = Schema.Struct({
   /** Sustain is on while the screen button is on or while Shift on Move is held, like a pedal. */
   sustainLatched: Schema.Boolean,
   pedal: Schema.Boolean,
+  /** The page lights Move's pads. Off while Live is open, because Live lights the pads then. */
+  moveLights: Schema.Boolean,
   moveStatus: MoveStatus,
   /** Pads held on Move, and pads let go of while sustain is on, as "col-row" keys. */
   held: Schema.Array(Schema.String),
@@ -368,6 +370,8 @@ export type MoveView = {
   /** Changes when the shown chord changes, so its pads fade in. */
   readonly chordId: string
   readonly cue: boolean
+  /** False when the page leaves Move's lights alone. */
+  readonly on: boolean
 }
 
 /**
@@ -440,7 +444,7 @@ export function moveView(model: ChordsModel, d: Derived): MoveView {
   }
   ccs.push([BUTTON.shift, d.sustain ? 127 : BUTTON_DIM])
   const chordId = `${search.root}:${search.chord}:${search.key}:${search.scale}:${d.practice.target}`
-  return { lights: { notes, ccs }, lit: litNotes, chordId, cue }
+  return { lights: { notes, ccs }, lit: litNotes, chordId, cue, on: model.moveLights }
 }
 
 /**

@@ -19,6 +19,7 @@ import {
   StartNote,
   StopNote,
   StoreSheets,
+  StoreMoveLights,
   StoreSidebar,
   WaitToRetry,
   signedInUser,
@@ -63,6 +64,7 @@ type Commands = Array<
   | ReturnType<typeof ReplaceUrl.make>
   | ReturnType<typeof StoreSheets.make>
   | ReturnType<typeof StoreSidebar.make>
+  | ReturnType<typeof StoreMoveLights.make>
   | ReturnType<typeof ReadPracticeClock.make>
   | ReturnType<typeof ScheduleClicks.make>
   | ReturnType<typeof JoinAccount.make>
@@ -203,6 +205,7 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
     ClickedBrowse: () => done(setSearch({ ...model, browsing: true, tab: 'play' }, { t: null, s: 0, song: null, p: 0, x: null })),
     ClickedConnect: () => done(model, ConnectMove.make({})),
     ToggledSustain: () => done({ ...model, sustainLatched: !model.sustainLatched }),
+    ToggledMoveLights: () => done({ ...model, moveLights: !model.moveLights }, StoreMoveLights.make({ on: !model.moveLights })),
     ClickedPlayChord: () => done(model, ...(d.voicing ? [PlayNotes.make({ notes: d.voicing.pads.map((p) => p.midi), strum: true })] : [])),
     ClickedPad: ({ midi }) => done(model, PlayNotes.make({ notes: [midi], strum: false })),
     GrabbedSidebar: ({ x }) => done({ ...model, sidebarGrab: x }),
@@ -214,11 +217,11 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
       return done({ ...model, sidebarWidth: width }, StoreSidebar.make({ width }))
     },
     DoubleClickedSidebar: () => done({ ...model, sidebarWidth: SIDEBAR_DEFAULT }, StoreSidebar.make({ width: SIDEBAR_DEFAULT })),
-    CompletedReadStorage: ({ sheets, sidebar, imported }) => {
+    CompletedReadStorage: ({ sheets, sidebar, moveLights, imported }) => {
       // The same text imported again keeps its first id.
       const existing = imported && sheets.find((s) => s.text === imported.text)
       const all = imported && !existing ? [...sheets, imported] : sheets
-      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, storageReady: true }
+      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, moveLights, storageReady: true }
       const next = imported ? goToSong({ ...loaded, tab: 'songs' }, existing?.id ?? imported.id, 0) : loaded
       const { userId } = model.account
       return userId !== null && !joined(model) ? done(next, JoinAccount.make({ userId, local: all })) : done(next)
@@ -353,6 +356,7 @@ export const initialModel = (props: ChordsProps): ChordsModel => ({
   sidebarGrab: null,
   sustainLatched: false,
   pedal: false,
+  moveLights: true,
   moveStatus: 'idle',
   held: [],
   ringing: [],

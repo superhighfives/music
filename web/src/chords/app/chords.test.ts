@@ -5,13 +5,13 @@ import { SONGS } from '../lib/songs'
 import { TUTORIALS } from '../lib/tutorials'
 import { initialModel, reduce } from './Chords'
 import { ChordsMessage } from './messages'
-import { derive, parseSearch, type ChordsModel } from './state'
+import { derive, moveView, parseSearch, type ChordsModel } from './state'
 
 /** A page as it starts in the browser: the URL's view, then this browser's storage read. */
 const start = (query = '') =>
   send(
     initialModel({ initialSearch: parseSearch(new URLSearchParams(query)), userId: null }),
-    ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, imported: null }),
+    ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, imported: null }),
   ).model
 
 /** Sends messages in turn, keeping every Command each one ran. */
@@ -77,6 +77,18 @@ describe('Chords on Move', () => {
     expect(up.model.ringing).toEqual([])
     expect(up.ran).toContainEqual({ name: 'SetSustain', args: { on: false } })
   })
+  it('leaves the pads to Live when Pad lights is off, and remembers the setting', () => {
+    const model = connected(start())
+    expect(moveView(model, derive(model)).on).toBe(true)
+    const off = send(model, ChordsMessage.ToggledMoveLights())
+    expect(moveView(off.model, derive(off.model)).on).toBe(false)
+    expect(off.ran).toContainEqual({ name: 'StoreMoveLights', args: { on: false } })
+    const reopened = send(
+      initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null }),
+      ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: false, imported: null }),
+    ).model
+    expect(reopened.moveLights).toBe(false)
+  })
 })
 
 describe('Chords practice', () => {
@@ -130,14 +142,14 @@ describe('Chords URL and account', () => {
     const early = send(fresh, ChordsMessage.ChangedUser({ userId: 'u1' }))
     expect(early.names).not.toContain('JoinAccount')
     const local = { id: 'my-0', title: 'Local', text: '[G]la' }
-    const loaded = send(early.model, ChordsMessage.CompletedReadStorage({ sheets: [local], sidebar: 392, imported: null }))
+    const loaded = send(early.model, ChordsMessage.CompletedReadStorage({ sheets: [local], sidebar: 392, moveLights: true, imported: null }))
     expect(loaded.ran).toContainEqual({ name: 'JoinAccount', args: { userId: 'u1', local: [local] } })
   })
 
   it('opens a sheet the bookmarklet sent, once storage is read', () => {
     const imported = { id: 'my-9', title: 'Sent', text: '[C]la [G]la' }
     const fresh = initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null })
-    const { model, names } = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, imported }))
+    const { model, names } = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, imported }))
     expect(model.sheets).toEqual([imported])
     expect(model.search.song).toBe('my-9')
     expect(names).toContain('StoreSheets')

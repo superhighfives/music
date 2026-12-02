@@ -30,6 +30,7 @@ export const ChordsMessage = UiSchema.TaggedEnum({
   ClickedBrowse: {},
   ClickedConnect: {},
   ToggledSustain: {},
+  ToggledMoveLights: {},
   ClickedPlayChord: {},
   ClickedPad: { midi: Schema.Number },
   /** `x` is the pointer's distance from the resize handle's left edge. */
@@ -38,10 +39,11 @@ export const ChordsMessage = UiSchema.TaggedEnum({
   ReleasedSidebar: {},
   PressedSidebarKey: { key: Schema.String },
   DoubleClickedSidebar: {},
-  // What this browser keeps: pasted songs, the sidebar width, and a sheet the Ultimate Guitar bookmarklet sent.
+  // What this browser keeps: pasted songs, the sidebar width, the pad lights setting, and a sheet the Ultimate Guitar bookmarklet sent.
   CompletedReadStorage: {
     sheets: Schema.Array(Sheet),
     sidebar: Schema.Number,
+    moveLights: Schema.Boolean,
     imported: Schema.NullOr(Sheet),
   },
 

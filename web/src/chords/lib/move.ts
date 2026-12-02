@@ -1,5 +1,5 @@
 /*
- * Ableton Move over USB-C with Web MIDI, in Control Live Mode or Standalone Mode.
+ * Ableton Move in Control Live Mode, over USB-C with Web MIDI, with or without Live open.
  * Measured on one Move in November and December 2026. Ableton does not document this protocol,
  * so a firmware update can change it.
  * All messages use MIDI channel 1. Lights use the same numbers as the controls:
@@ -44,7 +44,7 @@ export const FADE_CHANNEL = { quick: 4, slow: 6 } as const
 const FADE_MS = 900
 
 /*
- * Standalone Mode, measured in December 2026: Move turns off lights from the computer about 1–2 s after the
+ * Without Live open, measured in December 2026: Move turns off lights from the computer about 1–2 s after the
  * last message on the Live Port, and a later message does not bring the earlier lights back. A message every
  * second kept them on for 30 s. So while Move is connected, every light is sent again every KEEP_LIT_MS.
  */
@@ -81,8 +81,8 @@ export function createMove() {
       return report({ _tag: 'Status', status: 'denied' })
     }
     const bind = () => {
-      // Move also exposes User, External and Standalone ports. The Live port carries pads and lights in both modes.
-      // In Standalone Mode, the Standalone port sent nothing when pads were played.
+      // Move also exposes User, External and Standalone ports. The Live port carries pads and lights.
+      // The Standalone port sent nothing when pads were played, with or without Live open.
       const input = [...access.inputs.values()].find((p) => p.name === 'Ableton Move Live Port')
       output = [...access.outputs.values()].find((p) => p.name === 'Ableton Move Live Port') ?? null
       // Keep `sent`: the keep-lit timer sends every light to a Move that was just plugged in.
@@ -159,6 +159,15 @@ export function createMove() {
     }
   }
 
+  /**
+   * Stops sending lights, without turning any off, and forgets what was sent. For when Live lights the pads:
+   * an off message would blank Live's colors. Without Live open, Move turns the lights off by itself.
+   */
+  function release() {
+    sent.clear()
+    fading.clear()
+  }
+
   /** Turns every light off, so Move is not left showing a stale chord when the page closes. */
   function off() {
     for (const key of sent.keys()) {
@@ -173,7 +182,7 @@ export function createMove() {
     return () => void listeners.delete(listener)
   }
 
-  return { connect, connectIfAllowed, show, off, listen }
+  return { connect, connectIfAllowed, show, release, off, listen }
 }
 
 export type Move = ReturnType<typeof createMove>

@@ -19,6 +19,7 @@ export const move = createMove()
 
 const SAVED_SONGS = 'movechords:songs'
 const SIDEBAR_KEY = 'movechords:sidebar'
+const MOVE_LIGHTS_KEY = 'movechords:lights'
 
 /** Pasted songs kept in this browser. Bad JSON in storage reads as no songs. */
 function readSheets(): ReadonlyArray<Sheet> {
@@ -50,6 +51,7 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
     return ChordsMessage.CompletedReadStorage({
       sheets: readSheets(),
       sidebar: saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX ? saved : SIDEBAR_DEFAULT,
+      moveLights: localStorage.getItem(MOVE_LIGHTS_KEY) !== 'off',
       imported,
     })
   }),
@@ -97,6 +99,10 @@ export const ReplaceUrl = Command.make('ReplaceUrl', { args: { query: Schema.Str
 
 export const StoreSheets = Command.make('StoreSheets', { args: { sheets: Schema.Array(Sheet) } }, ({ sheets }) =>
   noop(() => localStorage.setItem(SAVED_SONGS, JSON.stringify(sheets))),
+)
+
+export const StoreMoveLights = Command.make('StoreMoveLights', { args: { on: Schema.Boolean } }, ({ on }) =>
+  noop(() => localStorage.setItem(MOVE_LIGHTS_KEY, on ? 'on' : 'off')),
 )
 
 export const StoreSidebar = Command.make('StoreSidebar', { args: { width: Schema.Number } }, ({ width }) =>
@@ -225,6 +231,7 @@ export const MoveViewSchema = Schema.Struct({
   lit: Schema.Array(Schema.Number),
   chordId: Schema.String,
   cue: Schema.Boolean,
+  on: Schema.Boolean,
 })
 
 /**
@@ -235,7 +242,7 @@ export const ShowOnMove = Mount.makeStream('ShowOnMove', { args: { view: MoveVie
   Stream.callback<never>(
     Effect.fnUntraced(function* () {
       let before: MoveView = view
-      move.show(withFades(view, null))
+      if (view.on) move.show(withFades(view, null))
       const off = () => move.off()
       yield* Effect.acquireRelease(
         Effect.sync(() => window.addEventListener('pagehide', off)),
@@ -243,7 +250,8 @@ export const ShowOnMove = Mount.makeStream('ShowOnMove', { args: { view: MoveVie
       )
       yield* Stream.runForEach(changes, ({ view: now }) =>
         Effect.sync(() => {
-          move.show(withFades(now, before))
+          if (now.on) move.show(withFades(now, before))
+          else move.release()
           before = now
         }),
       ).pipe(Effect.forkScoped)
