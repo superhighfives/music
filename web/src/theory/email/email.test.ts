@@ -45,6 +45,30 @@ describe('renderEmail', () => {
   })
 })
 
+describe('renderEmail with a lesson', () => {
+  const card = CARDS.find((c) => c.key === 'modes.major-modes')!
+  const next = CARDS.find((c) => c.key === 'modes.minor-modes')!
+  const email = renderEmail(card, { unsubscribeUrl: 'u', next })
+
+  it('draws its figures as tables, with no SVG for mail clients to drop', () => {
+    expect(email.html).not.toContain('<svg')
+    expect(email.html).toContain('D/C')
+    expect(email.html).toContain('C drone')
+  })
+
+  it('writes the figures out in the text version', () => {
+    expect(email.text).toContain('[Piano roll]')
+    expect(email.text).toContain('Cmaj7: C E G B')
+    expect(email.text).toContain('Held underneath: C')
+    expect(email.text).toContain('Try it:')
+  })
+
+  it('says what comes tomorrow', () => {
+    expect(email.text).toContain(`Tomorrow: ${next.title}`)
+    expect(email.html).toContain(next.title)
+  })
+})
+
 describe('utcDay', () => {
   it('uses the UTC date', () => {
     expect(utcDay(new Date('2026-11-26T23:30:00-05:00'))).toBe('2026-11-27')
