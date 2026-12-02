@@ -77,6 +77,25 @@ describe('Chords on Move', () => {
     expect(up.model.ringing).toEqual([])
     expect(up.ran).toContainEqual({ name: 'SetSustain', args: { on: false } })
   })
+  it('with no chord, lights only the key, and any note in the scale is right', () => {
+    // C major on the chromatic grid: pad (0, 0) is A, (1, 0) is A♯, outside the scale.
+    const model = send(
+      connected(start('chord=none&key=0&scale=major&layout=chromatic&base=9')),
+      ChordsMessage.PressedPad({ col: 0, row: 0, velocity: 1, time: 0 }),
+      ChordsMessage.PressedPad({ col: 1, row: 0, velocity: 1, time: 0 }),
+    ).model
+    expect(model.search.chord).toBe('none')
+    const d = derive(model)
+    expect(d.voicing).toBeUndefined()
+    expect(d.hasNotes).toBe(false)
+    const colors = new Map(moveView(model, d).lights.notes)
+    expect(colors.get(padNote(0, 0))).toBe(COLOR.green)
+    expect(colors.get(padNote(1, 0))).toBe(COLOR.red)
+    // Pad (3, 0) is C, the key's root. No pad shows a chord tone.
+    expect(colors.get(padNote(3, 0))).toBe(COLOR.cyan)
+    expect([...colors.values()]).not.toContain(COLOR.white)
+  })
+
   it('lights other pads that play a held note at about 25% of its color', () => {
     // The chromatic grid is +1 per column and +5 per row, so pad (5, 0) plays the same note as pad (0, 1).
     const model = send(connected(start()), ChordsMessage.PressedPad({ col: 5, row: 0, velocity: 1, time: 0 })).model

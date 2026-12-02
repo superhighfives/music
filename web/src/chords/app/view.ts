@@ -716,6 +716,12 @@ function TabPanel(h: H, model: ChordsModel, d: Derived, tab: Tab) {
     ),
   )
   const chords = h.div.class('flex flex-col gap-1.5').children(
+    h.div.class('grid grid-cols-[3.25rem_1fr] items-start gap-2').children(
+      h.div.class('pt-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-neutral-500 uppercase').children('Chord'),
+      h.div.class('grid grid-cols-5 gap-1').children(
+        Chip(h, { active: d.noChord, title: 'Show only the key, to play anything in it', onClick: pick({ chord: 'none' }) }).children('None'),
+      ),
+    ),
     CHORD_FAMILIES.map((family) =>
       h.div.key(family.name).class('grid grid-cols-[3.25rem_1fr] items-start gap-2').children(
         h.div.class('pt-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-neutral-500 uppercase').children(family.name),
@@ -810,16 +816,33 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                 h.p.class('text-sm text-neutral-400').children('Select a chord to open it.'),
               )
             : h.div.class('min-w-0').children(
-                d.current &&
-                  d.practiceEvent?.kind !== 'note' &&
-                  h.div.class('text-xs text-neutral-500').children(`${d.current.numeral}${search.sevenths ? '7' : ''} in ${NOTE_NAMES[search.key]} ${d.scale.name}`),
+                // Always rendered, empty when the chord is not in the key, so the heading does not move.
+                h.div
+                  .class('min-h-4 text-xs text-neutral-500')
+                  .children(
+                    d.current && !d.noChord && d.practiceEvent?.kind !== 'note'
+                      ? `${d.current.numeral}${d.current.type.tones.length > 3 ? '7' : ''} in ${NOTE_NAMES[search.key]} ${d.scale.name}`
+                      : '',
+                  ),
                 h.h2
                   .class('text-3xl font-medium tracking-tight text-white lg:text-4xl')
-                  .children(d.practiceEvent?.kind === 'note' ? noteWithOctave(d.practiceEvent.midi) : chordSymbol(search.root, d.type.id, d.type.name)),
-                h.p.class('text-sm text-neutral-400').children(d.practiceEvent?.kind === 'note' ? 'Next note' : d.chordPcs.map((p) => NOTE_NAMES[p]).join(' · ')),
+                  .children(
+                    d.practiceEvent?.kind === 'note'
+                      ? noteWithOctave(d.practiceEvent.midi)
+                      : d.noChord
+                        ? `${NOTE_NAMES[search.key]} ${d.scale.name}`
+                        : chordSymbol(search.root, d.type.id, d.type.name),
+                  ),
+                h.p
+                  .class('text-sm text-neutral-400')
+                  .children(
+                    d.practiceEvent?.kind === 'note'
+                      ? 'Next note'
+                      : (d.noChord ? d.scale.intervals.map((i) => mod(search.key + i, 12)) : d.chordPcs).map((p) => NOTE_NAMES[p]).join(' · '),
+                  ),
               ),
           h.div.class('flex items-center gap-2').children(
-            !showAll && !exercise && h.div.class('hidden items-center gap-2 lg:flex').children(ShapeNav(h, d.options.length, search.v)),
+            !showAll && !exercise && !d.noChord && h.div.class('hidden items-center gap-2 lg:flex').children(ShapeNav(h, d.options.length, search.v)),
             h.button
               .attr('type', 'button')
               .attr('hidden', exercise ? '' : undefined)
@@ -897,7 +920,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                   inScale: d.inScale,
                   layout: search.layout,
                   held: d.held,
-                  chordPcs: d.chordPcs,
+                  chordPcs: d.noChord ? [...d.inScale] : d.chordPcs,
                   clickable: true,
                   className: cx(
                     'w-full rounded-2xl p-[1.6cqmin] ring-1 ring-neutral-800',
@@ -905,8 +928,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                   ),
                 }),
                 h.div.class('hidden flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-500 lg:flex').children(
-                  Swatch(h, 'bg-led', 'Chord root'),
-                  Swatch(h, 'bg-white', 'Chord tone'),
+                  d.noChord ? Swatch(h, 'bg-led/25', 'Key root') : [Swatch(h, 'bg-led', 'Chord root'), Swatch(h, 'bg-white', 'Chord tone')],
                   Swatch(h, 'bg-neutral-700/70', 'In scale'),
                   search.layout === 'chromatic' && Swatch(h, 'bg-neutral-950 ring-1 ring-neutral-700', 'Unlit on Move'),
                   voicing?.pads.some((p) => p.optional) && Swatch(h, 'ring-1 ring-white/70 ring-inset', 'Optional'),
@@ -921,7 +943,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                     search.layout === 'chromatic' && d.outOfKey.length > 0 && h.span.children(`Outside the scale: ${d.outOfKey.map((p) => NOTE_NAMES[p]).join(', ')}.`),
                   ),
               ),
-              h.div.class(cx('flex items-center justify-center gap-3 lg:hidden', exercise && 'hidden')).children(ShapeNav(h, d.options.length, search.v)),
+              h.div.class(cx('flex items-center justify-center gap-3 lg:hidden', (exercise || d.noChord) && 'hidden')).children(ShapeNav(h, d.options.length, search.v)),
               h.div.class('flex min-h-0 flex-1 flex-col gap-3 border-t border-neutral-900 pt-3 lg:hidden').children(
                 tabs,
                 h.div.class('min-h-0 overflow-y-auto').children(

@@ -58,7 +58,8 @@ export function parseSearch(query: URLSearchParams): Search {
     layout: LAYOUTS.some((x) => x.id === get('layout')) ? (get('layout') as Layout) : 'chromatic',
     base: pc(get('base'), 9),
     root: pc(get('root'), pc(get('key'), 0)),
-    chord: CHORD_TYPES.some((x) => x.id === get('chord')) ? String(get('chord')) : 'maj',
+    // "none" shows only the key: no chord shape.
+    chord: get('chord') === 'none' || CHORD_TYPES.some((x) => x.id === get('chord')) ? String(get('chord')) : 'maj',
     v: count(get('v')),
     sevenths: get('sevenths') === 'true',
     all: get('all') === 'true',
@@ -265,17 +266,22 @@ export function derive(model: ChordsModel) {
       : raw
 
   const scale = scaleById(search.scale)
+  // No chord: the grid shows only the key, and any note in the scale is right.
+  const noChord = search.chord === 'none'
   const type = chordType(search.chord)
   const grid = padGrid(search.layout, search.key, scale, search.base)
-  const options = voicings(grid, search.root, type, search.layout)
+  const options = noChord ? [] : voicings(grid, search.root, type, search.layout)
   // A practice note lights every pad with that pitch, or with that note name in another octave
   // if a custom bottom-left pad moves the pitch off the grid.
   const voicing =
     practiceEvent?.kind === 'note' ? notePads(grid, practiceEvent.midi) : options.length ? options[mod(search.v, options.length)] : undefined
   const inScale = new Set(scale.intervals.map((i) => mod(search.key + i, 12)))
   const diatonic = diatonicChords(search.key, scale, search.sevenths)
-  const current = diatonic.find((c) => c.rootPc === search.root && c.type.id === search.chord)
-  const chordPcs = type.tones.map((tone) => mod(search.root + tone.interval, 12))
+  // The degree of the shown chord, as a triad or a 7th, whichever the In key row shows.
+  const current = [...diatonicChords(search.key, scale, false), ...diatonicChords(search.key, scale, true)].find(
+    (c) => c.rootPc === search.root && c.type.id === search.chord,
+  )
+  const chordPcs = noChord ? [] : type.tones.map((tone) => mod(search.root + tone.interval, 12))
   const outOfKey = chordPcs.filter((p) => !inScale.has(p))
   const sustain = model.sustainLatched || model.pedal
   // Roots with at least one shape that has every required tone of the current chord.
@@ -319,7 +325,8 @@ export function derive(model: ChordsModel) {
     connected &&
     ((!!tutorial && (step?.kind === 'info' || (freePlay && !model.freePlayStarted))) || (!!song && !songEvent && events.length > 0))
   const hasNotes =
-    !voicing || voicing.missing.length > 0 || (search.layout === 'chromatic' && (outOfKey.length > 0 || !voicing.fromChart))
+    !noChord &&
+    (!voicing || voicing.missing.length > 0 || (search.layout === 'chromatic' && (outOfKey.length > 0 || !voicing.fromChart)))
 
   return {
     search,
@@ -332,6 +339,7 @@ export function derive(model: ChordsModel) {
     exercise,
     practiceEvent,
     scale,
+    noChord,
     type,
     grid,
     options,
@@ -375,7 +383,8 @@ export type MoveView = {
 }
 
 /**
- * Move's lights for the current state: root cyan, chord tones white, other lit pads dim. A held pad is
+ * Move's lights for the current state: root cyan, chord tones white, other lit pads dim. With no chord, the
+ * key's root is cyan and any note in the scale is right. A held pad is
  * green when it is in the chord and red when it is not. With sustain on, a pad you let go of stays lit
  * while its note rings.
  */
@@ -383,7 +392,7 @@ export function moveView(model: ChordsModel, d: Derived): MoveView {
   const notes: Array<readonly [number, number]> = []
   const ccs: Array<readonly [number, number]> = []
   const litNotes: number[] = []
-  const { search, voicing, inScale, chordPcs, songEvent, exercise, practiceEvent, cue } = d
+  const { search, voicing, inScale, chordPcs, songEvent, exercise, practiceEvent, cue, noChord } = d
   // In practice, notes of the next event and of the one just played are right, so a held chord stays green.
   const practiceRight = exercise
     ? new Set([practiceEvent, exercise.events[d.practice.lastJudged]].flatMap((e) => (e ? eventAllowedPcs(e) : [])))
@@ -398,10 +407,16 @@ export function moveView(model: ChordsModel, d: Derived): MoveView {
       ? hit.interval === 0
         ? COLOR.cyan
         : COLOR.white
-      : search.layout !== 'chromatic' || inScale.has(pcOfPad)
-        ? COLOR.dim
-        : COLOR.off
-    const right = practiceRight ? practiceRight.has(pcOfPad) : chordPcs.includes(pcOfPad) || pcOfPad === songEvent?.chord.bass
+      : noChord && pcOfPad === search.key
+        ? COLOR.cyan
+        : search.layout !== 'chromatic' || inScale.has(pcOfPad)
+          ? COLOR.dim
+          : COLOR.off
+    const right = practiceRight
+      ? practiceRight.has(pcOfPad)
+      : noChord
+        ? inScale.has(pcOfPad)
+        : chordPcs.includes(pcOfPad) || pcOfPad === songEvent?.chord.bass
     if (lit.has(`${pad.col}-${pad.row}`)) {
       color = right ? COLOR.green : COLOR.red
       litNotes.push(padNote(pad.col, pad.row))
