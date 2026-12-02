@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   CHORD_FAMILIES,
   CHORD_TYPES,
+  NOTE_NAMES,
   SCALES,
   chordMatch,
   chordType,
   diatonicChords,
+  identifyChord,
   padGrid,
   scaleById,
   voicings,
@@ -101,6 +103,45 @@ describe('chordMatch', () => {
   it('does not require optional tones', () => {
     // The 9 chord marks its fifth as optional.
     expect(chordMatch([60, 64, 70, 74], 0, chordType('9'))).toBe('complete')
+  })
+})
+
+describe('identifyChord', () => {
+  const named = (held: number[]) => {
+    const c = identifyChord(held)
+    return c && `${NOTE_NAMES[c.rootPc]} ${c.type.id} / ${NOTE_NAMES[c.bassPc]}`
+  }
+
+  it('names every chord type in root position as itself', () => {
+    for (const type of CHORD_TYPES.filter((c) => c.id !== 'add2')) {
+      expect(named(type.tones.map((t) => 62 + t.interval)), type.id).toBe(`D ${type.id} / D`)
+    }
+  })
+
+  it('names add2 as add9', () => {
+    expect(named([60, 62, 64, 67])).toBe('C add9 / C')
+  })
+
+  it('names inversions with the bass note', () => {
+    expect(named([64, 67, 72])).toBe('C maj / E')
+    expect(named([52, 60, 64, 67])).toBe('C maj / E')
+  })
+
+  it('prefers the root in the bass when notes fit two chords', () => {
+    expect(named([60, 64, 67, 69])).toBe('C 6 / C')
+    expect(named([57, 60, 64, 67])).toBe('A m7 / A')
+    expect(named([60, 62, 67])).toBe('C sus2 / C')
+    expect(named([55, 60, 62])).toBe('G sus4 / G')
+  })
+
+  it('accepts a chord without its optional tones', () => {
+    expect(named([60, 64, 70, 74])).toBe('C 9 / C')
+  })
+
+  it('returns null for too few notes or no matching chord', () => {
+    expect(named([])).toBeNull()
+    expect(named([60, 67])).toBeNull()
+    expect(named([60, 61, 62])).toBeNull()
   })
 })
 

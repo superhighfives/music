@@ -1,0 +1,92 @@
+// Names the chord held on the track's MIDI input. chord-name.maxpat runs this in a [v8] object.
+// Inlet: "pitch velocity" lists from [midiparse]. A velocity of 0 is a note-off.
+// Outlet 0: the chord name, as "set" for a [comment]. Outlet 1: the held note names.
+
+inlets = 1
+outlets = 2
+
+const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
+
+// The chord types, names and order of CHORD_TYPES in web/src/chords/lib/music.ts, without add2.
+// Keep the two lists the same. test.mjs compares them.
+// [suffix, intervals, optional intervals]
+const TYPES = [
+  ['', [0, 4, 7]],
+  ['m', [0, 3, 7]],
+  ['7', [0, 4, 7, 10]],
+  ['m7', [0, 3, 7, 10]],
+  ['M7', [0, 4, 7, 11]],
+  ['mM7', [0, 3, 7, 11]],
+  ['6', [0, 4, 7, 9]],
+  ['m6', [0, 3, 7, 9]],
+  ['6add9', [0, 4, 7, 9, 14], [7]],
+  ['9', [0, 4, 7, 10, 14], [7]],
+  ['m9', [0, 3, 7, 10, 14]],
+  ['maj9', [0, 4, 7, 11, 14]],
+  ['add9', [0, 4, 7, 14]],
+  ['sus2', [0, 2, 7]],
+  ['sus4', [0, 5, 7]],
+  ['dim', [0, 3, 6]],
+  ['dim7', [0, 3, 6, 9]],
+  ['m7♭5', [0, 3, 6, 10]],
+  ['aug', [0, 4, 8]],
+  ['aug7', [0, 4, 8, 10]],
+  ['7♭5', [0, 4, 6, 10]],
+  ['augM7', [0, 4, 8, 11]],
+  ['11', [0, 4, 7, 10, 14, 17], [4]],
+  ['m11', [0, 3, 7, 10, 14, 17], [3, 14]],
+]
+
+const mod = (n, m) => ((n % m) + m) % m
+
+/**
+ * Names the chord that the held MIDI notes make, such as "Am7/E", or returns "" when no chord type fits.
+ * Same rules as identifyChord in music.ts: every held note is a chord tone, every required tone is held,
+ * and when notes fit more than one chord, a root in the bass wins, then a chord with every tone held.
+ */
+function chordName(held) {
+  if (held.length === 0) return ''
+  const bass = mod(Math.min(...held), 12)
+  const pcs = new Set(held.map((m) => mod(m, 12)))
+  let best = null
+  for (const root of pcs) {
+    TYPES.forEach(([suffix, intervals, optional = []], index) => {
+      const tones = intervals.map((i) => mod(root + i, 12))
+      const required = intervals.filter((i) => !optional.includes(i)).map((i) => mod(root + i, 12))
+      if (![...pcs].every((p) => tones.includes(p)) || !required.every((p) => pcs.has(p))) return
+      const score = (root === bass ? 0 : 2000) + (tones.every((p) => pcs.has(p)) ? 0 : 1000) + index
+      if (!best || score < best.score) best = { score, name: NOTE_NAMES[root] + suffix + (root === bass ? '' : `/${NOTE_NAMES[bass]}`) }
+    })
+  }
+  return best ? best.name : ''
+}
+
+const held = new Set()
+
+function show() {
+  const notes = [...held].sort((a, b) => a - b)
+  const name = chordName(notes)
+  const names = [...new Set(notes.map((m) => NOTE_NAMES[m % 12]))].join(' ')
+  outlet(1, 'set', names || '-')
+  // Notes that do not make a known chord show as "?", so the device does not look stuck.
+  outlet(0, 'set', name || (notes.length > 0 ? '?' : '-'))
+}
+
+function list(pitch, velocity) {
+  if (velocity > 0) held.add(pitch)
+  else held.delete(pitch)
+  show()
+}
+
+/** Forgets every held note, for when a note-off was lost. */
+function clear() {
+  held.clear()
+  show()
+}
+
+function loadbang() {
+  show()
+}
+
+// Lets test.mjs load this file in Node. Max does not define `module`.
+if (typeof module !== 'undefined') module.exports = { chordName }

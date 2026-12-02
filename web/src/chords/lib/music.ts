@@ -233,5 +233,31 @@ export function chordMatch(held: number[], rootPc: number, type: ChordType): 'em
   return required.every((p) => heldPcs.has(p)) ? 'complete' : 'partial'
 }
 
+export type NamedChord = { rootPc: number; type: ChordType; bassPc: number }
+
+// add2 and add9 have the same notes. Name them add9, the more common name.
+const NAMEABLE = CHORD_TYPES.filter((c) => c.id !== 'add2')
+
+/**
+ * Names the chord that held notes make, in any voicing or octave. Returns null when no chord type fits.
+ * Some note sets fit more than one chord, as C6 and Am7 do. Then a root in the bass wins,
+ * then a chord with every tone held, then the first in CHORD_TYPES.
+ */
+export function identifyChord(held: number[]): NamedChord | null {
+  if (held.length === 0) return null
+  const bassPc = mod(Math.min(...held), 12)
+  const heldPcs = new Set(held.map((m) => mod(m, 12)))
+  let best: { chord: NamedChord; score: number } | null = null
+  for (const rootPc of heldPcs) {
+    for (const [index, type] of NAMEABLE.entries()) {
+      if (chordMatch(held, rootPc, type) !== 'complete') continue
+      const allTones = type.tones.every((t) => heldPcs.has(mod(rootPc + t.interval, 12)))
+      const score = (rootPc === bassPc ? 0 : 2000) + (allTones ? 0 : 1000) + index
+      if (!best || score < best.score) best = { chord: { rootPc, type, bassPc }, score }
+    }
+  }
+  return best?.chord ?? null
+}
+
 export const noteName = (midi: number) => NOTE_NAMES[mod(midi, 12)]
 export const noteWithOctave = (midi: number) => `${noteName(midi)}${Math.floor(midi / 12) - 2}`
