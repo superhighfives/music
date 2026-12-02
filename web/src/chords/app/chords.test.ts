@@ -130,6 +130,13 @@ describe('Chords practice', () => {
 })
 
 describe('Chords URL and account', () => {
+  it('opens on Play, or on the tab of a lesson, song or exercise in the link', () => {
+    expect(start().tab).toBe('play')
+    expect(start(`t=${TUTORIALS[0].id}`).tab).toBe('learn')
+    expect(start(`song=${SONGS[0].id}`).tab).toBe('songs')
+    expect(start(`x=${EXERCISES[0].id}`).tab).toBe('practice')
+  })
+
   it('writes each change of view to the URL', () => {
     const { ran } = send(start(), ChordsMessage.PickedView({ patch: { key: 2, root: 2 } }))
     const url = ran.find((r) => r.name === 'ReplaceUrl')?.args as { query: string }

@@ -350,7 +350,8 @@ function settle(before: ChordsModel, next: Next): Next {
 /** The Model a page opens with, from what the route read. */
 export const initialModel = (props: ChordsProps): ChordsModel => ({
   search: tutorialView(props.initialSearch),
-  tab: 'learn',
+  // Play first. A link to a lesson, song or exercise opens its tab.
+  tab: props.initialSearch.t ? 'learn' : props.initialSearch.song ? 'songs' : props.initialSearch.x ? 'practice' : 'play',
   browsing: false,
   sidebarWidth: SIDEBAR_DEFAULT,
   sidebarGrab: null,
