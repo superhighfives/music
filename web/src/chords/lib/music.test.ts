@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   CHORD_FAMILIES,
   CHORD_TYPES,
-  NOTE_NAMES,
+  NAMED_CHORDS,
   SCALES,
   chordMatch,
   chordType,
   diatonicChords,
-  identifyChord,
+  nameHeld,
   padGrid,
   scaleById,
   voicings,
@@ -106,42 +106,57 @@ describe('chordMatch', () => {
   })
 })
 
-describe('identifyChord', () => {
-  const named = (held: number[]) => {
-    const c = identifyChord(held)
-    return c && `${NOTE_NAMES[c.rootPc]} ${c.type.id} / ${NOTE_NAMES[c.bassPc]}`
-  }
-
-  it('names every chord type in root position as itself', () => {
-    for (const type of CHORD_TYPES.filter((c) => c.id !== 'add2')) {
-      expect(named(type.tones.map((t) => 62 + t.interval)), type.id).toBe(`D ${type.id} / D`)
+describe('nameHeld', () => {
+  it('names every chord in root position as itself', () => {
+    for (const [suffix, intervals] of NAMED_CHORDS) {
+      expect(nameHeld(intervals.map((i) => 62 + i)), suffix).toBe(`D${suffix}`)
     }
   })
 
-  it('names add2 as add9', () => {
-    expect(named([60, 62, 64, 67])).toBe('C add9 / C')
+  it('names the chord picker\'s chords with the picker\'s names', () => {
+    // The same names as the chord heading: chordSymbol in app/view.ts. add2 is named add9.
+    for (const type of CHORD_TYPES.filter((c) => c.id !== 'add2')) {
+      const suffix = type.id === 'maj' ? '' : type.id === 'min' ? 'm' : type.id === '7' ? '7' : type.name
+      expect(nameHeld(type.tones.map((t) => 62 + t.interval)), type.id).toBe(`D${suffix}`)
+    }
+    expect(nameHeld([60, 62, 64, 67])).toBe('Cadd9')
   })
 
   it('names inversions with the bass note', () => {
-    expect(named([64, 67, 72])).toBe('C maj / E')
-    expect(named([52, 60, 64, 67])).toBe('C maj / E')
+    expect(nameHeld([64, 67, 72])).toBe('C/E')
+    expect(nameHeld([52, 60, 64, 67])).toBe('C/E')
   })
 
   it('prefers the root in the bass when notes fit two chords', () => {
-    expect(named([60, 64, 67, 69])).toBe('C 6 / C')
-    expect(named([57, 60, 64, 67])).toBe('A m7 / A')
-    expect(named([60, 62, 67])).toBe('C sus2 / C')
-    expect(named([55, 60, 62])).toBe('G sus4 / G')
+    expect(nameHeld([60, 64, 67, 69])).toBe('C6')
+    expect(nameHeld([57, 60, 64, 67])).toBe('Am7')
+    expect(nameHeld([60, 62, 67])).toBe('Csus2')
+    expect(nameHeld([55, 60, 62])).toBe('Gsus4')
   })
 
-  it('accepts a chord without its optional tones', () => {
-    expect(named([60, 64, 70, 74])).toBe('C 9 / C')
+  it('names 7th chords without their 5th, as players often voice them', () => {
+    expect(nameHeld([60, 64, 70])).toBe('C7')
+    expect(nameHeld([60, 63, 70])).toBe('Cm7')
+    expect(nameHeld([60, 64, 71])).toBe('CM7')
   })
 
-  it('returns null for too few notes or no matching chord', () => {
-    expect(named([])).toBeNull()
-    expect(named([60, 67])).toBeNull()
-    expect(named([60, 61, 62])).toBeNull()
+  it('names sus chords as sus, not as 11 chords', () => {
+    expect(nameHeld([60, 65, 67, 70])).toBe('C7sus4')
+    expect(nameHeld([60, 65, 67, 70, 74])).toBe('C9sus4')
+    expect(nameHeld([60, 62, 65, 67])).toBe('Csus4(add9)')
+  })
+
+  it('names two notes as an interval, and a 5th as a power chord', () => {
+    expect(nameHeld([60, 64])).toBe('major 3rd')
+    expect(nameHeld([57, 60])).toBe('minor 3rd')
+    expect(nameHeld([60, 67, 72])).toBe('C5')
+    expect(nameHeld([55, 60])).toBe('perfect 4th')
+  })
+
+  it('returns nothing for one note, no notes, or notes that make no chord', () => {
+    expect(nameHeld([])).toBe('')
+    expect(nameHeld([60, 72])).toBe('')
+    expect(nameHeld([60, 61, 62])).toBe('')
   })
 })
 

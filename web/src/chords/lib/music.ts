@@ -233,30 +233,83 @@ export function chordMatch(held: number[], rootPc: number, type: ChordType): 'em
   return required.every((p) => heldPcs.has(p)) ? 'complete' : 'partial'
 }
 
-export type NamedChord = { rootPc: number; type: ChordType; bassPc: number }
+/**
+ * Chords that held notes can be named as: [suffix, intervals, optional intervals]. More than CHORD_TYPES,
+ * which only lists chords with a pad shape. The suffixes match the chord picker's names.
+ * The 5th is optional in most 7th and larger chords, because players often leave it out.
+ * max/chord-name/chord-name.js has a copy of this list. Its test.mjs checks that both name chords the same way.
+ */
+export const NAMED_CHORDS: ReadonlyArray<readonly [suffix: string, intervals: readonly number[], optional?: readonly number[]]> = [
+  ['', [0, 4, 7]],
+  ['m', [0, 3, 7]],
+  ['7', [0, 4, 7, 10], [7]],
+  ['m7', [0, 3, 7, 10], [7]],
+  ['M7', [0, 4, 7, 11], [7]],
+  ['mM7', [0, 3, 7, 11], [7]],
+  ['6', [0, 4, 7, 9]],
+  ['m6', [0, 3, 7, 9]],
+  ['6add9', [0, 4, 7, 9, 14], [7]],
+  ['9', [0, 4, 7, 10, 14], [7]],
+  ['m9', [0, 3, 7, 10, 14], [7]],
+  ['maj9', [0, 4, 7, 11, 14], [7]],
+  // add2 has the same notes as add9. add9 is the more common name.
+  ['add9', [0, 4, 7, 14]],
+  ['sus2', [0, 2, 7]],
+  ['sus4', [0, 5, 7]],
+  ['dim', [0, 3, 6]],
+  ['dim7', [0, 3, 6, 9]],
+  ['m7♭5', [0, 3, 6, 10]],
+  ['aug', [0, 4, 8]],
+  ['aug7', [0, 4, 8, 10]],
+  ['7♭5', [0, 4, 6, 10]],
+  ['augM7', [0, 4, 8, 11]],
+  ['11', [0, 4, 7, 10, 14, 17], [4]],
+  ['m11', [0, 3, 7, 10, 14, 17], [3, 14]],
+  // Not in the chord picker.
+  ['7sus4', [0, 5, 7, 10], [7]],
+  ['9sus4', [0, 5, 7, 10, 14], [7]],
+  ['sus4(add9)', [0, 5, 7, 14]],
+  ['m(add9)', [0, 3, 7, 14]],
+  ['add11', [0, 4, 7, 17]],
+  ['m(add11)', [0, 3, 7, 17]],
+  ['m6/9', [0, 3, 7, 9, 14], [7]],
+  ['13', [0, 4, 7, 10, 14, 21], [7, 14]],
+  ['m13', [0, 3, 7, 10, 14, 21], [7, 14]],
+  ['maj13', [0, 4, 7, 11, 14, 21], [7, 14]],
+  ['7♭9', [0, 4, 7, 10, 13], [7]],
+  ['7♯9', [0, 4, 7, 10, 15], [7]],
+  ['7♯11', [0, 4, 7, 10, 18], [7]],
+  ['M7♯11', [0, 4, 7, 11, 18], [7]],
+]
 
-// add2 and add9 have the same notes. Name them add9, the more common name.
-const NAMEABLE = CHORD_TYPES.filter((c) => c.id !== 'add2')
+const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']
 
 /**
- * Names the chord that held notes make, in any voicing or octave. Returns null when no chord type fits.
- * Some note sets fit more than one chord, as C6 and Am7 do. Then a root in the bass wins,
- * then a chord with every tone held, then the first in CHORD_TYPES.
+ * Names held notes in any voicing or octave: a chord such as "Am7/E", or for two different notes,
+ * an interval such as "major 3rd" ("C5" for a 5th above the bass). Returns "" when nothing fits.
+ * Some notes fit more than one chord, as C6 and Am7 do. Then a root in the bass wins,
+ * then a chord with every tone held, then the first in NAMED_CHORDS.
  */
-export function identifyChord(held: number[]): NamedChord | null {
-  if (held.length === 0) return null
+export function nameHeld(held: number[]): string {
+  if (held.length === 0) return ''
   const bassPc = mod(Math.min(...held), 12)
   const heldPcs = new Set(held.map((m) => mod(m, 12)))
-  let best: { chord: NamedChord; score: number } | null = null
+  if (heldPcs.size === 2) {
+    const [a, b] = [...heldPcs]
+    const interval = mod((a === bassPc ? b : a) - bassPc, 12)
+    return interval === 7 ? `${NOTE_NAMES[bassPc]}5` : INTERVAL_NAMES[interval]
+  }
+  let best: { name: string; score: number } | null = null
   for (const rootPc of heldPcs) {
-    for (const [index, type] of NAMEABLE.entries()) {
-      if (chordMatch(held, rootPc, type) !== 'complete') continue
-      const allTones = type.tones.every((t) => heldPcs.has(mod(rootPc + t.interval, 12)))
-      const score = (rootPc === bassPc ? 0 : 2000) + (allTones ? 0 : 1000) + index
-      if (!best || score < best.score) best = { chord: { rootPc, type, bassPc }, score }
+    for (const [index, [suffix, intervals, optional = []]] of NAMED_CHORDS.entries()) {
+      const tones = intervals.map((i) => mod(rootPc + i, 12))
+      const required = intervals.filter((i) => !optional.includes(i)).map((i) => mod(rootPc + i, 12))
+      if (![...heldPcs].every((p) => tones.includes(p)) || !required.every((p) => heldPcs.has(p))) continue
+      const score = (rootPc === bassPc ? 0 : 2000) + (tones.every((p) => heldPcs.has(p)) ? 0 : 1000) + index
+      if (!best || score < best.score) best = { score, name: NOTE_NAMES[rootPc] + suffix + (rootPc === bassPc ? '' : `/${NOTE_NAMES[bassPc]}`) }
     }
   }
-  return best?.chord ?? null
+  return best?.name ?? ''
 }
 
 export const noteName = (midi: number) => NOTE_NAMES[mod(midi, 12)]

@@ -288,25 +288,18 @@ function OfflineBar(h: H, status: MoveStatus) {
   )
 }
 
-/** Names the chord held on Move. The row keeps its height when no pads are held, so the grid does not move. */
+/**
+ * The notes held on Move, lowest first, then their chord or interval name when there is one.
+ * The notes stay in one place and size, and the row has a fixed height, so a name appearing does not move anything.
+ */
 function PlayingLine(h: H, d: Derived) {
   const { playing, heldMidi } = d
-  const notes = [...new Set(heldMidi.map(noteName))].join(' · ')
-  return h.div.attr('aria-live', 'polite').class('flex min-h-9 items-baseline gap-3').children(
+  const notes = [...new Set([...heldMidi].sort((a, b) => a - b).map(noteName))].join(' · ')
+  return h.div.attr('aria-live', 'polite').class('flex h-9 items-baseline gap-3 overflow-hidden whitespace-nowrap text-lg').children(
     h.span.class('text-xs text-neutral-500').children('Playing'),
     heldMidi.length === 0
-      ? h.span.class('text-sm text-neutral-500').children('Hold pads on Move to name the chord.')
-      : playing
-        ? [
-            h.span
-              .class('text-2xl font-medium tracking-tight text-white')
-              .children(
-                chordSymbol(playing.rootPc, playing.type.id, playing.type.name) +
-                  (playing.bassPc === playing.rootPc ? '' : `/${NOTE_NAMES[playing.bassPc]}`),
-              ),
-            h.span.class('text-sm text-neutral-400').children(notes),
-          ]
-        : h.span.class('text-sm text-neutral-400').children(`${notes}: no chord name for these notes.`),
+      ? h.span.class('text-neutral-500').children('Hold pads on Move')
+      : [h.span.class('text-white').children(notes), playing && h.span.class('font-semibold text-led-ink').children(playing)],
   )
 }
 

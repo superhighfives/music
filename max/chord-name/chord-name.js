@@ -7,22 +7,21 @@ outlets = 2
 
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 
-// The chord types, names and order of CHORD_TYPES in web/src/chords/lib/music.ts, without add2.
-// Keep the two lists the same. test.mjs compares them.
+// A copy of NAMED_CHORDS in web/src/chords/lib/music.ts. Keep the two lists the same: test.mjs compares them.
 // [suffix, intervals, optional intervals]
-const TYPES = [
+const NAMED_CHORDS = [
   ['', [0, 4, 7]],
   ['m', [0, 3, 7]],
-  ['7', [0, 4, 7, 10]],
-  ['m7', [0, 3, 7, 10]],
-  ['M7', [0, 4, 7, 11]],
-  ['mM7', [0, 3, 7, 11]],
+  ['7', [0, 4, 7, 10], [7]],
+  ['m7', [0, 3, 7, 10], [7]],
+  ['M7', [0, 4, 7, 11], [7]],
+  ['mM7', [0, 3, 7, 11], [7]],
   ['6', [0, 4, 7, 9]],
   ['m6', [0, 3, 7, 9]],
   ['6add9', [0, 4, 7, 9, 14], [7]],
   ['9', [0, 4, 7, 10, 14], [7]],
-  ['m9', [0, 3, 7, 10, 14]],
-  ['maj9', [0, 4, 7, 11, 14]],
+  ['m9', [0, 3, 7, 10, 14], [7]],
+  ['maj9', [0, 4, 7, 11, 14], [7]],
   ['add9', [0, 4, 7, 14]],
   ['sus2', [0, 2, 7]],
   ['sus4', [0, 5, 7]],
@@ -35,22 +34,39 @@ const TYPES = [
   ['augM7', [0, 4, 8, 11]],
   ['11', [0, 4, 7, 10, 14, 17], [4]],
   ['m11', [0, 3, 7, 10, 14, 17], [3, 14]],
+  ['7sus4', [0, 5, 7, 10], [7]],
+  ['9sus4', [0, 5, 7, 10, 14], [7]],
+  ['sus4(add9)', [0, 5, 7, 14]],
+  ['m(add9)', [0, 3, 7, 14]],
+  ['add11', [0, 4, 7, 17]],
+  ['m(add11)', [0, 3, 7, 17]],
+  ['m6/9', [0, 3, 7, 9, 14], [7]],
+  ['13', [0, 4, 7, 10, 14, 21], [7, 14]],
+  ['m13', [0, 3, 7, 10, 14, 21], [7, 14]],
+  ['maj13', [0, 4, 7, 11, 14, 21], [7, 14]],
+  ['7♭9', [0, 4, 7, 10, 13], [7]],
+  ['7♯9', [0, 4, 7, 10, 15], [7]],
+  ['7♯11', [0, 4, 7, 10, 18], [7]],
+  ['M7♯11', [0, 4, 7, 11, 18], [7]],
 ]
+
+const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']
 
 const mod = (n, m) => ((n % m) + m) % m
 
-/**
- * Names the chord that the held MIDI notes make, such as "Am7/E", or returns "" when no chord type fits.
- * Same rules as identifyChord in music.ts: every held note is a chord tone, every required tone is held,
- * and when notes fit more than one chord, a root in the bass wins, then a chord with every tone held.
- */
+/** The same as nameHeld in music.ts: a chord such as "Am7/E", an interval for two notes, or "". */
 function chordName(held) {
   if (held.length === 0) return ''
   const bass = mod(Math.min(...held), 12)
   const pcs = new Set(held.map((m) => mod(m, 12)))
+  if (pcs.size === 2) {
+    const [a, b] = [...pcs]
+    const interval = mod((a === bass ? b : a) - bass, 12)
+    return interval === 7 ? `${NOTE_NAMES[bass]}5` : INTERVAL_NAMES[interval]
+  }
   let best = null
   for (const root of pcs) {
-    TYPES.forEach(([suffix, intervals, optional = []], index) => {
+    NAMED_CHORDS.forEach(([suffix, intervals, optional = []], index) => {
       const tones = intervals.map((i) => mod(root + i, 12))
       const required = intervals.filter((i) => !optional.includes(i)).map((i) => mod(root + i, 12))
       if (![...pcs].every((p) => tones.includes(p)) || !required.every((p) => pcs.has(p))) return

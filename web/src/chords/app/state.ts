@@ -8,7 +8,7 @@ import {
   chordMatch,
   chordType,
   diatonicChords,
-  identifyChord,
+  nameHeld,
   mod,
   padGrid,
   scaleById,
@@ -295,7 +295,7 @@ export function derive(model: ChordsModel) {
     const [col, row] = key.split('-').map(Number)
     return grid[row][col].midi
   })
-  const playing = identifyChord(heldMidi)
+  const playing = nameHeld(heldMidi)
   const match = songEvent
     ? // A slash chord's bass note, such as the B in G/B, is also correct.
       chordMatch(

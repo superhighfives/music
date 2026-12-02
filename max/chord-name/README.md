@@ -2,7 +2,7 @@
 
 A Max for Live MIDI effect that shows the name of the chord you hold, such as `Am7/E`. It passes all MIDI through without changes.
 
-It names chords the same way as the Play tab on [Chords](https://music.charliegleason.com/chords): the same chord types, and the same choice when notes fit two chords. Inversions show the bass note after a slash. Notes that do not make a known chord show `?`.
+It names chords the same way as the Play tab on [Chords](https://music.charliegleason.com/chords): the same chord types, and the same choice when notes fit two chords. Inversions show the bass note after a slash. Two notes show their interval, such as `major 3rd`, or a power chord such as `C5`. Notes that do not make a known chord show `?`.
 
 ## Make the device
 
@@ -22,7 +22,7 @@ If a note stays in the list after you let go, click **clear**.
 
 ## Develop
 
-`chord-name.js` copies the chord types from `web/src/chords/lib/music.ts`. When you change one list, change the other, then run the test:
+`chord-name.js` copies `NAMED_CHORDS` from `web/src/chords/lib/music.ts`. When you change one list, change the other, then run the test:
 
 ```sh
 node test.mjs
