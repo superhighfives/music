@@ -69,6 +69,20 @@ describe('renderEmail with a lesson', () => {
   })
 })
 
+describe('every lesson', () => {
+  it('renders without throwing, so no day’s email fails to send', () => {
+    const failed = CARDS.filter((c) => c.lesson).flatMap((c) => {
+      try {
+        renderEmail(c, { unsubscribeUrl: 'u' })
+        return []
+      } catch (e) {
+        return [`${c.key}: ${(e as Error).message}`]
+      }
+    })
+    expect(failed).toEqual([])
+  })
+})
+
 describe('utcDay', () => {
   it('uses the UTC date', () => {
     expect(utcDay(new Date('2026-11-26T23:30:00-05:00'))).toBe('2026-11-27')
