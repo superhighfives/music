@@ -1,0 +1,62 @@
+/*
+ * A card's lesson: the longer, worked version of a card that the daily email sends. Cards stay short,
+ * since they close each chapter; a lesson goes further, with figures, examples to play and a thing to try.
+ *
+ * Lessons are plain data, not components, because they're drawn into email, where only tables and
+ * inline styles survive. Every string may use `*word*` for bold.
+ *
+ * Notes are written as on the staff elsewhere in the book: "C4", "Eb4", "F#3". Middle C is C4.
+ */
+
+export type Block =
+  /** A subheading. */
+  | { h: string }
+  /** A paragraph. */
+  | { p: string }
+  /** A bulleted list. */
+  | { list: string[] }
+  /** Numbered steps for the reader to play. */
+  | { try: string[] }
+  /** A boxed note, such as "In Live" or "Listen for". */
+  | { aside: string; label: string }
+  | { roll: Roll }
+  | { keys: Keys }
+  | { grid: Grid }
+
+/** A piano roll: chords or notes laid out in time, low to high. */
+export interface Roll {
+  /** One column per chord, as "C4+E4+G4". A single note is a melody note; "-" is a rest. */
+  chords: string[]
+  /** Written under each column, such as "Cm7" or "i". One per column, rests included (use ""). */
+  names?: string[]
+  /** Beats each column lasts: one for all, or one per column. Defaults to 2. */
+  beats?: number | number[]
+  /** Pitch classes drawn in the second color, to point at them: ["F#"], ["Ab", "Bb"]. */
+  mark?: string[]
+  /** A note held under the whole roll, such as a drone or pedal: "C3". */
+  drone?: string
+  caption: string
+}
+
+/** A keyboard with some keys lit. */
+export interface Keys {
+  /** The keys to light, as "C4". The keyboard spans whole octaves around them. */
+  notes: string[]
+  /** Written on each lit key, in the same order as `notes`, such as degrees: ["1", "♭3", "5"]. Defaults to note names. */
+  labels?: string[]
+  /** Pitch classes drawn in the second color: ["Eb"]. */
+  mark?: string[]
+  caption: string
+}
+
+/** A step grid, like a drum machine's: one row per sound, one cell per step. */
+export interface Grid {
+  /** `hits` has one character per step: "x" a hit, "o" a softer one, "." nothing. Every row the same length. */
+  rows: { name: string; hits: string }[]
+  /** Steps per beat, for shading and counting. Defaults to 4 (sixteenths). Use 3 for triplets or 6/8, 2 for eighths. */
+  perBeat?: number
+  caption: string
+}
+
+/** Lessons for one chapter, by card id. */
+export type Lessons = Record<string, Block[]>

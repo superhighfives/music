@@ -15,10 +15,13 @@ type Subscriber = { user_id: string; email: string; token: string }
 /** Sends one person their next card, and records it. `record: false` sends a preview without counting it. */
 export async function sendCard(env: DailyEnv, sub: Subscriber, now: Date, record = true) {
   const { results } = await env.DB.prepare('SELECT card, sent_at FROM theory_email_sent WHERE user_id = ?').bind(sub.user_id).all<{ card: string; sent_at: number }>()
-  const picked = pickCard(CARDS, new Map(results.map((r) => [r.card, r.sent_at])))
+  const sent = new Map(results.map((r) => [r.card, r.sent_at]))
+  const picked = pickCard(CARDS, sent)
   if (!picked) return null
   const url = unsubscribeUrl(sub.token)
-  const email = renderEmail(picked.card, { unsubscribeUrl: url, review: picked.review })
+  // Tomorrow's card is the one picked once today's counts as sent.
+  const next = pickCard(CARDS, sent.set(picked.card.key, now.getTime()))
+  const email = renderEmail(picked.card, { unsubscribeUrl: url, review: picked.review, next: next?.card })
   // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same card
   // again tomorrow. Recording first would risk the opposite, a card counted as sent that never arrived.
   await env.EMAIL.send({
