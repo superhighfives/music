@@ -67,7 +67,11 @@ a.link, .prose a, .sec a { color: var(--lit-ink); }
 .railmobile[open] { padding-bottom: 12px; }
 @media (min-width: 1000px) {
   /* The rail scrolls, which clips anything outside it, so it pads by the lines' negative margin to keep their highlight whole. */
-  .rail { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; margin-left: -8px; padding: 0 8px; scrollbar-width: thin; }
+  .rail { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; margin-left: -8px; padding: 0 8px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  /* With a mouse plugged in, macOS shows classic scrollbars with a gray track. Show only a thin thumb. The ::-webkit rules are for Safari, which ignores scrollbar-color. */
+  .rail::-webkit-scrollbar { width: 6px; }
+  .rail::-webkit-scrollbar-track { background: transparent; }
+  .rail::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
   .railmobile { display: none; }
 }
 .contents { font-size: 14px; }
