@@ -697,6 +697,8 @@ function TabPanel(h: H, model: ChordsModel, d: Derived, tab: Tab) {
                 .key(String(c.degree))
                 .children(h.span.class('block text-[10px] leading-tight opacity-55').children(c.numeral), chordSymbol(c.rootPc, c.type.id, c.type.name)),
             ),
+            // Fills the eighth cell, after vii.
+            Chip(h, { active: search.all, onClick: pick({ all: !search.all }) }).key('all').children('All in key'),
           ),
         )
       : h.p.class('text-xs text-neutral-500').children('In-key chords need a seven-note scale.')
@@ -843,13 +845,6 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
               ),
           h.div.class('flex items-center gap-2').children(
             !showAll && !exercise && !d.noChord && h.div.class('hidden items-center gap-2 lg:flex').children(ShapeNav(h, d.options.length, search.v)),
-            h.button
-              .attr('type', 'button')
-              .attr('hidden', exercise ? '' : undefined)
-              .attr('aria-pressed', String(showAll))
-              .on('click', pick({ all: !showAll }))
-              .class(cx('min-h-11 rounded-lg border px-3 text-sm lg:min-h-9', showAll ? 'border-white bg-white text-neutral-950' : 'border-neutral-700 text-neutral-300 hover:border-neutral-500'))
-              .children('All in key'),
             h.button
               .attr('type', 'button')
               .attr('aria-pressed', String(d.sustain))
