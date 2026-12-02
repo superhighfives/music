@@ -12,7 +12,6 @@ export const COLORS = {
   line: '#e6ddd0',
   paper: '#fffdf9',
   lit: '#b4532a',
-  litSoft: '#f3dccf',
   cool: '#2f6f8f',
   drone: '#a39684',
   whiteRow: '#fffdf9',
@@ -173,7 +172,7 @@ export function keysHtml(k: Keys) {
       const on = lit.has(m)
       top += `<td colspan="${span}" valign="bottom" style="height:58px;background:${on ? color(m) : '#2a231d'};border-radius:0 0 3px 3px;text-align:center;font:700 9px/1.2 ${UI};color:#ffffff;padding:0 0 4px;">${on ? label(m) : ''}</td>`
     } else {
-      top += `<td colspan="${span}" style="height:58px;background:${lit.has(m) ? COLORS.litSoft : '#ffffff'};${startsWhite ? `border-left:1px solid #cfc5b7;` : ''}"></td>`
+      top += `<td colspan="${span}" style="height:58px;background:${lit.has(m) ? color(m) : '#ffffff'};${startsWhite ? `border-left:1px solid #cfc5b7;` : ''}"></td>`
     }
     c += span
   }
