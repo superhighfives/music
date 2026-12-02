@@ -1,6 +1,6 @@
 /*
- * Ableton Move in Control Live Mode, over USB-C with Web MIDI.
- * Measured on one Move in November 2026. Ableton does not document this protocol,
+ * Ableton Move over USB-C with Web MIDI, in Control Live Mode or Standalone Mode.
+ * Measured on one Move in November and December 2026. Ableton does not document this protocol,
  * so a firmware update can change it.
  * All messages use MIDI channel 1. Lights use the same numbers as the controls:
  * a note-on lights a pad or step button, a CC lights a button. The velocity or
@@ -43,6 +43,13 @@ export type Lights = {
 export const FADE_CHANNEL = { quick: 4, slow: 6 } as const
 const FADE_MS = 900
 
+/*
+ * Standalone Mode, measured in December 2026: Move turns off lights from the computer about 1–2 s after the
+ * last message on the Live Port, and a later message does not bring the earlier lights back. A message every
+ * second kept them on for 30 s. So while Move is connected, every light is sent again every KEEP_LIT_MS.
+ */
+const KEEP_LIT_MS = 500
+
 export type MoveStatus = 'idle' | 'unsupported' | 'connecting' | 'connected' | 'not-found' | 'denied'
 
 /** What Move reports. `time` is when a pad message arrived, on the performance.now() clock. */
@@ -58,6 +65,9 @@ export type MoveEvent =
 export function createMove() {
   let output: MIDIOutput | null = null
   const sent = new Map<string, number>()
+  /** Lights in a fade. Sending them again on channel 1 would stop the fade, so the keep-lit timer skips them. */
+  const fading = new Set<string>()
+  let keepLit: ReturnType<typeof setInterval> | undefined
   const listeners = new Set<(event: MoveEvent) => void>()
   const report = (event: MoveEvent) => listeners.forEach((l) => l(event))
 
@@ -71,12 +81,16 @@ export function createMove() {
       return report({ _tag: 'Status', status: 'denied' })
     }
     const bind = () => {
-      // Move also exposes User, External and Standalone ports. The Live port carries Control Live Mode.
+      // Move also exposes User, External and Standalone ports. The Live port carries pads and lights in both modes.
+      // In Standalone Mode, the Standalone port sent nothing when pads were played.
       const input = [...access.inputs.values()].find((p) => p.name === 'Ableton Move Live Port')
       output = [...access.outputs.values()].find((p) => p.name === 'Ableton Move Live Port') ?? null
-      sent.clear()
+      // Keep `sent`: the keep-lit timer sends every light to a Move that was just plugged in.
+      // Clearing it here would leave nothing to send, because opening the ports calls bind again.
+      clearInterval(keepLit)
       if (!input || !output) return report({ _tag: 'Status', status: 'not-found' })
       input.onmidimessage = (e) => e.data && onMessage(e.data, e.timeStamp)
+      keepLit = setInterval(sendAgain, KEEP_LIT_MS)
       report({ _tag: 'Status', status: 'connected' })
     }
     access.onstatechange = bind
@@ -119,13 +133,29 @@ export function createMove() {
       const number = Number(key.slice(1))
       sent.set(key, color)
       if (key[0] === 'c') out.send([0xb0, number, color])
-      else if (!fade.has(number)) out.send([0x90, number, color])
+      else if (!fade.has(number)) {
+        fading.delete(key)
+        out.send([0x90, number, color])
+      }
       else {
         out.send([0x90 + FADE_CHANNEL[fade.get(number) ?? 'slow'] - 1, number, color])
+        fading.add(key)
         setTimeout(() => {
-          if (sent.get(key) === color) output?.send([0x90, number, color])
+          // A newer fade of this light keeps it in `fading` until that fade is done.
+          if (sent.get(key) !== color) return
+          fading.delete(key)
+          output?.send([0x90, number, color])
         }, FADE_MS)
       }
+    }
+  }
+
+  /** Sends every light again on channel 1, except lights in a fade. */
+  function sendAgain() {
+    for (const [key, color] of sent) {
+      if (fading.has(key)) continue
+      const number = Number(key.slice(1))
+      output?.send(key[0] === 'c' ? [0xb0, number, color] : [0x90, number, color])
     }
   }
 
