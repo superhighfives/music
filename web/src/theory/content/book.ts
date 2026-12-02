@@ -24,6 +24,8 @@ import { staff } from './chapters/staff'
 import { steps } from './chapters/steps'
 import { syncopation } from './chapters/syncopation'
 import { triads } from './chapters/triads'
+import type { Block } from './lesson'
+import { LESSONS } from './lessons'
 import type { Card, Chapter, Part } from './types'
 
 /** The book's name, wherever it's shown and in the daily email. */
@@ -89,11 +91,16 @@ export const findChapter = (id: string) => CHAPTERS.find((c) => c.id === id)
 
 export const partOf = (chapter: Chapter) => PARTS.find((p) => p.chapters.includes(chapter))
 
-/** A card with where it's from. Its key, `<chapter>.<card>`, is how the daily email tracks it. */
-export type BookCard = Card & { key: string; chapter: Chapter }
+/**
+ * A card with where it's from, and its lesson if it has one (lessons/). Its key, `<chapter>.<card>`, is how
+ * the daily email tracks it.
+ */
+export type BookCard = Card & { key: string; chapter: Chapter; lesson?: Block[] }
 
 /** Every card in reading order: the daily email's queue. */
-export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) => chapter.cards.map((c) => ({ ...c, key: `${chapter.id}.${c.id}`, chapter })))
+export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) =>
+  chapter.cards.map((c) => ({ ...c, key: `${chapter.id}.${c.id}`, chapter, lesson: LESSONS[chapter.id]?.[c.id] })),
+)
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [

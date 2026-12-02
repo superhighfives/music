@@ -18,7 +18,9 @@ export async function sendCard(env: DailyEnv, sub: Subscriber, now: Date, record
   const picked = pickCard(CARDS, new Map(results.map((r) => [r.card, r.sent_at])))
   if (!picked) return null
   const url = unsubscribeUrl(sub.token)
-  const email = renderEmail(picked.card, { unsubscribeUrl: url, review: picked.review })
+  const sent = new Map(results.map((r) => [r.card, r.sent_at]))
+  const next = pickCard(CARDS, sent.set(picked.card.key, now.getTime()))
+  const email = renderEmail(picked.card, { unsubscribeUrl: url, review: picked.review, next: next?.card })
   // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same card
   // again tomorrow. Recording first would risk the opposite, a card counted as sent that never arrived.
   await env.EMAIL.send({
