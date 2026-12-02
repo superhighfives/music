@@ -95,10 +95,10 @@ export type Sheet = typeof Sheet.Type
 export const Tab = Schema.Literals(['learn', 'songs', 'practice', 'play'])
 export type Tab = typeof Tab.Type
 export const TABS: ReadonlyArray<{ id: Tab; name: string }> = [
+  { id: 'play', name: 'Play' },
   { id: 'learn', name: 'Learn' },
   { id: 'songs', name: 'Songs' },
   { id: 'practice', name: 'Practice' },
-  { id: 'play', name: 'Play' },
 ]
 
 export const MoveStatus = Schema.Literals(['idle', 'unsupported', 'connecting', 'connected', 'not-found', 'denied'])
