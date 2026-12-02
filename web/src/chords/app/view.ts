@@ -845,7 +845,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
               h.button
                 .attr('type', 'button')
                 .attr('aria-pressed', String(model.moveLights))
-                .attr('title', 'Turn off while Live is open, so Live lights the pads.')
+                .attr('title', 'Light the pads from this page. Keep it off while Live is open, so Live lights the pads.')
                 .on('click', ChordsMessage.ToggledMoveLights())
                 .class(cx('min-h-11 rounded-lg border px-3 text-sm lg:min-h-9', model.moveLights ? 'border-white bg-white text-neutral-950' : 'border-neutral-700 text-neutral-300 hover:border-neutral-500'))
                 .children('Pad lights'),

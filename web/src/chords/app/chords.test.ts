@@ -77,16 +77,15 @@ describe('Chords on Move', () => {
     expect(up.model.ringing).toEqual([])
     expect(up.ran).toContainEqual({ name: 'SetSustain', args: { on: false } })
   })
-  it('leaves the pads to Live when Pad lights is off, and remembers the setting', () => {
+  it('starts with Pad lights off, leaves the pads to Live while off, and remembers the setting', () => {
     const model = connected(start())
     expect(moveView(model, derive(model)).on).toBe(true)
     const off = send(model, ChordsMessage.ToggledMoveLights())
     expect(moveView(off.model, derive(off.model)).on).toBe(false)
     expect(off.ran).toContainEqual({ name: 'StoreMoveLights', args: { on: false } })
-    const reopened = send(
-      initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null }),
-      ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: false, imported: null }),
-    ).model
+    const fresh = initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null })
+    expect(fresh.moveLights).toBe(false)
+    const reopened = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: false, imported: null })).model
     expect(reopened.moveLights).toBe(false)
   })
 })

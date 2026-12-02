@@ -51,7 +51,7 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
     return ChordsMessage.CompletedReadStorage({
       sheets: readSheets(),
       sidebar: saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX ? saved : SIDEBAR_DEFAULT,
-      moveLights: localStorage.getItem(MOVE_LIGHTS_KEY) !== 'off',
+      moveLights: localStorage.getItem(MOVE_LIGHTS_KEY) === 'on',
       imported,
     })
   }),

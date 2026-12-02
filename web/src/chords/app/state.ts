@@ -160,7 +160,7 @@ export const ChordsModel = Schema.Struct({
   /** Sustain is on while the screen button is on or while Shift on Move is held, like a pedal. */
   sustainLatched: Schema.Boolean,
   pedal: Schema.Boolean,
-  /** The page lights Move's pads. Off while Live is open, because Live lights the pads then. */
+  /** The page lights Move's pads. Off by default, because Live lights the pads while it is open. */
   moveLights: Schema.Boolean,
   moveStatus: MoveStatus,
   /** Pads held on Move, and pads let go of while sustain is on, as "col-row" keys. */

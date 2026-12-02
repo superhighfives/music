@@ -356,7 +356,7 @@ export const initialModel = (props: ChordsProps): ChordsModel => ({
   sidebarGrab: null,
   sustainLatched: false,
   pedal: false,
-  moveLights: true,
+  moveLights: false,
   moveStatus: 'idle',
   held: [],
   ringing: [],
