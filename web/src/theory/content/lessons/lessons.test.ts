@@ -37,6 +37,11 @@ function problems(b: Block): string[] {
 }
 
 describe('lessons', () => {
+  it('cover every card, since each one is a day’s email', () => {
+    const missing = CHAPTERS.flatMap((c) => c.cards.filter((card) => !LESSONS[c.id]?.[card.id]?.length).map((card) => `${c.id}.${card.id}`))
+    expect(missing).toEqual([])
+  })
+
   it('belong to cards that exist', () => {
     const stray = Object.entries(LESSONS).flatMap(([chapter, lessons]) => {
       const c = CHAPTERS.find((x) => x.id === chapter)
