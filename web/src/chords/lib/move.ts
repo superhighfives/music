@@ -65,8 +65,15 @@ export type MoveEvent =
 export function createMove() {
   let output: MIDIOutput | null = null
   const sent = new Map<string, number>()
-  /** Lights in a fade. Sending them again on channel 1 would stop the fade, so the keep-lit timer skips them. */
-  const fading = new Set<string>()
+  /**
+   * Lights in a fade, with the timer that ends the fade. Sending them again on channel 1 would stop the fade,
+   * so the keep-lit timer skips them. A new fade or color cancels the old timer, so it cannot cut the new fade short.
+   */
+  const fading = new Map<string, ReturnType<typeof setTimeout>>()
+  const stopFade = (key: string) => {
+    clearTimeout(fading.get(key))
+    fading.delete(key)
+  }
   let keepLit: ReturnType<typeof setInterval> | undefined
   const listeners = new Set<(event: MoveEvent) => void>()
   const report = (event: MoveEvent) => listeners.forEach((l) => l(event))
@@ -132,20 +139,18 @@ export function createMove() {
       if (sent.get(key) === color) continue
       const number = Number(key.slice(1))
       sent.set(key, color)
+      stopFade(key)
       if (key[0] === 'c') out.send([0xb0, number, color])
-      else if (!fade.has(number)) {
-        fading.delete(key)
-        out.send([0x90, number, color])
-      }
+      else if (!fade.has(number)) out.send([0x90, number, color])
       else {
         out.send([0x90 + FADE_CHANNEL[fade.get(number) ?? 'slow'] - 1, number, color])
-        fading.add(key)
-        setTimeout(() => {
-          // A newer fade of this light keeps it in `fading` until that fade is done.
-          if (sent.get(key) !== color) return
-          fading.delete(key)
-          output?.send([0x90, number, color])
-        }, FADE_MS)
+        fading.set(
+          key,
+          setTimeout(() => {
+            fading.delete(key)
+            output?.send([0x90, number, color])
+          }, FADE_MS),
+        )
       }
     }
   }
@@ -165,7 +170,7 @@ export function createMove() {
    */
   function release() {
     sent.clear()
-    fading.clear()
+    for (const key of fading.keys()) stopFade(key)
   }
 
   /** Turns every light off, so Move is not left showing a stale chord when the page closes. */
@@ -175,6 +180,8 @@ export function createMove() {
       output?.send(key[0] === 'n' ? [0x90, number, 0] : [0xb0, number, 0])
     }
     sent.clear()
+    // A fade that ends later would light its pad again.
+    for (const key of fading.keys()) stopFade(key)
   }
 
   function listen(listener: (event: MoveEvent) => void) {
