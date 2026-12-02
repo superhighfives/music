@@ -15,8 +15,13 @@ export const STEP_NOTE = 16
 /** Buttons send a CC: 127 on press, 0 on release. */
 export const BUTTON = { left: 62, right: 63, play: 85, record: 86, loop: 58, shift: 49 } as const
 
-/** Palette indexes. Read from photos of the pads, so the hues are approximate. */
-export const COLOR = { off: 0, cyan: 15, white: 120, dim: 124, green: 126, red: 127 } as const
+/**
+ * Palette indexes. The first six were read from photos of the pads, so the hues are approximate.
+ * greenDim and redDim are the darkest green and red in the palette table of Live's Move script
+ * (MIDI Remote Scripts/Move/colors.pyc, COLOR_TABLE: #061902 and #210806). They were picked on one Move
+ * in December 2026: entries listed at 30% looked about 75% bright, so the darkest look close to off.
+ */
+export const COLOR = { off: 0, cyan: 15, white: 120, dim: 124, green: 126, red: 127, greenDim: 86, redDim: 66 } as const
 
 /** White-only button LEDs (arrows, Loop, Copy) use the value as brightness. 2 looked dim in one photo. */
 export const BUTTON_DIM = 2

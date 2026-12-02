@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUTTON } from '../lib/move'
+import { BUTTON, COLOR, padNote } from '../lib/move'
 import { EXERCISES } from '../lib/practice'
 import { SONGS } from '../lib/songs'
 import { TUTORIALS } from '../lib/tutorials'
@@ -77,6 +77,17 @@ describe('Chords on Move', () => {
     expect(up.model.ringing).toEqual([])
     expect(up.ran).toContainEqual({ name: 'SetSustain', args: { on: false } })
   })
+  it('lights other pads that play a held note at about 25% of its color', () => {
+    // The chromatic grid is +1 per column and +5 per row, so pad (5, 0) plays the same note as pad (0, 1).
+    const model = send(connected(start()), ChordsMessage.PressedPad({ col: 5, row: 0, velocity: 1, time: 0 })).model
+    const d = derive(model)
+    expect(d.grid[1][0].midi).toBe(d.grid[0][5].midi)
+    const colors = new Map(moveView(model, d).lights.notes)
+    const held = colors.get(padNote(5, 0))
+    expect([COLOR.green, COLOR.red]).toContain(held)
+    expect(colors.get(padNote(0, 1))).toBe(held === COLOR.green ? COLOR.greenDim : COLOR.redDim)
+  })
+
   it('starts with Pad lights off, leaves the pads to Live while off, and remembers the setting', () => {
     const model = connected(start())
     expect(moveView(model, derive(model)).on).toBe(true)

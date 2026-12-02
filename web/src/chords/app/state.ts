@@ -365,7 +365,7 @@ export type Derived = ReturnType<typeof derive>
 /** What Move should show, plus what the lights mount needs to choose fades. */
 export type MoveView = {
   readonly lights: { readonly notes: ReadonlyArray<readonly [number, number]>; readonly ccs: ReadonlyArray<readonly [number, number]> }
-  /** Pad notes held or ringing now. */
+  /** Pad notes held or ringing now, and pads that play the same note. They fade back when let go. */
   readonly lit: ReadonlyArray<number>
   /** Changes when the shown chord changes, so its pads fade in. */
   readonly chordId: string
@@ -389,6 +389,8 @@ export function moveView(model: ChordsModel, d: Derived): MoveView {
     ? new Set([practiceEvent, exercise.events[d.practice.lastJudged]].flatMap((e) => (e ? eventAllowedPcs(e) : [])))
     : undefined
   const lit = new Set([...model.held, ...model.ringing])
+  // Notes of the lit pads. Other pads that play the same note light at about 25%, as Live shows them on Move.
+  const litMidi = new Set(d.grid.flat().flatMap((pad) => (lit.has(`${pad.col}-${pad.row}`) ? [pad.midi] : [])))
   for (const pad of d.grid.flat()) {
     const hit = voicing?.pads.find((p) => p.col === pad.col && p.row === pad.row)
     const pcOfPad = mod(pad.midi, 12)
@@ -402,6 +404,9 @@ export function moveView(model: ChordsModel, d: Derived): MoveView {
     const right = practiceRight ? practiceRight.has(pcOfPad) : chordPcs.includes(pcOfPad) || pcOfPad === songEvent?.chord.bass
     if (lit.has(`${pad.col}-${pad.row}`)) {
       color = right ? COLOR.green : COLOR.red
+      litNotes.push(padNote(pad.col, pad.row))
+    } else if (litMidi.has(pad.midi)) {
+      color = right ? COLOR.greenDim : COLOR.redDim
       litNotes.push(padNote(pad.col, pad.row))
     }
     if (cue) {
