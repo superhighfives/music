@@ -1,0 +1,13 @@
+{
+  "name": "chord-name-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:ui": "node ui/build.mjs",
+    "build": "pnpm build:ui && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
