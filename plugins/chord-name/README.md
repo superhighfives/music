@@ -6,7 +6,7 @@ It builds as VST3, AU and a standalone app. It makes no sound.
 
 ## Use it
 
-**Standalone app:** open **Chord Name** and play. No DAW is needed. The app turns on each MIDI input when it starts and when you connect a device. To turn one off, open **Settings** with the button at the top right or Cmd+,. Settings also pairs Bluetooth MIDI devices and chooses the audio output. Chord Name makes no sound, but the app reads MIDI in its audio callback, so it needs an output that works.
+**Standalone app:** open **Chord Name** and play. No DAW is needed. The app turns on each MIDI input when it starts and when you connect a device. To turn one off, open **Settings** with the button at the top right or Cmd+,. Settings also lists your Bluetooth MIDI devices, and **Pair a Bluetooth MIDI device…** opens Apple's window to connect one. Chord Name makes no sound. The app still opens the system's default audio output, because it reads MIDI in its audio callback.
 
 **Computer keyboard:** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys.
 
@@ -39,6 +39,8 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 - `Source/ChordName.cpp` records which notes are held, on the audio thread, without locks. A timer sends them to the web view 30 times a second when they change.
 - `ui/main.ts` names the notes with `nameHeld` from `web/src/chords/lib/music.ts`. `ui/build.mjs` bundles it, the fonts and the logo into one HTML file, which the plugin serves to its web view.
 - `Source/StandaloneApp.cpp` is the macOS app: a window with the system title bar, and Settings… in the app menu, which opens the UI's settings panel.
+- `Source/WebViewMac.mm` makes the web view transparent until its page draws, so the window doesn't flash white.
+- Pairing uses Apple's Bluetooth MIDI window. An app can't connect a device itself: on macOS 27, `MIDIBluetoothDriverActivateAllConnections` returns no error, but the driver never takes the device.
 - `assets/logo.svg` is the site's section mark with three pads lit. `assets/icon.png` is the app icon, drawn from `assets/icon.svg`.
 - `ui/fonts/` holds Instrument Sans and IBM Plex Mono, the site's fonts, under the SIL Open Font License (see the `OFL-*.txt` files).
 

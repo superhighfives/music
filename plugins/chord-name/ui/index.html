@@ -39,6 +39,7 @@
         color: var(--ink);
         font: 400 14px/1.4 var(--sans);
         -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none;
         user-select: none;
         cursor: default;
       }
@@ -232,8 +233,15 @@
         inline-size: calc(100% - 44px);
         block-size: 46px;
         margin: 4px 22px 14px;
-        /* Fades the ends, so the keyboard reads as part of a longer one. */
+        /* Fades the ends, so the keyboard reads as part of a longer one. At the lowest or highest note there
+           are no more keys, so that end is a hard edge. */
         mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+      }
+      #piano.at-low {
+        mask-image: linear-gradient(to right, black 97%, transparent);
+      }
+      #piano.at-high {
+        mask-image: linear-gradient(to right, transparent, black 3%);
       }
       #piano .white {
         fill: var(--cell);
@@ -261,6 +269,10 @@
       @media (prefers-reduced-motion: no-preference) {
         #piano rect {
           transition: fill 120ms var(--ease-out);
+        }
+        /* The keyboard slides when it moves to a new part, but not when the page first draws it. */
+        #piano.ready .keys {
+          transition: transform 420ms var(--ease-out);
         }
       }
 
@@ -313,17 +325,19 @@
         font-size: 13px;
         font-weight: 600;
       }
+      /* A line under the header, so the list scrolls under a clear edge. */
       #panel > header {
-        padding-block-end: 4px;
+        padding-block: 14px 12px;
+        border-block-end: 1px solid var(--line);
       }
       .panel-body {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 12px 18px 16px;
+        padding: 14px 18px 18px;
         overflow-y: auto;
       }
-      #inputs {
+      .list {
         display: flex;
         flex-direction: column;
         border: 1px solid var(--line);
@@ -338,7 +352,7 @@
         gap: 12px;
         padding: 9px 12px;
       }
-      .input + .input {
+      .list > * + * {
         border-block-start: 1px solid var(--line);
       }
       .input > span {
@@ -398,6 +412,14 @@
             transform 180ms var(--ease-out),
             background-color 180ms var(--ease-out);
         }
+      }
+      #bluetooth-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .input button {
+        flex: none;
       }
       .row-button {
         justify-content: center;
@@ -483,12 +505,14 @@
         <h2 id="panel-title">Settings</h2>
         <button id="close-settings" type="button">Done</button>
       </header>
-      <div class="panel-body">
+      <div class="panel-body" id="panel-body">
         <p class="label">MIDI inputs</p>
-        <div id="inputs"></div>
-        <button id="bluetooth" class="row-button" type="button">Pair a Bluetooth MIDI device…</button>
-        <p class="label">Audio output</p>
-        <select id="output" aria-label="Audio output"></select>
+        <div id="inputs" class="list"></div>
+        <section id="bluetooth-section" hidden>
+          <p class="label">Bluetooth MIDI</p>
+          <div id="bluetooth" class="list"></div>
+          <button id="pair" class="row-button" type="button">Pair a Bluetooth MIDI device…</button>
+        </section>
       </div>
     </section>
     <!-- script -->

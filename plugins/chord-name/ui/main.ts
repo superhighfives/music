@@ -58,9 +58,12 @@ const hintEl = element('hint', HTMLElement)
 const openSettingsEl = element('open-settings', HTMLButtonElement)
 const panelEl = element('panel', HTMLElement)
 const closeSettingsEl = element('close-settings', HTMLButtonElement)
+const panelBodyEl = element('panel-body', HTMLElement)
 const inputsEl = element('inputs', HTMLElement)
-const bluetoothEl = element('bluetooth', HTMLButtonElement)
-const outputEl = element('output', HTMLSelectElement)
+const bluetoothEl = element('bluetooth', HTMLElement)
+const bluetoothSectionEl = element('bluetooth-section', HTMLElement)
+const pairEl = element('pair', HTMLButtonElement)
+pairEl.addEventListener('click', () => window.__JUCE__?.backend.emitEvent('bluetoothPair', null))
 const nameEl = element('name', HTMLElement)
 const moveEl = element('move', HTMLElement)
 const keyEl = element('key', HTMLSelectElement)
@@ -96,13 +99,15 @@ function readSettings(saved: unknown): Settings {
 
 let settings = readSettings(window.__JUCE__?.initialisationData?.settings?.[0])
 type Input = { id: string; name: string; on: boolean; move: boolean }
-type Outputs = { names: string[]; current: string }
-let last: { notes: number[]; pads: number[]; move: boolean; inputs: Input[]; outputs: Outputs } = {
+type BluetoothDevice = { id: string; name: string; connected: boolean }
+// No state means no Bluetooth list: a DAW, or a system other than macOS.
+type Bluetooth = { devices: BluetoothDevice[] } | null
+let last: { notes: number[]; pads: number[]; move: boolean; inputs: Input[]; bluetooth: Bluetooth } = {
   notes: [],
   pads: [],
   move: false,
   inputs: [],
-  outputs: { names: [], current: '' },
+  bluetooth: null,
 }
 // Computer keys held down, and the note each one started, so a key lifted after an octave change stops its note.
 const typed = new Map<string, number>()
@@ -143,72 +148,90 @@ function svg(name: string, attributes: Record<string, string | number>) {
   return node
 }
 
-// 21 white keys, G1 to F4, in the drawing's 396 × 46 units, so middle C (C3, as Live names it) is the middle
-// white key. Held notes light at their own pitch, and the bass note gets a dot. When a held note falls outside,
-// the range moves by octaves, and it comes back to the middle once the notes fit again.
-const PIANO_LOW = 43
-const PIANO_SPAN = 35
+// The keyboard drawing: all 128 notes in one group, slid so the part that matters sits in the 396 × 46 view,
+// which shows 21 white keys. Held notes light at their own pitch, and the bass note gets a dot.
+// Where it looks: with Keys on, at the keys' range, which moves with Z and X. Otherwise at middle C (C3, as Live
+// names it). When a held note would go past an edge, it centers on the held notes. It stays put while they are
+// in view and when you let go, so chords that follow each other don't make it jump.
+const VIEW_WIDTH = 396
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10])
-const keyWidth = 396 / 21
-const pianoKeys: { offset: number; key: SVGElement; mark: SVGElement }[] = []
-const pianoLabels: { offset: number; label: SVGElement }[] = []
-let pianoLow = PIANO_LOW
+const keyWidth = VIEW_WIDTH / 21
+const pianoKeys = new Map<number, { key: SVGElement; mark: SVGElement }>()
+const pianoGroup = svg('g', { class: 'keys' })
+// The number of white keys below a note, and the horizontal middle of its key in the whole keyboard.
+const whitesBelow = (note: number) => {
+  let count = 0
+  for (let n = 0; n < note; n++) if (!BLACK_KEYS.has(n % 12)) count++
+  return count
+}
+const keyX = (note: number) => whitesBelow(note) * keyWidth + (BLACK_KEYS.has(note % 12) ? 0 : keyWidth / 2)
+const fullWidth = whitesBelow(128) * keyWidth
+let viewX = keyX(60)
+let viewFor = ''
+
 function drawPiano() {
-  const add = (offset: number, x: number, w: number, h: number, kind: string) => {
-    const key = svg('rect', { x: x + 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 3, class: kind })
-    // Above the octave label on white keys.
-    const mark = svg('circle', { cx: x + w / 2, cy: h - (kind === 'white' ? 16 : 7), r: 2.25, class: 'mark' })
-    mark.setAttribute('visibility', 'hidden')
-    pianoKeys.push({ offset, key, mark })
-    return [key, mark]
-  }
   const whites: SVGElement[] = []
   const blacks: SVGElement[] = []
-  let white = 0
-  for (let offset = 0; offset < PIANO_SPAN; offset++) {
-    if (BLACK_KEYS.has((PIANO_LOW + offset) % 12)) {
-      // A black key sits across the line after the white key before it.
-      blacks.push(...add(offset, white * keyWidth - keyWidth * 0.31, keyWidth * 0.62, 28, 'black'))
-      continue
-    }
-    whites.push(...add(offset, white * keyWidth, keyWidth, 46, 'white'))
-    if ((PIANO_LOW + offset) % 12 === 0) {
-      const label = svg('text', { x: white * keyWidth + keyWidth / 2, y: 41, class: 'octave-label' })
+  for (let note = 0; note < 128; note++) {
+    const black = BLACK_KEYS.has(note % 12)
+    // A black key sits across the line after the white key before it.
+    const [x, w, h] = black ? [keyX(note) - keyWidth * 0.31, keyWidth * 0.62, 28] : [keyX(note) - keyWidth / 2, keyWidth, 46]
+    const key = svg('rect', { x: x + 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 3, class: black ? 'black' : 'white' })
+    // Above the octave label on white keys.
+    const mark = svg('circle', { cx: x + w / 2, cy: h - (black ? 7 : 16), r: 2.25, class: 'mark' })
+    mark.setAttribute('visibility', 'hidden')
+    pianoKeys.set(note, { key, mark })
+    ;(black ? blacks : whites).push(key, mark)
+    if (note % 12 === 0) {
+      const label = svg('text', { x: x + w / 2, y: 41, class: note === 60 ? 'octave-label middle' : 'octave-label' })
+      label.textContent = noteWithOctave(note)
       whites.push(label)
-      pianoLabels.push({ offset, label })
     }
-    white++
   }
   // Black keys go last, so they draw on top of the white keys.
-  pianoEl.append(...whites, ...blacks)
+  pianoGroup.append(...whites, ...blacks)
+  pianoEl.append(pianoGroup)
 }
 
 function showPiano(notes: number[]) {
+  // Turning Keys on, or changing its octave, looks at the keys' range: from its C to the E above the next C.
+  const keysView = settings.keys ? String(settings.octave) : 'off'
+  if (keysView !== viewFor) {
+    viewFor = keysView
+    if (settings.keys) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
+  }
+
   const [low, high] = [notes[0], notes.at(-1)]
-  const fits = (start: number) => low === undefined || high === undefined || (low >= start && high < start + PIANO_SPAN)
-  if (fits(PIANO_LOW)) pianoLow = PIANO_LOW
-  else if (!fits(pianoLow) && low !== undefined) {
-    pianoLow = Math.min(Math.max(PIANO_LOW + 12 * Math.floor((low - PIANO_LOW) / 12), 7), 127 - PIANO_SPAN + 1)
+  if (low !== undefined && high !== undefined) {
+    // One white key of room at each edge, where the drawing fades.
+    const reach = VIEW_WIDTH / 2 - keyWidth
+    const inView = (note: number) => Math.abs(keyX(note) - viewX) <= reach
+    if (!inView(low) || !inView(high)) {
+      // Centers the held notes, or keeps the lowest in view when they are wider than the view.
+      viewX = keyX(high) - keyX(low) > 2 * reach ? keyX(low) + reach : (keyX(low) + keyX(high)) / 2
+    }
   }
+  viewX = Math.min(Math.max(viewX, VIEW_WIDTH / 2), fullWidth - VIEW_WIDTH / 2)
+  pianoEl.classList.toggle('at-low', viewX <= VIEW_WIDTH / 2)
+  pianoEl.classList.toggle('at-high', viewX >= fullWidth - VIEW_WIDTH / 2)
+  pianoGroup.style.transform = `translateX(${VIEW_WIDTH / 2 - viewX}px)`
+
   const held = new Set(notes)
-  for (const { offset, key, mark } of pianoKeys) {
-    key.classList.toggle('on', held.has(pianoLow + offset))
-    mark.setAttribute('visibility', pianoLow + offset === low ? 'visible' : 'hidden')
-  }
-  for (const { offset, label } of pianoLabels) {
-    label.textContent = noteWithOctave(pianoLow + offset)
-    label.classList.toggle('middle', pianoLow + offset === 60)
+  for (const [note, { key, mark }] of pianoKeys) {
+    key.classList.toggle('on', held.has(note))
+    mark.setAttribute('visibility', note === low ? 'visible' : 'hidden')
   }
 }
 
 // Splits a name such as "Dm7/C" into its root, quality and bass, so each can have its own weight.
-function showName(name: string) {
+// With no name, says whether nothing is held, or the held notes match no chord in the list (NAMED_CHORDS).
+function showName(name: string, held: number) {
   nameEl.replaceChildren()
   nameEl.className = ''
   const parts = /^([A-G][♯♭]?)([^/]*)(\/[A-G][♯♭]?)?$/.exec(name)
   if (name === '') {
     nameEl.className = 'empty'
-    nameEl.textContent = 'Play a few notes'
+    nameEl.textContent = held === 0 ? 'Play a few notes' : 'No chord name'
   } else if (!parts) {
     nameEl.className = 'interval'
     nameEl.textContent = name
@@ -249,7 +272,7 @@ function show() {
 
   const name = nameHeld(notes)
   document.body.classList.toggle('chord', name !== '')
-  showName(name)
+  showName(name, notes.length)
 }
 
 function change() {
@@ -303,23 +326,51 @@ function readInputs(value: unknown): Input[] {
   })
 }
 
-function readOutputs(value: unknown): Outputs {
-  if (typeof value !== 'object' || value === null) return { names: [], current: '' }
-  const names = 'names' in value && Array.isArray(value.names) ? value.names.filter((n: unknown): n is string => typeof n === 'string') : []
-  const current = 'current' in value && typeof value.current === 'string' ? value.current : ''
-  return { names, current }
+function readBluetooth(value: unknown): Bluetooth {
+  if (typeof value !== 'object' || value === null || !('devices' in value) || !Array.isArray(value.devices)) return null
+  return {
+    devices: value.devices.flatMap((item: unknown) => {
+      if (typeof item !== 'object' || item === null) return []
+      if (!('id' in item) || typeof item.id !== 'string' || !('name' in item) || typeof item.name !== 'string') return []
+      return [{ id: item.id, name: item.name, connected: 'connected' in item && item.connected === true }]
+    }),
+  }
 }
 
-function showOutputs() {
-  const key = JSON.stringify(last.outputs)
-  if (outputEl.dataset.shown === key) return
-  outputEl.dataset.shown = key
-  options(outputEl, last.outputs.names.map((name) => ({ value: name, label: name })))
-  outputEl.value = last.outputs.current
+// The Bluetooth MIDI devices macOS knows, with their status. Pairing opens Apple's Bluetooth MIDI window: apps
+// can't connect a device themselves (see bluetoothState in Source/ChordName.cpp).
+function showBluetooth() {
+  const bluetooth = last.bluetooth
+  bluetoothSectionEl.toggleAttribute('hidden', bluetooth === null)
+  const key = JSON.stringify(bluetooth)
+  if (bluetooth === null || bluetoothEl.dataset.shown === key) return
+  bluetoothEl.dataset.shown = key
+  bluetoothEl.toggleAttribute('hidden', bluetooth.devices.length === 0)
+  bluetoothEl.replaceChildren(
+    ...bluetooth.devices.map((device) => {
+      const row = document.createElement('div')
+      row.className = 'input'
+      const text = document.createElement('span')
+      text.append(
+        Object.assign(document.createElement('span'), { className: 'input-name', textContent: device.name }),
+        Object.assign(document.createElement('span'), {
+          className: 'input-note',
+          textContent: device.connected ? 'Connected' : 'Not connected',
+        }),
+      )
+      row.append(text)
+      if (device.connected) {
+        const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Disconnect' })
+        button.addEventListener('click', () => window.__JUCE__?.backend.emitEvent('bluetoothDisconnect', device.id))
+        row.append(button)
+      }
+      return row
+    }),
+  )
 }
-outputEl.addEventListener('change', () => window.__JUCE__?.backend.emitEvent('output', outputEl.value))
 
-// The settings panel: MIDI inputs with a switch each, Bluetooth MIDI and the audio output. Only the standalone
+
+// The settings panel: MIDI inputs with a switch each, and Bluetooth MIDI devices. Only the standalone
 // app has it. In a DAW, the DAW chooses the MIDI.
 function showInputs() {
   const key = JSON.stringify(last.inputs)
@@ -347,13 +398,13 @@ function showInputs() {
 
 const setPanel = (open: boolean) => {
   panelEl.toggleAttribute('hidden', !open)
+  if (open) panelBodyEl.scrollTop = 0
   openSettingsEl.setAttribute('aria-expanded', String(open))
   ;(open ? closeSettingsEl : openSettingsEl).focus()
 }
 openSettingsEl.toggleAttribute('hidden', window.__JUCE__?.initialisationData?.standalone?.[0] !== true)
 openSettingsEl.addEventListener('click', () => setPanel(true))
 closeSettingsEl.addEventListener('click', () => setPanel(false))
-bluetoothEl.addEventListener('click', () => window.__JUCE__?.backend.emitEvent('bluetooth', null))
 // Settings… in the macOS app menu (Cmd+,).
 window.__JUCE__?.backend.addEventListener('openSettings', () => setPanel(true))
 window.addEventListener('keydown', (event) => {
@@ -367,14 +418,15 @@ window.__JUCE__?.backend.addEventListener('held', (payload) => {
     pads: numbers('pads' in payload && payload.pads),
     move: 'move' in payload && payload.move === true,
     inputs: readInputs('inputs' in payload && payload.inputs),
-    outputs: readOutputs('outputs' in payload && payload.outputs),
+    bluetooth: readBluetooth('bluetooth' in payload && payload.bluetooth),
   }
   show()
   showInputs()
-  showOutputs()
+  showBluetooth()
 })
 
 drawPiano()
 showSettings()
 show()
 showInputs()
+requestAnimationFrame(() => pianoEl.classList.add('ready'))

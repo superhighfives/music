@@ -6,6 +6,13 @@
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #include <BinaryData.h>
 
+#if JUCE_MAC
+ #include <CoreMIDI/CoreMIDI.h>
+
+// Defined in WebViewMac.mm.
+void makeWebViewTransparent (juce::Component& browser);
+#endif
+
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -86,36 +93,6 @@ public:
     explicit StandaloneMidiInputs (HeldNotes& heldPads) : pads (heldPads) { update(); }
 
     bool moveConnected() const { return ! moveInputs.empty(); }
-
-    // The audio outputs for the UI's settings panel: { names, current }. Chord Name makes no sound, but the
-    // standalone app reads MIDI in its audio callback, so it needs an output that works.
-    static juce::var outputs()
-    {
-        auto result = std::make_unique<juce::DynamicObject>();
-        juce::Array<juce::var> names;
-
-        if (auto* holder = juce::StandalonePluginHolder::getInstance())
-        {
-            if (auto* type = holder->deviceManager.getCurrentDeviceTypeObject())
-                for (const auto& name : type->getDeviceNames (false))
-                    names.add (name);
-
-            result->setProperty ("current", holder->deviceManager.getAudioDeviceSetup().outputDeviceName);
-        }
-
-        result->setProperty ("names", names);
-        return juce::var (result.release());
-    }
-
-    static void setOutput (const juce::String& name)
-    {
-        if (auto* holder = juce::StandalonePluginHolder::getInstance())
-        {
-            auto setup = holder->deviceManager.getAudioDeviceSetup();
-            setup.outputDeviceName = name;
-            holder->deviceManager.setAudioDeviceSetup (setup, true);
-        }
-    }
 
     // The inputs for the UI's settings panel: [{ id, name, on, move }].
     juce::Array<juce::var> list() const
@@ -237,6 +214,10 @@ public:
         : AudioProcessorEditor (owner), held (heldNotes), pads (heldPads), settings (moveSettings), midiInputs (heldPads)
     {
         addAndMakeVisible (web);
+       #if JUCE_MAC
+        // WebKit draws white until the page loads. Transparent, it shows the editor's background instead.
+        makeWebViewTransparent (web);
+       #endif
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
         setSize (440, 300);
         startTimerHz (30);
@@ -246,6 +227,9 @@ public:
     ~ChordNameEditor() override { openSettingsPanel = nullptr; }
 
     void resized() override { web.setBounds (getLocalBounds()); }
+
+    // The page's background (ui/index.html), shown until the page draws.
+    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff15171b)); }
 
 private:
     static std::optional<juce::WebBrowserComponent::Resource> getResource (const juce::String& url)
@@ -270,7 +254,7 @@ private:
 
     // Sends the held notes and Move pads when they change, and once a second, so a page that loads late
     // still gets them, and a change made in Audio/MIDI Settings shows within a second.
-    // The payload is { notes, pads, move, inputs, outputs }: move is true when Move's ports are open.
+    // The payload is { notes, pads, move, inputs, bluetooth }: move is true when Move's ports are open.
     void timerCallback() override
     {
         const auto nowNotes = held.read();
@@ -290,8 +274,63 @@ private:
         payload->setProperty ("pads", toArray (nowPads));
         payload->setProperty ("move", move);
         payload->setProperty ("inputs", midiInputs.list());
-        payload->setProperty ("outputs", StandaloneMidiInputs::outputs());
+        payload->setProperty ("bluetooth", bluetoothState());
         web.emitEventIfBrowserIsVisible ("held", juce::var (payload.release()));
+    }
+
+    // The Bluetooth MIDI devices that CoreMIDI knows, for the Settings panel: { devices: [{ id, name, connected }] },
+    // or nothing outside the macOS standalone app. CoreMIDI keeps a paired device while it is offline.
+    // Pairing happens in Apple's window: on macOS 27, MIDIBluetoothDriverActivateAllConnections returns noErr but
+    // the driver never takes the device, so an app can't connect one itself.
+    // "BLE MIDI Device UUID" is not documented. It is the property the Bluetooth MIDI driver sets on each device,
+    // as listed by MIDIObjectGetProperties on macOS 27.
+    static juce::var bluetoothState()
+    {
+       #if JUCE_MAC
+        if (juce::StandalonePluginHolder::getInstance() == nullptr)
+            return {};
+
+        juce::Array<juce::var> devices;
+
+        for (ItemCount i = 0; i < MIDIGetNumberOfDevices(); ++i)
+        {
+            const auto device = MIDIGetDevice (i);
+            CFStringRef uuid = nullptr, name = nullptr;
+            SInt32 offline = 1;
+
+            if (MIDIObjectGetStringProperty (device, CFSTR ("BLE MIDI Device UUID"), &uuid) != noErr || uuid == nullptr)
+                continue;
+
+            MIDIObjectGetStringProperty (device, kMIDIPropertyName, &name);
+            MIDIObjectGetIntegerProperty (device, kMIDIPropertyOffline, &offline);
+
+            auto item = std::make_unique<juce::DynamicObject>();
+            item->setProperty ("id", juce::String::fromCFString (uuid));
+            item->setProperty ("name", name != nullptr ? juce::String::fromCFString (name) : juce::String ("Bluetooth MIDI device"));
+            item->setProperty ("connected", offline == 0);
+            devices.add (juce::var (item.release()));
+
+            CFRelease (uuid);
+
+            if (name != nullptr)
+                CFRelease (name);
+        }
+
+        auto result = std::make_unique<juce::DynamicObject>();
+        result->setProperty ("devices", devices);
+        return juce::var (result.release());
+       #else
+        return {};
+       #endif
+    }
+
+    static void disconnectBluetooth ([[maybe_unused]] const juce::String& uuid)
+    {
+       #if JUCE_MAC
+        const auto text = uuid.toCFString();
+        MIDIBluetoothDriverDisconnect (text);
+        CFRelease (text);
+       #endif
     }
 
     const HeldNotes& held;
@@ -304,8 +343,8 @@ private:
     StandaloneMidiInputs midiInputs;
 
     // The UI gets the saved settings, and whether this is the standalone app, as initialisation data. It sends
-    // "settings" when you change them, "input" when you turn a MIDI input on or off, "output" when you choose an
-    // audio output, and "bluetooth" to open the system's Bluetooth MIDI window.
+    // "settings" when you change them, "input" when you turn a MIDI input on or off, "bluetoothPair" to open Apple's Bluetooth MIDI window, and "bluetoothDisconnect" with a
+    // device's id.
     juce::WebBrowserComponent web { juce::WebBrowserComponent::Options {}
                                         .withNativeIntegrationEnabled()
                                         .withKeepPageLoadedWhenBrowserIsHidden()
@@ -316,11 +355,11 @@ private:
                                             midiInputs.setEnabled (value["id"].toString(), (bool) value["on"]);
                                             ticksSinceSend = 30;
                                         })
-                                        .withEventListener ("output", [this] (const juce::var& value) {
-                                            StandaloneMidiInputs::setOutput (value.toString());
+                                        .withEventListener ("bluetoothPair", [] (const juce::var&) { juce::BluetoothMidiDevicePairingDialogue::open(); })
+                                        .withEventListener ("bluetoothDisconnect", [this] (const juce::var& value) {
+                                            disconnectBluetooth (value.toString());
                                             ticksSinceSend = 30;
                                         })
-                                        .withEventListener ("bluetooth", [] (const juce::var&) { juce::BluetoothMidiDevicePairingDialogue::open(); })
                                         .withResourceProvider ([] (const auto& url) { return getResource (url); }) };
 };
 

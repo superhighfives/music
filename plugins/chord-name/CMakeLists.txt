@@ -27,7 +27,7 @@ juce_add_plugin(ChordName
     NEEDS_WEB_BROWSER TRUE
     NEEDS_CURL FALSE
     ICON_BIG assets/icon.png
-    # Settings can pair Bluetooth MIDI devices. Without this text, macOS stops the app when it asks for Bluetooth.
+    # Settings opens Apple's Bluetooth MIDI window. Without this text, macOS stops the app when it asks for Bluetooth.
     BLUETOOTH_PERMISSION_ENABLED TRUE
     BLUETOOTH_PERMISSION_TEXT "Chord Name uses Bluetooth to connect to Bluetooth MIDI keyboards and controllers."
     COPY_PLUGIN_AFTER_BUILD TRUE)
@@ -38,9 +38,9 @@ juce_add_binary_data(ChordNameUI SOURCES ui/dist/index.html)
 target_sources(ChordName PRIVATE Source/ChordName.cpp)
 
 # On macOS the standalone app is our own (Source/StandaloneApp.cpp): a window with the system title bar, and
-# Audio/MIDI Settings in the app menu. Other systems use JUCE's standard app.
+# Settings… in the app menu. Other systems use JUCE's standard app.
 if(APPLE)
-    target_sources(ChordName PRIVATE Source/StandaloneApp.cpp)
+    target_sources(ChordName PRIVATE Source/StandaloneApp.cpp Source/WebViewMac.mm)
     target_compile_definitions(ChordName PUBLIC JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
 endif()
 
