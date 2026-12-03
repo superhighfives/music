@@ -1,3 +1,14 @@
+/** Max for Live devices, as /ableton lists them. Each download is the device's .amxd in this repo, on GitHub. */
+export const DEVICES = [
+  {
+    id: 'chord-name',
+    name: 'Chord Name',
+    about: 'Shows the notes you hold and their chord name, such as Am7/E, named the same way as the Chords page.',
+    how: 'Drag it onto a MIDI track, before the instrument.',
+    href: 'https://github.com/superhighfives/music/raw/main/max/chord-name/chord-name.amxd',
+  },
+]
+
 /**
  * The Ableton Live Extensions, as /ableton lists them. Each download is /ableton/<id>.ablx, which
  * src/server.ts redirects to that extension's newest release, so the ids must match the release tags.

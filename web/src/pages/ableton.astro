@@ -4,25 +4,42 @@ import Masthead from '~/components/Masthead.astro'
 import PadMark from '~/components/PadMark.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
-import { EXTENSIONS } from '~/extensions'
+import { DEVICES, EXTENSIONS } from '~/extensions'
 ---
 
-<Page title="Ableton Extensions · music" description="Ableton Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/ableton.svg">
+<Page title="Plugins · music" description="A Max for Live device that names the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/ableton.svg">
   <div class="page" data-section="ableton">
     <Masthead>
-      <a slot="brand" class="brand" href="/ableton">Extensions</a>
+      <a slot="brand" class="brand" href="/ableton">Plugins</a>
     </Masthead>
     <section class="hero">
       <PadMark lit={3} big />
-      <h1>Extensions</h1>
-      <p class="lede">
-        Tools that read and rewrite a Live Set, run from right-click menus inside Live. They need Live 12.4.5 Suite (public beta) or later.
-      </p>
+      <h1>Plugins</h1>
+      <p class="lede">Devices and extensions I built for Live, free to download.</p>
     </section>
     <div class="home">
       <section class="block">
         <h2>
-          Extensions <span class="dim">Download one, then install it below.</span>
+          Max for Live devices <span class="dim">They need Live Suite, or Max for Live.</span>
+        </h2>
+        <ul class="cards">
+          {DEVICES.map((x) => (
+            <li class="card">
+              <span class="name">{x.name}</span>
+              <span class="blurb">{x.about}</span>
+              <span class="src">{x.how}</span>
+              <span class="meta">
+                <a class="btn primary" href={x.href}>
+                  Download
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="block">
+        <h2>
+          Live extensions <span class="dim">Right-click tools that read and rewrite a Live Set. They need Live 12.4.5 Suite (public beta) or later.</span>
         </h2>
         <ul class="cards">
           {EXTENSIONS.map((x) => (
@@ -40,7 +57,7 @@ import { EXTENSIONS } from '~/extensions'
         </ul>
       </section>
       <section class="block">
-        <h2>Install</h2>
+        <h2>Install an extension</h2>
         <ol class="steps">
           <li>
             <span>

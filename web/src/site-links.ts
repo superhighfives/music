@@ -6,7 +6,7 @@ export const SITE_LINKS: ReadonlyArray<{ id: Section; href: string; label: strin
   { id: 'chords', href: '/chords', label: 'Chords' },
   { id: 'production', href: '/production', label: 'Production' },
   { id: 'theory', href: '/theory', label: 'Theory' },
-  { id: 'ableton', href: '/ableton', label: 'Extensions' },
+  { id: 'ableton', href: '/ableton', label: 'Plugins' },
   { id: 'tools', href: '/tools', label: 'Tools' },
   { id: 'database', href: '/database', label: 'Database' },
   { id: 'privacy', href: '/privacy', label: 'Privacy' },

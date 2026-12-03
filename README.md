@@ -23,8 +23,8 @@ Or point your agent at this repo and have it make your own version, built around
       <p><strong>Theory</strong><br>A theory book you can play, with a drawing for every idea.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Extensions: the list of Live extensions to download"></a>
-      <p><strong>Extensions</strong><br>Live extensions that write chords, progressions and ambient beds into a set.</p>
+      <a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Plugins: the list of Live extensions to download"></a>
+      <p><strong>Plugins</strong><br>A Max for Live device that names the chord you play, and Live extensions that write chords, progressions and ambient beds into a set.</p>
     </td>
   </tr>
   <tr>
@@ -45,13 +45,16 @@ Or point your agent at this repo and have it make your own version, built around
 | --- | --- | --- |
 | [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Extensions](https://music.charliegleason.com/ableton), [Tools](https://music.charliegleason.com/tools) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
 | [`ableton/`](ableton/) | Ableton Live 12 Extensions I've built for my own sets, plus a Stable Audio texture generator | [Releases](https://github.com/superhighfives/music/releases) |
+| [`plugins/`](plugins/) | Audio plugins, such as [chord-name](plugins/chord-name/), which shows the chord you play from any MIDI device (VST3, AU and a standalone app) | This repo |
 | [`max/`](max/) | Max for Live devices, such as [chord-name](max/chord-name/), which shows the chord you hold | This repo |
 | [`setup/`](setup/) | The Mac Mini studio: tools, Claude driving Live, plugins and licenses, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
 
 Every folder is self-contained, with its own `package.json` and lockfile;
-nothing is shared between them. One exception: `max/chord-name/test.mjs`
-reads the chord code in `web/`, to check that the device and the site name
-chords the same way. `max/` has no dependencies, so it has no `package.json`.
+nothing is shared between them. Two exceptions use the chord code in
+`web/src/chords/lib/music.ts`, so that everything names chords the same way:
+the plugin's UI (`plugins/chord-name/ui/main.ts`) imports it, and
+`max/chord-name/test.mjs` checks the Max device's copy against it. `max/` has
+no dependencies, so it has no `package.json`.
 
 ## Claude and Live
 
