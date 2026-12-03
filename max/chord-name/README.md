@@ -4,15 +4,12 @@ A Max for Live MIDI effect that shows the name of the chord you hold, such as `A
 
 It names chords the same way as the Play tab on [Chords](https://music.charliegleason.com/chords): the same chord types, and the same choice when notes fit two chords. Inversions show the bass note after a slash. Two notes show their interval, such as `major 3rd`, or a power chord such as `C5`. Notes that do not make a known chord show `?`.
 
-## Make the device
+## Install the device
 
-Max for Live saves devices as `.amxd`, so you make the device once in Live:
+1. Copy `chord-name.amxd` into your User Library, for example into `Presets/MIDI Effects/Max MIDI Effect`.
+2. In Live's browser, find it under **User Library**, then drag it onto a MIDI track.
 
-1. In Live, drag **Max MIDI Effect** onto a MIDI track. Click its **Edit** button to open the Max editor.
-2. In Max, open `chord-name.maxpat` with **File → Open**. Select all and copy.
-3. In the device's editor, select all, delete, then paste.
-4. Save the device into this folder as `chord-name.amxd`, so that Max finds `chord-name.js` next to it.
-5. Click **Freeze** in the editor's toolbar, then save again. A frozen device includes `chord-name.js`, so you can move it anywhere.
+The device keeps its script inside the patch, in a `[v8.codebox]`, so it needs no other files. It needs Max 9, which Live 12 includes.
 
 ## Use it with Move
 
@@ -21,6 +18,14 @@ Put the device first on the track that Move plays in Control Live Mode, before t
 If a note stays in the list after you let go, click **clear**.
 
 ## Develop
+
+Edit `chord-name.maxpat` and `chord-name.js`, then build the device:
+
+```sh
+node build.mjs
+```
+
+`build.mjs` puts `chord-name.js` into the patch as a `[v8.codebox]` and writes `chord-name.amxd`. In `chord-name.maxpat`, the script is a `[v8 chord-name.js]` object, so you can open the patch in Max and edit the script as a file.
 
 `chord-name.js` copies `NAMED_CHORDS` from `web/src/chords/lib/music.ts`. When you change one list, change the other, then run the test:
 
