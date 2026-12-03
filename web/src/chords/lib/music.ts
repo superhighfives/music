@@ -281,6 +281,7 @@ export const NAMED_CHORDS: ReadonlyArray<readonly [suffix: string, intervals: re
   ['7♯11', [0, 4, 7, 10, 18], [7]],
   ['maj7♯11', [0, 4, 7, 11, 18], [7]],
   ['maj7♭9', [0, 4, 7, 11, 13], [7]],
+  ['7♭9♯9', [0, 4, 7, 10, 13, 15], [7]],
 ]
 
 const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']
@@ -311,6 +312,39 @@ export function nameHeld(held: number[]): string {
     }
   }
   return best?.name ?? ''
+}
+
+/**
+ * For notes that nameHeld can't name: the chord in NAMED_CHORDS that explains the most of them, and the notes
+ * left over, lowest first, such as "C7♭9♯9" and ["B"]. Every required tone of the chord must be held. It must
+ * explain at least two more held notes than it leaves over, and leave at most two, so a cluster or a handful of
+ * random notes stays unnamed: null.
+ * Ties go as in nameHeld. A bass note that is left over is listed, not written as a slash bass.
+ */
+export function closestChord(held: number[]): { name: string; extra: string[] } | null {
+  if (held.length === 0) return null
+  const sorted = [...held].sort((a, b) => a - b)
+  const bassPc = mod(sorted[0] ?? 0, 12)
+  const heldPcs = new Set(sorted.map((m) => mod(m, 12)))
+  let best: { name: string; extra: number[]; score: number } | null = null
+  for (const rootPc of heldPcs) {
+    for (const [index, [suffix, intervals, optional = []]] of NAMED_CHORDS.entries()) {
+      const tones = intervals.map((i) => mod(rootPc + i, 12))
+      const required = intervals.filter((i) => !optional.includes(i)).map((i) => mod(rootPc + i, 12))
+      if (!required.every((p) => heldPcs.has(p))) continue
+      const extra = [...heldPcs].filter((p) => !tones.includes(p))
+      if (heldPcs.size - extra.length < extra.length + 2 || extra.length > 2) continue
+      const score =
+        extra.length * 10000 + (rootPc === bassPc ? 0 : 2000) + (tones.every((p) => heldPcs.has(p)) ? 0 : 1000) + index
+      if (best && score >= best.score) continue
+      const slash = rootPc === bassPc || extra.includes(bassPc) ? '' : `/${NOTE_NAMES[bassPc]}`
+      best = { score, name: NOTE_NAMES[rootPc] + suffix + slash, extra }
+    }
+  }
+  if (!best) return null
+  // Lowest first, by each note's lowest held pitch.
+  const lowest = (pc: number) => sorted.find((m) => mod(m, 12) === pc) ?? 0
+  return { name: best.name, extra: [...best.extra].sort((a, b) => lowest(a) - lowest(b)).map((pc) => NOTE_NAMES[pc]) }
 }
 
 export const noteName = (midi: number) => NOTE_NAMES[mod(midi, 12)]

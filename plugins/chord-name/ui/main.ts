@@ -8,6 +8,7 @@ import {
   NOTE_NAMES,
   ROWS,
   SCALES,
+  closestChord,
   nameHeld,
   noteWithOctave,
   padGrid,
@@ -223,25 +224,33 @@ function showPiano(notes: number[]) {
   }
 }
 
-// Splits a name such as "Dm7/C" into its root, quality and bass, so each can have its own weight.
-// With no name, says whether nothing is held, or the held notes match no chord in the list (NAMED_CHORDS).
-function showName(name: string, held: number) {
-  nameEl.replaceChildren()
-  nameEl.className = ''
-  // The quality can hold a slash, as in "m6/9", so only a note at the end is the bass.
+// A chord name such as "Dm7/C", split into its root, quality and bass, so each can have its own weight.
+// The quality can hold a slash, as in "m6/9", so only a note at the end is the bass.
+function chordNameParts(name: string) {
   const parts = /^([A-G][♯♭]?)(.*?)(\/[A-G][♯♭]?)?$/.exec(name)
-  if (name === '') {
+  if (!parts) return null
+  const [, root, quality, bass] = parts
+  const span = (text: string, className: string) => Object.assign(document.createElement('span'), { textContent: text, className })
+  return [root ?? '', ...(quality ? [span(quality, 'quality')] : []), ...(bass ? [span(bass, 'bass')] : [])]
+}
+
+// The chord's name. With none, the closest chord and the notes left over, or that nothing is held or nothing fits.
+function showName(name: string, held: number[]) {
+  nameEl.className = ''
+  const closest = name === '' ? closestChord(held) : null
+  const parts = chordNameParts(closest ? closest.name : name)
+  if (closest && parts) {
+    const extra = Object.assign(document.createElement('span'), { className: 'extra', textContent: `+ ${closest.extra.join(', ')}` })
+    nameEl.replaceChildren(...parts, extra)
+  } else if (name === '') {
     nameEl.className = 'empty'
-    nameEl.textContent = held === 0 ? 'Play a few notes' : 'No chord name'
-  } else if (!parts) {
+    nameEl.textContent = held.length === 0 ? 'Play a few notes' : 'No chord name'
+  } else if (parts) {
+    nameEl.replaceChildren(...parts)
+  } else {
+    // An interval, such as "major 3rd".
     nameEl.className = 'interval'
     nameEl.textContent = name
-  } else {
-    const [, root, quality, bass] = parts
-    const span = (text: string, className: string) => Object.assign(document.createElement('span'), { textContent: text, className })
-    nameEl.append(root ?? '')
-    if (quality) nameEl.append(span(quality, 'quality'))
-    if (bass) nameEl.append(span(bass, 'bass'))
   }
 }
 
@@ -273,7 +282,7 @@ function show() {
 
   const name = nameHeld(notes)
   document.body.classList.toggle('chord', name !== '')
-  showName(name, notes.length)
+  showName(name, notes)
 }
 
 function change() {

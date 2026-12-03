@@ -50,6 +50,7 @@ const NAMED_CHORDS = [
   ['7♯11', [0, 4, 7, 10, 18], [7]],
   ['maj7♯11', [0, 4, 7, 11, 18], [7]],
   ['maj7♭9', [0, 4, 7, 11, 13], [7]],
+  ['7♭9♯9', [0, 4, 7, 10, 13, 15], [7]],
 ]
 
 const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']
@@ -79,6 +80,31 @@ function chordName(held) {
   return best ? best.name : ''
 }
 
+/** The same as closestChord in music.ts: when chordName finds nothing, the closest chord and the notes left over. */
+function closestChord(held) {
+  if (held.length === 0) return null
+  const sorted = [...held].sort((a, b) => a - b)
+  const bass = mod(sorted[0], 12)
+  const pcs = new Set(sorted.map((m) => mod(m, 12)))
+  let best = null
+  for (const root of pcs) {
+    NAMED_CHORDS.forEach(([suffix, intervals, optional = []], index) => {
+      const tones = intervals.map((i) => mod(root + i, 12))
+      const required = intervals.filter((i) => !optional.includes(i)).map((i) => mod(root + i, 12))
+      if (!required.every((p) => pcs.has(p))) return
+      const extra = [...pcs].filter((p) => !tones.includes(p))
+      if (pcs.size - extra.length < extra.length + 2 || extra.length > 2) return
+      const score = extra.length * 10000 + (root === bass ? 0 : 2000) + (tones.every((p) => pcs.has(p)) ? 0 : 1000) + index
+      if (best && score >= best.score) return
+      const slash = root === bass || extra.includes(bass) ? '' : `/${NOTE_NAMES[bass]}`
+      best = { score, name: NOTE_NAMES[root] + suffix + slash, extra }
+    })
+  }
+  if (!best) return null
+  const lowest = (pc) => sorted.find((m) => mod(m, 12) === pc)
+  return { name: best.name, extra: [...best.extra].sort((a, b) => lowest(a) - lowest(b)).map((pc) => NOTE_NAMES[pc]) }
+}
+
 const held = new Set()
 
 // The Chords page's colors (dark theme), as Max RGBA: text, and the muted gray for "Hold pads".
@@ -91,7 +117,9 @@ function show() {
   const names = [...new Set(notes.map((m) => NOTE_NAMES[m % 12]))].join(' · ')
   outlet(1, 'textcolor', ...(notes.length ? INK : MUTED))
   outlet(1, 'set', names || 'Hold pads')
-  const name = chordName(notes)
+  // When no chord fits, the closest one and the notes left over, such as "C7♭9♯9 + B".
+  const closest = chordName(notes) ? null : closestChord(notes)
+  const name = closest ? `${closest.name} + ${closest.extra.join(', ')}` : chordName(notes)
   // "set" with no text empties the comment.
   outlet(0, name ? ['set', name] : ['set'])
 }
@@ -113,4 +141,4 @@ function loadbang() {
 }
 
 // Lets test.mjs load this file in Node. Max does not define `module`.
-if (typeof module !== 'undefined') module.exports = { chordName }
+if (typeof module !== 'undefined') module.exports = { chordName, closestChord }

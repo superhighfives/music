@@ -293,13 +293,21 @@ function OfflineBar(h: H, status: MoveStatus) {
  * The notes stay in one place and size, and the row has a fixed height, so a name appearing does not move anything.
  */
 function PlayingLine(h: H, d: Derived) {
-  const { playing, heldMidi } = d
+  const { playing, closest, heldMidi } = d
   const notes = [...new Set([...heldMidi].sort((a, b) => a - b).map(noteName))].join(' · ')
   return h.div.attr('aria-live', 'polite').class('flex h-9 items-baseline gap-3 overflow-hidden whitespace-nowrap text-lg').children(
     h.span.class('text-xs text-neutral-500').children('Playing'),
     heldMidi.length === 0
       ? h.span.class('text-neutral-500').children('Hold pads on Move')
-      : [h.span.class('text-white').children(notes), playing && h.span.class('font-semibold text-led-ink').children(playing)],
+      : [
+          h.span.class('text-white').children(notes),
+          playing && h.span.class('font-semibold text-led-ink').children(playing),
+          closest &&
+            h.span.class('font-semibold text-led-ink').children(
+              closest.name,
+              h.span.class('ms-1.5 font-normal text-neutral-500').children(`+ ${closest.extra.join(', ')}`),
+            ),
+        ],
   )
 }
 

@@ -6,6 +6,7 @@ import {
   SCALES,
   chordMatch,
   chordType,
+  closestChord,
   diatonicChords,
   nameHeld,
   padGrid,
@@ -103,6 +104,21 @@ describe('chordMatch', () => {
   it('does not require optional tones', () => {
     // The 9 chord marks its fifth as optional.
     expect(chordMatch([60, 64, 70, 74], 0, chordType('9'))).toBe('complete')
+  })
+})
+
+describe('closestChord', () => {
+  it('names the chord that explains most of the notes, and lists the rest lowest first', () => {
+    expect(closestChord([24, 28, 31, 34, 35, 37, 39])).toEqual({ name: 'C7♭9♯9', extra: ['B'] })
+    expect(closestChord([60, 62, 64, 65, 67])).toEqual({ name: 'Cadd9', extra: ['F'] })
+  })
+
+  it('lists a bass note that is left over instead of writing it as a slash bass', () => {
+    expect(closestChord([54, 60, 64, 67])).toEqual({ name: 'C', extra: ['F♯'] })
+  })
+
+  it('leaves clusters unnamed', () => {
+    expect(closestChord([60, 61, 62, 63, 64])).toBeNull()
   })
 })
 

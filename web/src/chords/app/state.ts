@@ -7,6 +7,7 @@ import {
   SCALES,
   chordMatch,
   chordType,
+  closestChord,
   diatonicChords,
   nameHeld,
   mod,
@@ -302,6 +303,8 @@ export function derive(model: ChordsModel) {
     return grid[row][col].midi
   })
   const playing = nameHeld(heldMidi)
+  // When no chord fits, the closest one and the notes left over.
+  const closest = playing ? null : closestChord(heldMidi)
   const match = songEvent
     ? // A slash chord's bass note, such as the B in G/B, is also correct.
       chordMatch(
@@ -359,6 +362,7 @@ export function derive(model: ChordsModel) {
     held,
     heldMidi,
     playing,
+    closest,
     match,
     stepKey,
     played,
