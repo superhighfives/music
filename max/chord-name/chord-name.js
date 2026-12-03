@@ -1,6 +1,7 @@
-// Names the chord held on the track's MIDI input. chord-name.maxpat runs this in a [v8] object.
+// Names the chord held on the track's MIDI input, like the Playing row on the Chords page.
+// chord-name.maxpat runs this in a [v8] object, and the built device in a [v8.codebox].
 // Inlet: "pitch velocity" lists from [midiparse]. A velocity of 0 is a note-off.
-// Outlet 0: the chord name, as "set" for a [comment]. Outlet 1: the held note names.
+// Outlet 0: the chord name, for a [comment]. Outlet 1: the held notes, for a [comment].
 
 inlets = 1
 outlets = 2
@@ -79,13 +80,19 @@ function chordName(held) {
 
 const held = new Set()
 
+// The Chords page's colors (dark theme), as Max RGBA: text, and the muted gray for "Hold pads".
+const INK = [0.927, 0.921, 0.907, 1]
+const MUTED = [0.536, 0.55, 0.574, 1]
+
+/** The held notes, lowest first, then their name when there is one. Nothing moves when a name appears. */
 function show() {
   const notes = [...held].sort((a, b) => a - b)
+  const names = [...new Set(notes.map((m) => NOTE_NAMES[m % 12]))].join(' · ')
+  outlet(1, 'textcolor', ...(notes.length ? INK : MUTED))
+  outlet(1, 'set', names || 'Hold pads')
   const name = chordName(notes)
-  const names = [...new Set(notes.map((m) => NOTE_NAMES[m % 12]))].join(' ')
-  outlet(1, 'set', names || '-')
-  // Notes that do not make a known chord show as "?", so the device does not look stuck.
-  outlet(0, 'set', name || (notes.length > 0 ? '?' : '-'))
+  // "set" with no text empties the comment.
+  outlet(0, name ? ['set', name] : ['set'])
 }
 
 function list(pitch, velocity) {
