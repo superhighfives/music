@@ -3,6 +3,7 @@
 // the Chords page, so the plugin, the site and the Max device name chords the same way.
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #include <BinaryData.h>
 
 #include <array>
@@ -40,6 +41,36 @@ public:
 
 private:
     std::array<std::atomic<uint64_t>, 2> words {};
+};
+
+// On desktop, JUCE's standalone app opens no MIDI inputs, so it shows nothing until you turn one on in
+// Options > Audio/MIDI Settings. This turns on each input when the app starts and when a device is connected.
+// Inputs that were already there stay as you set them in Options. Move's ports stay off: in Control Live
+// mode they send pad numbers, not pitches, so the chord names would be wrong.
+class StandaloneMidiInputs
+{
+public:
+    StandaloneMidiInputs() { enableNew(); }
+
+private:
+    void enableNew()
+    {
+        auto* holder = juce::StandalonePluginHolder::getInstance();
+
+        if (holder == nullptr)
+            return;
+
+        const auto now = juce::MidiInput::getAvailableDevices();
+
+        for (const auto& input : now)
+            if (! known.contains (input) && ! input.name.startsWith ("Ableton Move"))
+                holder->deviceManager.setMidiInputDeviceEnabled (input.identifier, true);
+
+        known = now;
+    }
+
+    juce::Array<juce::MidiDeviceInfo> known;
+    juce::MidiDeviceListConnection connection = juce::MidiDeviceListConnection::make ([this] { enableNew(); });
 };
 
 class ChordNameEditor final : public juce::AudioProcessorEditor, private juce::Timer
@@ -89,6 +120,7 @@ private:
     const HeldNotes& held;
     std::array<uint64_t, 2> sent { ~uint64_t {}, ~uint64_t {} };
     int ticksSinceSend = 0;
+    StandaloneMidiInputs midiInputs;
 
     juce::WebBrowserComponent web { juce::WebBrowserComponent::Options {}
                                         .withNativeIntegrationEnabled()
