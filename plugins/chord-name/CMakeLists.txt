@@ -27,6 +27,9 @@ juce_add_plugin(ChordName
     NEEDS_WEB_BROWSER TRUE
     NEEDS_CURL FALSE
     ICON_BIG assets/icon.png
+    # Settings can pair Bluetooth MIDI devices. Without this text, macOS stops the app when it asks for Bluetooth.
+    BLUETOOTH_PERMISSION_ENABLED TRUE
+    BLUETOOTH_PERMISSION_TEXT "Chord Name uses Bluetooth to connect to Bluetooth MIDI keyboards and controllers."
     COPY_PLUGIN_AFTER_BUILD TRUE)
 
 # The UI is one HTML file, built from ui/ by `pnpm build:ui`.
