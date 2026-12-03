@@ -6,9 +6,17 @@
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #include <BinaryData.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <functional>
+#include <memory>
+#include <vector>
+
+// Opens the UI's settings panel. The editor sets it while it is open. The macOS app (StandaloneApp.cpp) calls it
+// from Settings… in the app menu.
+std::function<void()> openSettingsPanel;
 
 namespace
 {
@@ -43,17 +51,126 @@ private:
     std::array<std::atomic<uint64_t>, 2> words {};
 };
 
-// On desktop, JUCE's standalone app opens no MIDI inputs, so it shows nothing until you turn one on in
-// Options > Audio/MIDI Settings. This turns on each input when the app starts and when a device is connected.
-// Inputs that were already there stay as you set them in Options. Move's ports stay off: in Control Live
-// mode they send pad numbers, not pitches, so the chord names would be wrong.
-class StandaloneMidiInputs
+// The Move settings from the UI (key, scale and layout), as JSON. The UI writes them and the plugin saves them
+// with its state. Hosts can save state from any thread, so they are behind a lock.
+class Settings
 {
 public:
-    StandaloneMidiInputs() { enableNew(); }
+    juce::String get() const
+    {
+        const juce::ScopedLock lock (mutex);
+        return json;
+    }
+
+    void set (const juce::String& value)
+    {
+        const juce::ScopedLock lock (mutex);
+        json = value;
+    }
 
 private:
-    void enableNew()
+    juce::CriticalSection mutex;
+    juce::String json;
+};
+
+// Only in the standalone app. On desktop, JUCE's standalone app opens no MIDI inputs, so it shows nothing until
+// you turn one on. This turns on each input when the app starts and when a device is connected. Inputs that were
+// already there stay as you set them, in the app's settings panel or in Audio/MIDI Settings.
+//
+// Move's ports are different. With Live closed, Move sends pad numbers (68 at the bottom left to 99), not
+// notes, so they must not reach the plugin as notes. This opens them on their own and records the held pads,
+// which the UI turns into notes with the key, scale and layout you choose.
+class StandaloneMidiInputs final : private juce::MidiInputCallback
+{
+public:
+    explicit StandaloneMidiInputs (HeldNotes& heldPads) : pads (heldPads) { update(); }
+
+    bool moveConnected() const { return ! moveInputs.empty(); }
+
+    // The audio outputs for the UI's settings panel: { names, current }. Chord Name makes no sound, but the
+    // standalone app reads MIDI in its audio callback, so it needs an output that works.
+    static juce::var outputs()
+    {
+        auto result = std::make_unique<juce::DynamicObject>();
+        juce::Array<juce::var> names;
+
+        if (auto* holder = juce::StandalonePluginHolder::getInstance())
+        {
+            if (auto* type = holder->deviceManager.getCurrentDeviceTypeObject())
+                for (const auto& name : type->getDeviceNames (false))
+                    names.add (name);
+
+            result->setProperty ("current", holder->deviceManager.getAudioDeviceSetup().outputDeviceName);
+        }
+
+        result->setProperty ("names", names);
+        return juce::var (result.release());
+    }
+
+    static void setOutput (const juce::String& name)
+    {
+        if (auto* holder = juce::StandalonePluginHolder::getInstance())
+        {
+            auto setup = holder->deviceManager.getAudioDeviceSetup();
+            setup.outputDeviceName = name;
+            holder->deviceManager.setAudioDeviceSetup (setup, true);
+        }
+    }
+
+    // The inputs for the UI's settings panel: [{ id, name, on, move }].
+    juce::Array<juce::var> list() const
+    {
+        juce::Array<juce::var> inputs;
+        auto* holder = juce::StandalonePluginHolder::getInstance();
+
+        if (holder == nullptr)
+            return inputs;
+
+        for (const auto& input : known)
+        {
+            auto item = std::make_unique<juce::DynamicObject>();
+            item->setProperty ("id", input.identifier);
+            item->setProperty ("name", input.name);
+            item->setProperty ("on", isMove (input) ? isOpen (input) : holder->deviceManager.isMidiInputDeviceEnabled (input.identifier));
+            item->setProperty ("move", isMove (input));
+            inputs.add (juce::var (item.release()));
+        }
+
+        return inputs;
+    }
+
+    void setEnabled (const juce::String& identifier, bool on)
+    {
+        auto* holder = juce::StandalonePluginHolder::getInstance();
+
+        if (holder == nullptr)
+            return;
+
+        for (const auto& input : known)
+        {
+            if (input.identifier != identifier)
+                continue;
+
+            if (! isMove (input))
+                holder->deviceManager.setMidiInputDeviceEnabled (identifier, on);
+            else if (on)
+                movesOff.removeString (identifier);
+            else
+                movesOff.addIfNotAlreadyThere (identifier);
+        }
+
+        update();
+    }
+
+private:
+    static bool isMove (const juce::MidiDeviceInfo& input) { return input.name.startsWith ("Ableton Move"); }
+
+    bool isOpen (const juce::MidiDeviceInfo& input) const
+    {
+        return std::any_of (moveInputs.begin(), moveInputs.end(), [&] (const auto& open) { return open->getDeviceInfo() == input; });
+    }
+
+    void update()
     {
         auto* holder = juce::StandalonePluginHolder::getInstance();
 
@@ -61,29 +178,72 @@ private:
             return;
 
         const auto now = juce::MidiInput::getAvailableDevices();
+        const auto gone = std::remove_if (moveInputs.begin(), moveInputs.end(), [&] (const auto& input) {
+            return ! now.contains (input->getDeviceInfo()) || movesOff.contains (input->getIdentifier());
+        });
+
+        if (gone != moveInputs.end())
+        {
+            moveInputs.erase (gone, moveInputs.end());
+            pads.clear();
+        }
 
         for (const auto& input : now)
-            if (! known.contains (input) && ! input.name.startsWith ("Ableton Move"))
-                holder->deviceManager.setMidiInputDeviceEnabled (input.identifier, true);
+        {
+            if (! isMove (input))
+            {
+                if (! known.contains (input))
+                    holder->deviceManager.setMidiInputDeviceEnabled (input.identifier, true);
+
+                continue;
+            }
+
+            // Turned on in Audio/MIDI Settings, Move's pad numbers would also reach the plugin as notes.
+            holder->deviceManager.setMidiInputDeviceEnabled (input.identifier, false);
+
+            if (isOpen (input) || movesOff.contains (input.identifier))
+                continue;
+
+            if (auto opened = juce::MidiInput::openDevice (input.identifier, this))
+            {
+                opened->start();
+                moveInputs.push_back (std::move (opened));
+            }
+        }
 
         known = now;
     }
 
+    // Called on the MIDI thread.
+    void handleIncomingMidiMessage (juce::MidiInput*, const juce::MidiMessage& message) override
+    {
+        if (message.isNoteOn())
+            pads.set (message.getNoteNumber(), true);
+        else if (message.isNoteOff())
+            pads.set (message.getNoteNumber(), false);
+    }
+
+    HeldNotes& pads;
     juce::Array<juce::MidiDeviceInfo> known;
-    juce::MidiDeviceListConnection connection = juce::MidiDeviceListConnection::make ([this] { enableNew(); });
+    juce::StringArray movesOff;
+    std::vector<std::unique_ptr<juce::MidiInput>> moveInputs;
+    juce::MidiDeviceListConnection connection = juce::MidiDeviceListConnection::make ([this] { update(); });
 };
 
 class ChordNameEditor final : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    ChordNameEditor (juce::AudioProcessor& owner, const HeldNotes& heldNotes)
-        : AudioProcessorEditor (owner), held (heldNotes)
+    ChordNameEditor (juce::AudioProcessor& owner, const HeldNotes& heldNotes, HeldNotes& heldPads, Settings& moveSettings)
+        : AudioProcessorEditor (owner), held (heldNotes), pads (heldPads), settings (moveSettings), midiInputs (heldPads)
     {
         addAndMakeVisible (web);
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
-        setSize (360, 180);
+        setSize (440, 300);
         startTimerHz (30);
+        openSettingsPanel = [this] { web.emitEventIfBrowserIsVisible ("openSettings", {}); };
     }
+
+    ~ChordNameEditor() override { openSettingsPanel = nullptr; }
 
     void resized() override { web.setBounds (getLocalBounds()); }
 
@@ -97,34 +257,70 @@ private:
         return juce::WebBrowserComponent::Resource { { begin, begin + BinaryData::index_htmlSize }, "text/html" };
     }
 
-    // Sends the held notes when they change, and once a second, so a page that loads late still gets them.
-    void timerCallback() override
+    static juce::Array<juce::var> toArray (const std::array<uint64_t, 2>& bits)
     {
-        const auto now = held.read();
-
-        if (now == sent && ++ticksSinceSend < 30)
-            return;
-
-        sent = now;
-        ticksSinceSend = 0;
-
         juce::Array<juce::var> notes;
 
         for (int note = 0; note < 128; ++note)
-            if ((now[(size_t) (note / 64)] >> (note % 64)) & 1)
+            if ((bits[(size_t) (note / 64)] >> (note % 64)) & 1)
                 notes.add (note);
 
-        web.emitEventIfBrowserIsVisible ("held", notes);
+        return notes;
+    }
+
+    // Sends the held notes and Move pads when they change, and once a second, so a page that loads late
+    // still gets them, and a change made in Audio/MIDI Settings shows within a second.
+    // The payload is { notes, pads, move, inputs, outputs }: move is true when Move's ports are open.
+    void timerCallback() override
+    {
+        const auto nowNotes = held.read();
+        const auto nowPads = pads.read();
+        const auto move = midiInputs.moveConnected();
+
+        if (nowNotes == sentNotes && nowPads == sentPads && move == sentMove && ++ticksSinceSend < 30)
+            return;
+
+        sentNotes = nowNotes;
+        sentPads = nowPads;
+        sentMove = move;
+        ticksSinceSend = 0;
+
+        auto payload = std::make_unique<juce::DynamicObject>();
+        payload->setProperty ("notes", toArray (nowNotes));
+        payload->setProperty ("pads", toArray (nowPads));
+        payload->setProperty ("move", move);
+        payload->setProperty ("inputs", midiInputs.list());
+        payload->setProperty ("outputs", StandaloneMidiInputs::outputs());
+        web.emitEventIfBrowserIsVisible ("held", juce::var (payload.release()));
     }
 
     const HeldNotes& held;
-    std::array<uint64_t, 2> sent { ~uint64_t {}, ~uint64_t {} };
+    HeldNotes& pads;
+    Settings& settings;
+    std::array<uint64_t, 2> sentNotes { ~uint64_t {}, ~uint64_t {} };
+    std::array<uint64_t, 2> sentPads { ~uint64_t {}, ~uint64_t {} };
+    bool sentMove = false;
     int ticksSinceSend = 0;
     StandaloneMidiInputs midiInputs;
 
+    // The UI gets the saved settings, and whether this is the standalone app, as initialisation data. It sends
+    // "settings" when you change them, "input" when you turn a MIDI input on or off, "output" when you choose an
+    // audio output, and "bluetooth" to open the system's Bluetooth MIDI window.
     juce::WebBrowserComponent web { juce::WebBrowserComponent::Options {}
                                         .withNativeIntegrationEnabled()
                                         .withKeepPageLoadedWhenBrowserIsHidden()
+                                        .withInitialisationData ("settings", settings.get())
+                                        .withInitialisationData ("standalone", juce::StandalonePluginHolder::getInstance() != nullptr)
+                                        .withEventListener ("settings", [this] (const juce::var& value) { settings.set (juce::JSON::toString (value, true)); })
+                                        .withEventListener ("input", [this] (const juce::var& value) {
+                                            midiInputs.setEnabled (value["id"].toString(), (bool) value["on"]);
+                                            ticksSinceSend = 30;
+                                        })
+                                        .withEventListener ("output", [this] (const juce::var& value) {
+                                            StandaloneMidiInputs::setOutput (value.toString());
+                                            ticksSinceSend = 30;
+                                        })
+                                        .withEventListener ("bluetooth", [] (const juce::var&) { juce::BluetoothMidiDevicePairingDialogue::open(); })
                                         .withResourceProvider ([] (const auto& url) { return getResource (url); }) };
 };
 
@@ -163,7 +359,7 @@ public:
         }
     }
 
-    juce::AudioProcessorEditor* createEditor() override { return new ChordNameEditor (*this, held); }
+    juce::AudioProcessorEditor* createEditor() override { return new ChordNameEditor (*this, held, movePads, settings); }
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return JucePlugin_Name; }
@@ -178,12 +374,22 @@ public:
     const juce::String getProgramName (int) override { return {}; }
     void changeProgramName (int, const juce::String&) override {}
 
-    // Chord Name has no settings to save.
-    void getStateInformation (juce::MemoryBlock&) override {}
-    void setStateInformation (const void*, int) override {}
+    // The state is the Move settings, as JSON text.
+    void getStateInformation (juce::MemoryBlock& data) override
+    {
+        const auto json = settings.get();
+        data.replaceAll (json.toRawUTF8(), json.getNumBytesAsUTF8());
+    }
+
+    void setStateInformation (const void* data, int size) override
+    {
+        settings.set (juce::String::fromUTF8 (static_cast<const char*> (data), size));
+    }
 
 private:
     HeldNotes held;
+    HeldNotes movePads;
+    Settings settings;
 };
 } // namespace
 

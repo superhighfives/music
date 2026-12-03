@@ -6,7 +6,11 @@ It builds as VST3, AU and a standalone app. It makes no sound.
 
 ## Use it
 
-**Standalone app:** open **Chord Name** and play. No DAW is needed. The app turns on each MIDI input when it starts and when you connect a device. To turn one off, use **Options → Audio/MIDI Settings**. Move's ports stay off, because with Live closed they send pad numbers, not notes.
+**Standalone app:** open **Chord Name** and play. No DAW is needed. The app turns on each MIDI input when it starts and when you connect a device. To turn one off, open **Settings** with the button at the top right or Cmd+,. Settings also pairs Bluetooth MIDI devices and chooses the audio output. Chord Name makes no sound, but the app reads MIDI in its audio callback, so it needs an output that works.
+
+**Computer keyboard:** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys.
+
+**Move in the standalone app:** with Live closed, Move's pads send pad numbers, not notes. When Move is connected, the app shows **Move layout**, **Key**, **Scale** and **Bottom left** settings, the same as on the [Chords](https://music.charliegleason.com/chords) page, and uses them to turn pads into notes. Match them to the page if you use both. The app can't light the pads. Turn Move's ports on or off in Settings.
 
 **In Live:** Live hosts only instrument and audio effect plug-ins, so Chord Name is an instrument. Use it in one of two ways:
 
@@ -33,7 +37,10 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 ## How it works
 
 - `Source/ChordName.cpp` records which notes are held, on the audio thread, without locks. A timer sends them to the web view 30 times a second when they change.
-- `ui/main.ts` names the notes with `nameHeld` from `web/src/chords/lib/music.ts`. `ui/build.mjs` bundles it into one HTML file, which the plugin serves to its web view.
+- `ui/main.ts` names the notes with `nameHeld` from `web/src/chords/lib/music.ts`. `ui/build.mjs` bundles it, the fonts and the logo into one HTML file, which the plugin serves to its web view.
+- `Source/StandaloneApp.cpp` is the macOS app: a window with the system title bar, and Settings… in the app menu, which opens the UI's settings panel.
+- `assets/logo.svg` is the site's section mark with three pads lit. `assets/icon.png` is the app icon, drawn from `assets/icon.svg`.
+- `ui/fonts/` holds Instrument Sans and IBM Plex Mono, the site's fonts, under the SIL Open Font License (see the `OFL-*.txt` files).
 
 ## License
 

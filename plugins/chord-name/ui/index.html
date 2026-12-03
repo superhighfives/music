@@ -4,60 +4,493 @@
     <meta charset="utf-8" />
     <title>Chord Name</title>
     <style>
-      /* The Chords page's dark theme: text, muted gray and the Chords accent (web/src/site.css). */
+      /* fonts */
+
+      /* The site's dark theme and the Chords accent (web/src/site.css). */
       :root {
+        color-scheme: dark;
+        --bg: oklch(0.175 0.007 260);
+        --cell: oklch(0.2 0.008 260);
+        --surface: oklch(0.235 0.009 260);
         --ink: oklch(0.94 0.005 90);
         --muted: oklch(0.64 0.01 260);
-        --lit-ink: oklch(0.82 0.13 200);
-        --bg: oklch(0.17 0.008 260);
-        color-scheme: dark;
+        --faint: oklch(0.46 0.01 260);
+        --line: oklch(0.29 0.008 260);
+        --lit: oklch(0.82 0.13 200);
+        --lit-soft: oklch(0.29 0.05 205);
+        --on-lit: oklch(0.2 0.02 200);
+        --sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      * {
+        box-sizing: border-box;
       }
       html,
       body {
         margin: 0;
-        height: 100%;
+        block-size: 100%;
+        overflow: clip;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
         background: var(--bg);
         color: var(--ink);
-        font: 500 16px/1.2 system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+        font: 400 14px/1.4 var(--sans);
+        -webkit-font-smoothing: antialiased;
         user-select: none;
         cursor: default;
-        overflow: hidden;
       }
+      /* A soft glow of the accent behind the chord while one is held. */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(60% 55% at 30% 45%, var(--lit-soft), transparent 70%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.chord::before {
+        opacity: 0.55;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body::before {
+          transition: opacity 400ms var(--ease-out);
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: -0.005em;
+      }
+      .brand svg {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+
+      button {
+        font: 500 11px/1 var(--mono);
+        color: var(--muted);
+        background: var(--cell);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            transform 160ms var(--ease-out),
+            background-color 160ms var(--ease-out),
+            color 160ms var(--ease-out);
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        button:hover {
+          color: var(--ink);
+        }
+      }
+      button[aria-pressed='true'] {
+        color: var(--lit);
+        border-color: color-mix(in oklch, var(--lit) 40%, transparent);
+        background: color-mix(in oklch, var(--lit) 10%, var(--cell));
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      button.icon {
+        padding: 5px 7px;
+      }
+      button.icon svg {
+        inline-size: 14px;
+        block-size: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+      }
+      button .octave {
+        color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--lit);
+        outline-offset: 2px;
+      }
+
       main {
+        position: relative;
         display: flex;
         flex-direction: column;
+        justify-content: center;
         gap: 6px;
-        padding: 18px 20px;
+        padding: 0 22px;
+        min-block-size: 0;
       }
       .label {
-        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        font: 500 10.5px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
         color: var(--muted);
       }
-      /* Fixed heights, so nothing moves when a name appears. */
-      #notes {
-        height: 24px;
-        font-size: 20px;
-        white-space: nowrap;
+      .dot {
+        inline-size: 6px;
+        block-size: 6px;
+        border-radius: 50%;
+        background: var(--faint);
       }
-      #notes.empty {
-        color: var(--muted);
+      body.held .dot {
+        background: var(--lit);
+        box-shadow: 0 0 8px var(--lit);
       }
+
+      /* A fixed height, so nothing moves when a name appears. */
       #name {
-        height: 64px;
-        font-size: 52px;
+        block-size: 64px;
+        margin: 0;
+        display: flex;
+        align-items: baseline;
         font-weight: 600;
-        letter-spacing: -0.01em;
-        color: var(--lit-ink);
+        font-size: 58px;
+        line-height: 64px;
+        letter-spacing: -0.035em;
         white-space: nowrap;
+        overflow: clip;
+      }
+      #name .quality {
+        color: var(--lit);
+        font-weight: 500;
+      }
+      #name .bass {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.62em;
+        margin-inline-start: 0.08em;
+      }
+      #name.interval {
+        font-size: 34px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--lit);
+      }
+      #name.empty {
+        font-size: 26px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        color: var(--faint);
+      }
+
+      #notes {
+        display: flex;
+        gap: 4px;
+        block-size: 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow: clip;
+      }
+      #notes li {
+        font: 500 11px/20px var(--mono);
+        padding: 0 7px;
+        border-radius: 5px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      #notes li.bass {
+        border-color: color-mix(in oklch, var(--lit) 45%, transparent);
+      }
+
+      /* One octave. Held pitch classes light up, and the bass note gets a dot. */
+      #piano {
+        position: relative;
+        display: block;
+        inline-size: calc(100% - 44px);
+        block-size: 46px;
+        margin: 4px 22px 14px;
+        /* Fades the ends, so the keyboard reads as part of a longer one. */
+        mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+      }
+      #piano .white {
+        fill: var(--cell);
+        stroke: var(--line);
+      }
+      #piano .black {
+        fill: oklch(0.12 0.005 260);
+        stroke: var(--line);
+      }
+      #piano .on {
+        fill: var(--lit);
+        stroke: var(--lit);
+      }
+      #piano .mark {
+        fill: var(--on-lit);
+      }
+      #piano .octave-label {
+        font: 500 6.5px var(--mono);
+        fill: var(--faint);
+        text-anchor: middle;
+      }
+      #piano .octave-label.middle {
+        fill: var(--muted);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #piano rect {
+          transition: fill 120ms var(--ease-out);
+        }
+      }
+
+      footer {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-block-size: 44px;
+        padding: 8px 18px;
+        border-block-start: 1px solid var(--line);
+        background: color-mix(in oklch, var(--cell) 70%, transparent);
+      }
+      .hint {
+        margin: 0;
+        font: 400 11px/1.4 var(--mono);
+        color: var(--muted);
+      }
+      kbd {
+        font: 500 10px/1 var(--mono);
+        color: var(--ink);
+        padding: 2px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        border-block-end-width: 2px;
+        background: var(--surface);
+      }
+
+      /* The settings panel covers the window. */
+      #panel {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        background: var(--bg);
+        z-index: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #panel:not([hidden]) {
+          animation: panel-in 220ms var(--ease-out);
+        }
+        @keyframes panel-in {
+          from {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+        }
+      }
+      #panel h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #panel > header {
+        padding-block-end: 4px;
+      }
+      .panel-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 18px 16px;
+        overflow-y: auto;
+      }
+      #inputs {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--cell);
+        overflow: clip;
+      }
+      .input {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+      }
+      .input + .input {
+        border-block-start: 1px solid var(--line);
+      }
+      .input > span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-inline-size: 0;
+      }
+      .input-name {
+        font-weight: 500;
+        overflow: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .input-note {
+        font: 400 10.5px/1.3 var(--mono);
+        color: var(--muted);
+      }
+      .none {
+        margin: 0;
+        padding: 12px;
+        color: var(--muted);
+      }
+      .switch {
+        appearance: none;
+        flex: none;
+        position: relative;
+        inline-size: 30px;
+        block-size: 18px;
+        margin: 0;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 2px;
+        inset-inline-start: 2px;
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .switch:checked {
+        background: var(--lit);
+        border-color: var(--lit);
+      }
+      .switch:checked::after {
+        transform: translateX(12px);
+        background: var(--on-lit);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .switch,
+        .switch::after {
+          transition:
+            transform 180ms var(--ease-out),
+            background-color 180ms var(--ease-out);
+        }
+      }
+      .row-button {
+        justify-content: center;
+        inline-size: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font: 500 12px/1 var(--sans);
+      }
+      .panel-body .label {
+        margin-block-start: 6px;
+      }
+      .panel-body select {
+        padding-block: 9px;
+        border-radius: 10px;
+        font-size: 13px;
+        background-color: var(--cell);
+      }
+
+      /* Move's settings, shown only when Move is connected to the standalone app. */
+      #move {
+        display: flex;
+        gap: 10px;
+        inline-size: 100%;
+      }
+      #move label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        flex: 1 1 0;
+        min-inline-size: 0;
+        font: 500 9.5px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      select {
+        appearance: none;
+        inline-size: 100%;
+        font: 500 12px/1 var(--sans);
+        color: var(--ink);
+        background: var(--surface)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa0a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          no-repeat right 8px center / 9px 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 22px 6px 8px;
       }
     </style>
   </head>
   <body>
+    <header>
+      <span class="brand"><!-- logo -->Chord Name</span>
+      <span class="actions">
+        <button id="keys" type="button" aria-pressed="true" title="Play with your computer keyboard">
+          Keys <span class="octave" id="octave">C3</span>
+        </button>
+        <button id="open-settings" class="icon" type="button" aria-label="Settings" aria-expanded="false" aria-controls="panel" title="Settings" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7" />
+            <circle cx="11" cy="4.5" r="2" />
+            <circle cx="5" cy="11.5" r="2" />
+          </svg>
+        </button>
+      </span>
+    </header>
     <main aria-live="polite">
-      <div class="label">Playing</div>
-      <div id="notes" class="empty">Play some notes</div>
-      <div id="name"></div>
+      <p class="label"><i class="dot"></i>Playing</p>
+      <h1 id="name" class="empty">Play a few notes</h1>
+      <ul id="notes"></ul>
     </main>
+    <svg id="piano" viewBox="0 0 396 46" aria-hidden="true"></svg>
+    <footer>
+      <p class="hint" id="hint"></p>
+      <div id="move" hidden>
+        <label>Move layout <select id="layout"></select></label>
+        <label>Key <select id="key"></select></label>
+        <label>Scale <select id="scale"></select></label>
+        <label>Bottom left <select id="base"></select></label>
+      </div>
+    </footer>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+      <header>
+        <h2 id="panel-title">Settings</h2>
+        <button id="close-settings" type="button">Done</button>
+      </header>
+      <div class="panel-body">
+        <p class="label">MIDI inputs</p>
+        <div id="inputs"></div>
+        <button id="bluetooth" class="row-button" type="button">Pair a Bluetooth MIDI device…</button>
+        <p class="label">Audio output</p>
+        <select id="output" aria-label="Audio output"></select>
+      </div>
+    </section>
     <!-- script -->
   </body>
 </html>

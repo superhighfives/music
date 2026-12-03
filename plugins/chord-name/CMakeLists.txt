@@ -26,12 +26,20 @@ juce_add_plugin(ChordName
     IS_MIDI_EFFECT FALSE
     NEEDS_WEB_BROWSER TRUE
     NEEDS_CURL FALSE
+    ICON_BIG assets/icon.png
     COPY_PLUGIN_AFTER_BUILD TRUE)
 
 # The UI is one HTML file, built from ui/ by `pnpm build:ui`.
 juce_add_binary_data(ChordNameUI SOURCES ui/dist/index.html)
 
 target_sources(ChordName PRIVATE Source/ChordName.cpp)
+
+# On macOS the standalone app is our own (Source/StandaloneApp.cpp): a window with the system title bar, and
+# Audio/MIDI Settings in the app menu. Other systems use JUCE's standard app.
+if(APPLE)
+    target_sources(ChordName PRIVATE Source/StandaloneApp.cpp)
+    target_compile_definitions(ChordName PUBLIC JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+endif()
 
 target_compile_definitions(ChordName
     PUBLIC
