@@ -137,7 +137,7 @@ describe('nameHeld', () => {
   it('names 7th chords without their 5th, as players often voice them', () => {
     expect(nameHeld([60, 64, 70])).toBe('C7')
     expect(nameHeld([60, 63, 70])).toBe('Cm7')
-    expect(nameHeld([60, 64, 71])).toBe('CM7')
+    expect(nameHeld([60, 64, 71])).toBe('Cmaj7')
   })
 
   it('names sus chords as sus, not as 11 chords', () => {

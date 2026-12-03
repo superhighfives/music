@@ -228,7 +228,8 @@ function showPiano(notes: number[]) {
 function showName(name: string, held: number) {
   nameEl.replaceChildren()
   nameEl.className = ''
-  const parts = /^([A-G][♯♭]?)([^/]*)(\/[A-G][♯♭]?)?$/.exec(name)
+  // The quality can hold a slash, as in "m6/9", so only a note at the end is the bass.
+  const parts = /^([A-G][♯♭]?)(.*?)(\/[A-G][♯♭]?)?$/.exec(name)
   if (name === '') {
     nameEl.className = 'empty'
     nameEl.textContent = held === 0 ? 'Play a few notes' : 'No chord name'

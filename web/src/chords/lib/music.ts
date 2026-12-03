@@ -54,7 +54,7 @@ export const CHORD_TYPES: ChordType[] = [
   { id: 'min', name: 'minor', tones: [R, t(3, 3, 0), t(7, 2, 1)] },
   { id: '7', name: 'dom7', tones: [R, t(4, 4, 0), t(7, 2, 1), t(10, 0, 2)] },
   { id: 'm7', name: 'm7', tones: [R, t(3, 3, 0), t(7, 2, 1), t(10, 0, 2)] },
-  { id: 'M7', name: 'M7', tones: [R, t(4, 4, 0), t(7, 2, 1), t(11, 1, 2)] },
+  { id: 'M7', name: 'maj7', tones: [R, t(4, 4, 0), t(7, 2, 1), t(11, 1, 2)] },
   { id: 'mM7', name: 'm(maj7)', tones: [R, t(3, 3, 0), t(7, 2, 1), t(11, 1, 2)] },
   { id: '6', name: '6', tones: [R, t(4, 4, 0), t(7, 2, 1), t(9, 4, 1)] },
   { id: 'm6', name: 'm6', tones: [R, t(3, 3, 0), t(7, 2, 1), t(9, 4, 1)] },
@@ -73,7 +73,7 @@ export const CHORD_TYPES: ChordType[] = [
   { id: 'aug7', name: 'aug7', tones: [R, t(4, 4, 0), t(8, 3, 1), t(10, 0, 2)] },
   { id: '7b5', name: '7♭5', tones: [R, t(4, 4, 0), t(6, 1, 1), t(10, 0, 2)] },
   // Not on the chart. Added for the harmonic and melodic minor III chord.
-  { id: 'augM7', name: 'augM7', tones: [R, t(4, 4, 0), t(8, 3, 1), t(11, 1, 2)] },
+  { id: 'augM7', name: 'maj7♯5', tones: [R, t(4, 4, 0), t(8, 3, 1), t(11, 1, 2)] },
   { id: '11', name: '11', tones: [R, t(4, 4, 0, true), t(7, 2, 1), t(10, 0, 2), t(14, 4, 2), t(17, 2, 3)] },
   { id: 'm11', name: 'm11', tones: [R, t(3, 3, 0, true), t(7, 2, 1), t(10, 0, 2), t(14, 4, 2, true), t(17, 2, 3)] },
 ]
@@ -244,7 +244,7 @@ export const NAMED_CHORDS: ReadonlyArray<readonly [suffix: string, intervals: re
   ['m', [0, 3, 7]],
   ['7', [0, 4, 7, 10], [7]],
   ['m7', [0, 3, 7, 10], [7]],
-  ['M7', [0, 4, 7, 11], [7]],
+  ['maj7', [0, 4, 7, 11], [7]],
   ['m(maj7)', [0, 3, 7, 11], [7]],
   ['6', [0, 4, 7, 9]],
   ['m6', [0, 3, 7, 9]],
@@ -262,7 +262,7 @@ export const NAMED_CHORDS: ReadonlyArray<readonly [suffix: string, intervals: re
   ['aug', [0, 4, 8]],
   ['aug7', [0, 4, 8, 10]],
   ['7♭5', [0, 4, 6, 10]],
-  ['augM7', [0, 4, 8, 11]],
+  ['maj7♯5', [0, 4, 8, 11]],
   ['11', [0, 4, 7, 10, 14, 17], [4]],
   ['m11', [0, 3, 7, 10, 14, 17], [3, 14]],
   // Not in the chord picker.
@@ -279,8 +279,8 @@ export const NAMED_CHORDS: ReadonlyArray<readonly [suffix: string, intervals: re
   ['7♭9', [0, 4, 7, 10, 13], [7]],
   ['7♯9', [0, 4, 7, 10, 15], [7]],
   ['7♯11', [0, 4, 7, 10, 18], [7]],
-  ['M7♯11', [0, 4, 7, 11, 18], [7]],
-  ['M7♭9', [0, 4, 7, 11, 13], [7]],
+  ['maj7♯11', [0, 4, 7, 11, 18], [7]],
+  ['maj7♭9', [0, 4, 7, 11, 13], [7]],
 ]
 
 const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']

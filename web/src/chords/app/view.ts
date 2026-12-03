@@ -30,7 +30,7 @@ type Match = Derived['match']
 const cx = (...parts: ReadonlyArray<string | false | null | undefined>) => parts.filter(Boolean).join(' ')
 const pick = (patch: SearchPatch) => ChordsMessage.PickedView({ patch })
 
-/** Short chord symbols, e.g. "E7", "F♯m", "DM7". */
+/** Short chord symbols, e.g. "E7", "F♯m", "Dmaj7". */
 const chordSymbol = (rootPc: number, id: string, name: string) =>
   NOTE_NAMES[rootPc] + (id === 'maj' ? '' : id === 'min' ? 'm' : id === '7' ? '7' : name)
 
