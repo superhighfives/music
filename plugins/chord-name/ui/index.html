@@ -201,11 +201,13 @@
         margin-inline-start: 0.4em;
         white-space: nowrap;
       }
+      /* An interval after its lower note, such as "C major 3rd": smaller, so the longest names fit. */
       #name.interval {
-        font-size: 34px;
-        font-weight: 500;
-        letter-spacing: -0.02em;
-        color: var(--lit);
+        font-size: 40px;
+        letter-spacing: -0.025em;
+      }
+      #name.interval .quality {
+        margin-inline-start: 0.25em;
       }
       #name.empty {
         font-size: 26px;

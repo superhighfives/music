@@ -248,9 +248,11 @@ function showName(name: string, held: number[]) {
   } else if (parts) {
     nameEl.replaceChildren(...parts)
   } else {
-    // An interval, such as "major 3rd".
+    // An interval, such as "major 3rd", after its lower note: "C major 3rd".
+    const lowest = held.length > 0 ? Math.min(...held) : undefined
+    const quality = Object.assign(document.createElement('span'), { className: 'quality', textContent: name })
     nameEl.className = 'interval'
-    nameEl.textContent = name
+    nameEl.replaceChildren(lowest === undefined ? '' : NOTE_NAMES[lowest % 12], quality)
   }
 }
 
@@ -301,7 +303,17 @@ keysEl.addEventListener('click', () => {
   save({ ...settings, keys: !settings.keys })
 })
 
+// Lets go of every note played on the computer keyboard.
+function releaseTyped() {
+  if (typed.size === 0) return
+  typed.clear()
+  show()
+}
+
 window.addEventListener('keydown', (event) => {
+  // macOS sends no keyup for other keys while Command is held, as in Cmd+Shift+4, so a note let go then would
+  // stay on. Command lets go of them all.
+  if (event.metaKey) releaseTyped()
   if (!settings.keys || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.target instanceof HTMLSelectElement || !panelEl.hidden) return
   const offset = KEY_NOTES[event.code]
@@ -319,11 +331,11 @@ window.addEventListener('keydown', (event) => {
 window.addEventListener('keyup', (event) => {
   if (typed.delete(event.code)) show()
 })
-// A key lifted while the window is in the background never sends keyup.
-window.addEventListener('blur', () => {
-  typed.clear()
-  show()
-})
+// A key lifted while the window is in the background never sends keyup. The plugin also sends "background"
+// when the app stops being the front app, in case the page doesn't see the window lose focus.
+window.addEventListener('blur', releaseTyped)
+document.addEventListener('visibilitychange', releaseTyped)
+window.__JUCE__?.backend.addEventListener('background', releaseTyped)
 
 const numbers = (value: unknown) => (Array.isArray(value) ? value.filter((n): n is number => typeof n === 'number') : [])
 

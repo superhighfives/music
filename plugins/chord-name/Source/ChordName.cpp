@@ -257,6 +257,15 @@ private:
     // The payload is { notes, pads, move, inputs, bluetooth }: move is true when Move's ports are open.
     void timerCallback() override
     {
+        // Keys held down when the app goes to the background never send their key-up to the page.
+        if (const auto front = juce::Process::isForegroundProcess(); front != wasFront)
+        {
+            wasFront = front;
+
+            if (! front)
+                web.emitEventIfBrowserIsVisible ("background", {});
+        }
+
         const auto nowNotes = held.read();
         const auto nowPads = pads.read();
         const auto move = midiInputs.moveConnected();
@@ -339,6 +348,7 @@ private:
     std::array<uint64_t, 2> sentNotes { ~uint64_t {}, ~uint64_t {} };
     std::array<uint64_t, 2> sentPads { ~uint64_t {}, ~uint64_t {} };
     bool sentMove = false;
+    bool wasFront = true;
     int ticksSinceSend = 0;
     StandaloneMidiInputs midiInputs;
 
