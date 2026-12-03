@@ -49,6 +49,7 @@ const NAMED_CHORDS = [
   ['7♯9', [0, 4, 7, 10, 15], [7]],
   ['7♯11', [0, 4, 7, 10, 18], [7]],
   ['M7♯11', [0, 4, 7, 11, 18], [7]],
+  ['M7♭9', [0, 4, 7, 11, 13], [7]],
 ]
 
 const INTERVAL_NAMES = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th']
