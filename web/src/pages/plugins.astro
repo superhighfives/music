@@ -25,13 +25,9 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <ul class="cards">
           {PLUGINS.map((x) => (
             <li class="card">
-              <span class="shots">
-                {x.shots.map((shot) => (
-                  <a href={shot.src} target="_blank" rel="noopener">
-                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
-                  </a>
-                ))}
-              </span>
+              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
+                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
+              </a>
               <span class="name">{x.name}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
@@ -51,13 +47,9 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <ul class="cards">
           {DEVICES.map((x) => (
             <li class="card">
-              <span class="shots">
-                {x.shots.map((shot) => (
-                  <a href={shot.src} target="_blank" rel="noopener">
-                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
-                  </a>
-                ))}
-              </span>
+              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
+                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
+              </a>
               <span class="name">{x.name}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
@@ -74,16 +66,12 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <h2>
           Live extensions <span class="dim">Right-click tools that read and rewrite a Live Set. They need Live 12.4.5 Suite (public beta) or later.</span>
         </h2>
-        <ul class="cards">
+        <ul class="cards pairs">
           {EXTENSIONS.map((x) => (
             <li class="card">
-              <span class="shots">
-                {x.shots.map((shot) => (
-                  <a href={shot.src} target="_blank" rel="noopener">
-                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
-                  </a>
-                ))}
-              </span>
+              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
+                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
+              </a>
               <span class="name">{x.id}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
