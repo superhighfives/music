@@ -1,5 +1,14 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-// Keep the app's Vite plugins out of unit tests, but resolve ~/ like the app.
-export default defineConfig({ resolve: { alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) } } })
+// Keep the app's Vite plugins out of unit tests, but resolve ~/ and ~music like the app.
+// The shared chord code's tests are in tools/music, so they run here too.
+export default defineConfig({
+  resolve: {
+    alias: {
+      '~': fileURLToPath(new URL('./src', import.meta.url)),
+      '~music': fileURLToPath(new URL('../tools/music/music.ts', import.meta.url)),
+    },
+  },
+  test: { dir: '..', include: ['web/src/**/*.test.ts', 'tools/music/**/*.test.ts'] },
+})

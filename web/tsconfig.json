@@ -1,6 +1,7 @@
 {
   "include": [
     "src",
+    "../tools/music",
     "alchemy.run.ts",
     "astro.config.ts"
   ],
@@ -26,6 +27,13 @@
     "paths": {
       "~/*": [
         "./src/*"
+      ],
+      "~music": [
+        "../tools/music/music.ts"
+      ],
+      // tools/music has no node_modules of its own. Its tests use web's vitest.
+      "vitest": [
+        "./node_modules/vitest"
       ]
     },
     "jsxImportSource": "preact",

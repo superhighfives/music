@@ -1,8 +1,8 @@
 # setup
 
-How the Mac Mini studio is set up: tools, Claude driving Live, plugins and their
-licenses, and the workarounds we hit. Follow it top to bottom to rebuild the Mini
-or set up another machine. [`GUIDE.md`](GUIDE.md) is the wider "AI in Ableton"
+How to set up a Mac studio for Live: tools, Claude driving Live, plugins and
+their licenses, and the workarounds we hit. Follow it top to bottom to set up a
+machine. [`GUIDE.md`](GUIDE.md) is the wider "AI in Ableton"
 starter guide: what each tool is for and what's worth buying.
 
 Last checked: 29 November 2026.
@@ -15,10 +15,10 @@ uv). Ableton itself is deliberately kept out of dotfiles.
 
 | What | Version / setting |
 | --- | --- |
-| Live | 12 Suite, beta (Live 12.4.5 or later, for Extensions). The Mini runs 12.4.15b1 |
+| Live | 12 Suite, beta (Live 12.4.5 or later, for Extensions). Tested with 12.4.15b1 |
 | Audio | 48 kHz; record at 24-bit (Settings → Record, Warp & Launch) |
 | Plug-Ins | VST3 System Folders **on**, VST2 **off**, Use Audio Units v3 **on** (for MRT2). Prefer VST3 versions in sets |
-| Extensions | Developer Mode on, for `pnpm start` in `ableton/extensions/*` |
+| Extensions | Developer Mode on, for `pnpm start` in `tools/extensions/*` |
 
 ## Claude drives Live (AbletonMCP)
 
@@ -31,8 +31,8 @@ sharing off, so it loads whenever Claude Code runs inside `music/`.
    ```sh
    uvx --from ableton-mcp ableton-mcp-install-script
    ```
-   It lands in `~/Music/Ableton/User Library/Remote Scripts/AbletonMCP`. The
-   Mini runs ableton-mcp 1.5.0, which installs Remote Script 1.9.0.
+   It lands in `~/Music/Ableton/User Library/Remote Scripts/AbletonMCP`. Tested
+   with ableton-mcp 1.5.0, which installs Remote Script 1.9.0.
 2. Restart Live. In **Settings → Link, Tempo & MIDI**, set a Control Surface to
    **AbletonMCP**, Input and Output **None**.
 3. Start Claude Code in `music/` and approve the project's AbletonMCP server.
@@ -50,7 +50,7 @@ it. To check: `lsof -nP -iTCP:9877 -sTCP:LISTEN` should show `127.0.0.1:9877`.
 
 ## Talking to Live from a laptop or phone
 
-Run Claude Code on the Mini and reach it with Remote Control:
+Run Claude Code on the studio Mac and reach it with Remote Control:
 
 ```sh
 cd ~/Development/music      # dotfiles open terminals inside tmux
@@ -75,7 +75,7 @@ signature (`pkgutil --check-signature <pkg>`), then install with
 | FabFilter Saturn, Timeless 2, Twin 2, Volcano 2 (legacy, optional) | Same license. Install only to open older sets that use them. fabfilter.com/support/downloads |
 | Arturia V Collection 11 Pro (45 instruments + Analog Lab Pro) | arturia.com account; install and activate in Arturia Software Center. Steps below |
 | Synplant 2 + PhenoType | soniccharge.com account; authorize in Sonic Charge Authenticator. Install with [`scripts/install-synplant.sh`](scripts/install-synplant.sh) |
-| Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app` and the standalone `MRT2.app` to /Applications before first open (earlier builds shipped separate `MRT2 - Collider.app` and `MRT2 - Jam.app`); opening the AU app once registers the plugin. It shows in Live under Plug-Ins → AUv3 → Google. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. The Mini's base M4 runs the small model; first launch downloads its weights (about 450 MB) |
+| Magenta RealTime 2 (AU + standalone) | Free, from Google Magenta ([magenta.withgoogle.com/mrt2](https://magenta.withgoogle.com/mrt2)). Move `MRT2 (AU).app` and the standalone `MRT2.app` to /Applications before first open (earlier builds shipped separate `MRT2 - Collider.app` and `MRT2 - Jam.app`); opening the AU app once registers the plugin. It shows in Live under Plug-Ins → AUv3 → Google. Needs Live at 48 kHz (44.1 kHz distorts or goes silent) and **Use Audio Units v3** on in Plug-Ins settings. No Drums only nudges the model; remove prompts that imply drums (for example "Jazz Piano Trio") and reset. A base M-series chip runs the small model; first launch downloads its weights (about 450 MB) |
 | Goodhertz LA-210 | Free, from [goodhertz.com/la-210](https://goodhertz.com/la-210); needs a Goodhertz account. Still in beta |
 | iZotope Ozone 12 Elements | iZotope / Native Instruments account; authorize in Native Access |
 | iZotope RX 12 Standard | Same iZotope / Native Instruments account (Native Access) |
@@ -138,7 +138,7 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 
 ## Generated textures
 
-[`ableton/textures/gen_textures.py`](../ableton/textures/) generates Stable
+[`tools/textures/gen_textures.py`](../tools/textures/) generates Stable
 Audio 2.5 textures on Replicate into `~/Music/Ableton/User Library/Samples/AI
 Textures`. It needs `REPLICATE_API_TOKEN` in the environment and ffmpeg.
 

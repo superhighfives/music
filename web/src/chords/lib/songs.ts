@@ -1,4 +1,4 @@
-import { mod, scaleById } from './music'
+import { mod, scaleById } from '~music'
 
 /** A chord name read as one of our chord types. `bass` is the note after a slash, as in "G/B". */
 export type SongChord = { name: string; root: number; chord: string; bass?: number | undefined }

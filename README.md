@@ -44,17 +44,15 @@ Or point your agent at this repo and have it make your own version, built around
 | Folder | What it is | Where it lives |
 | --- | --- | --- |
 | [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Extensions](https://music.charliegleason.com/ableton), [Tools](https://music.charliegleason.com/tools) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
-| [`ableton/`](ableton/) | Ableton Live 12 Extensions I've built for my own sets, plus a Stable Audio texture generator | [Releases](https://github.com/superhighfives/music/releases) |
-| [`plugins/`](plugins/) | Audio plugins, such as [chord-name](plugins/chord-name/), which shows the chord you play from any MIDI device (VST3, AU and a standalone app) | This repo |
-| [`max/`](max/) | Max for Live devices, such as [chord-name](max/chord-name/), which shows the chord you hold | This repo |
-| [`setup/`](setup/) | The Mac Mini studio: tools, Claude driving Live, plugins and licenses, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
+| [`tools/`](tools/) | What I build for Live: [Extensions](tools/extensions/) for my own sets, a [Max for Live device](tools/max/chord-name/) and a [plugin](tools/plugins/chord-name/) (VST3, AU and a standalone app) that show the chord you play, a Stable Audio [texture generator](tools/textures/), and the [chord code](tools/music/) they share with the site | [Releases](https://github.com/superhighfives/music/releases) for Extensions; this repo for the rest |
+| [`setup/`](setup/) | How to set up a Mac studio: tools, Claude driving Live, plugins and licenses, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
 
-Every folder is self-contained, with its own `package.json` and lockfile;
-nothing is shared between them. Two exceptions use the chord code in
-`web/src/chords/lib/music.ts`, so that everything names chords the same way:
-the plugin's UI (`plugins/chord-name/ui/main.ts`) imports it, and
-`max/chord-name/test.mjs` checks the Max device's copy against it. `max/` has
-no dependencies, so it has no `package.json`.
+Every folder is self-contained, with its own `package.json` and lockfile.
+The exception is the chord code in [`tools/music/music.ts`](tools/music/), so
+that everything names chords the same way. The site imports it as `~music` and
+runs its tests. The plugin's UI imports it, and the Max device's test checks
+its copy against it. `tools/max/` and `tools/music/` have no dependencies, so
+they have no `package.json`.
 
 ## Claude and Live
 
@@ -70,20 +68,20 @@ and so on. Each folder's README has the details.
 ## Deploys
 
 `web/` is an Astro site on a Cloudflare Worker, deployed
-with Alchemy. Its workflow, `.github/workflows/web.yml`, only runs when `web/`
-changes: each pull request is type-checked, tested and deployed to its own
+with Alchemy. Its workflow, `.github/workflows/web.yml`, only runs when `web/` or
+`tools/music/` changes: each pull request is type-checked, tested and deployed to its own
 preview, which is removed when it closes; pushes to `main` deploy the live site.
 See [`web/README.md`](web/README.md#deploy) for the stages and secrets.
 
-`ableton/` doesn't deploy. Extensions are released by hand as `.ablx` files, with
-tags prefixed `ableton/` (see its README).
+`tools/` doesn't deploy. Extensions are released by hand as `.ablx` files, with
+tags prefixed `ableton/` (see [`tools/extensions/`](tools/extensions/)).
 
 ## History
 
 `chords/` and `ableton/` were separate repos, `superhighfives/chords` and
 `superhighfives/ableton`, now archived. Their full histories were moved into
 these folders, so `git log --follow` on a chords file goes back to the first
-commit. chords and sounds were separate apps at chords.charliegleason.com and
+commit. `ableton/` later moved to `tools/extensions/`. chords and sounds were separate apps at chords.charliegleason.com and
 sounds.charliegleason.com until they moved into `web/`; those addresses are
 gone. Ableton's
 earlier release tags are `ableton/progressive-1.0.0` and

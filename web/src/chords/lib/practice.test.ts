@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { padGrid, scaleById } from './music'
+import { padGrid, scaleById } from '~music'
 import { EXERCISES, HIT_MS, judge, summarize, type PracticeEvent } from './practice'
 
 const MS_PER_BEAT = 500

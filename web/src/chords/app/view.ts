@@ -14,7 +14,7 @@ import {
   type Layout,
   type Pad,
   type Voicing,
-} from '../lib/music'
+} from '~music'
 import { eventLabel, type Result } from '../lib/practice'
 import { SONGS, chordLabel, unknownChords, type Song, type SongEvent } from '../lib/songs'
 import { TUTORIALS, type Tutorial } from '../lib/tutorials'

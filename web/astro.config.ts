@@ -19,6 +19,14 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-    resolve: { alias: { '~': fileURLToPath(new URL('./src', import.meta.url)) } },
+    resolve: {
+      alias: {
+        '~': fileURLToPath(new URL('./src', import.meta.url)),
+        // The chord code, shared with the plugin and the Max device.
+        '~music': fileURLToPath(new URL('../tools/music/music.ts', import.meta.url)),
+      },
+    },
+    // The dev server serves only web/ unless told otherwise, and ~music is outside it.
+    server: { fs: { allow: ['.', '../tools/music'] } },
   },
 })

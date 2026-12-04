@@ -24,25 +24,26 @@ First written 15 November 2026 as a claude.ai doc; moved here and updated
 | Harmony Engine | Real-time vocal harmonies, up to four voices, set by key and scale or played from MIDI. For live vocals after AutoTune Advanced |
 | Chord-O-Mat 3 (Max for Live) | Quick chord beds for pads |
 | ClyphX Pro | Macro scripting in Live |
-| Ableton Move | Sketching ideas away from the Mini |
+| Ableton Move | Sketching ideas away from the computer |
 | Tascam DR-40XP | 32-bit float field recorder: X/Y or A/B mics, 2 XLR inputs, USB-C interface. For acoustic guitar, conversations, ambience and demos |
-| Your own Live Extensions: ambient, chords, progressive, reverse-midi | In [`ableton/`](../ableton/); ambient's Template tab builds a starting set |
+| Your own Live Extensions: ambient, chords, progressive, reverse-midi | In [`tools/extensions/`](../tools/extensions/); ambient's Template tab builds a starting set |
+| Chord Name, as a Max for Live device and a plugin | In [`tools/`](../tools/); shows the chord you play |
 
 The Sonic Charge Authenticator lists only Synplant 2 and Synplant v1, so
 Bitspeek, Echobode, Permut8 and Microtonic aren't owned.
 
 ## Recommended setup
 
-Everything runs on the Mac Mini. Start with what you own and pay only for
+Everything runs on one Mac. Start with what you own and pay only for
 Replicate runs; buy a mastering tool once you have a track worth finishing.
 
 1. **Live 12's own tools first:** MIDI Tools for generative notes, stem
    separation, and Splice's Search with Sound in the browser. All free with
    Suite, and they carry over to Live 13.
-2. **Claude driving Live:** ableton-mcp with Claude Code on the Mini, which you
+2. **Claude driving Live:** ableton-mcp with Claude Code on the studio Mac, which you
    chat with from your laptop or phone (see [`README.md`](README.md)).
 3. **Stable Audio 2.5 on Replicate for raw texture:** commercially safe, up to
-   190 s a clip. [`gen_textures.py`](../ableton/textures/) generates clips in a
+   190 s a clip. [`gen_textures.py`](../tools/textures/) generates clips in a
    key and tempo and checks the key. Run results through Soundtoys or Saturn and
    Timeless for character.
 4. **One instrument that turns sound into playable pads:** Synplant 2. Genopatch
@@ -85,8 +86,8 @@ Skip [MusicGen](https://www.replicate.com/meta/musicgen) for anything you'll
 release: its weights are non-commercial. Suno and Udio are poor fits now that
 their downloads are limited.
 
-On the Mini, Magenta RealTime 2's 2.4B model needs an M3 Pro, M2 Max or better,
-so a base Mini gets the 230M model. Generate outside Live where you can: a model
+Magenta RealTime 2's 2.4B model needs an M3 Pro, M2 Max or better, so a base
+M-series chip gets the 230M model. Generate outside Live where you can: a model
 and a session together need a lot of memory.
 
 ## AI mixing and mastering
@@ -118,7 +119,7 @@ than any one-click master.
 | [ableton-mcp](https://github.com/ahujasid/ableton-mcp) | Claude builds tracks, writes MIDI, loads devices, drops in audio clips | No rendering or export; third-party plugins sometimes won't load by name ([guide](https://mcp.directory/blog/ableton-mcp-complete-guide-2026)) |
 | [ableton-mcp-extended](https://github.com/uisato/ableton-mcp-extended) | More device parameter control, ElevenLabs sound effects | Smaller project; automation is buggy |
 | [AbletonOSC](https://www.github.com/ideoforms/AbletonOSC) | Your own scripts talking to Live over OSC | No audio import or browser loading |
-| [Live Extensions SDK](https://ableton.github.io/extensions-sdk) (in use) | Right-click tools inside Live; see [`ableton/`](../ableton/) | Only Live's own devices, no third-party plugins or Max for Live devices |
+| [Live Extensions SDK](https://ableton.github.io/extensions-sdk) (in use) | Right-click tools inside Live; see [`tools/extensions/`](../tools/extensions/) | Only Live's own devices, no third-party plugins or Max for Live devices |
 | [Max for Live v8 JS](https://adammurray.link/max-for-live/v8-in-live/) and [Node for Max](https://docs.cycling74.com/max8/vignettes/00_N4M_index) | A device inside Live that calls Replicate | More work; v8 runs on Max's low-priority thread |
 
 ### How a Claude session goes
@@ -135,7 +136,7 @@ the mix.
 Limits: Claude can't hear and can't render or export, so you listen and bounce
 by hand. Big multi-step asks can time out, so save the set first.
 
-**Voice:** at the Mini, Claude Code's `/voice` dictation (hold Space; not over
+**Voice:** at the studio Mac, Claude Code's `/voice` dictation (hold Space; not over
 SSH). From a laptop or phone, use the device's own dictation in the Remote
 Control chat.
 

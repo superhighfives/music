@@ -5,7 +5,7 @@ export const DEVICES = [
     name: 'Chord Name',
     about: 'Shows the notes you hold and their chord name, such as Am7/E, named the same way as the Chords page.',
     how: 'Drag it onto a MIDI track, before the instrument.',
-    href: 'https://github.com/superhighfives/music/raw/main/max/chord-name/chord-name.amxd',
+    href: 'https://github.com/superhighfives/music/raw/main/tools/max/chord-name/chord-name.amxd',
   },
 ]
 

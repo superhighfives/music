@@ -17,7 +17,7 @@ import {
   type Layout,
   type Pad,
   type Voicing,
-} from '../lib/music'
+} from '~music'
 import { EXERCISES, eventAllowedPcs, exerciseById, judge, type PracticeEvent } from '../lib/practice'
 import { parseSheet, songById, songEvents, songKey, type Song, type SongChord } from '../lib/songs'
 import { TUTORIALS, tutorialById } from '../lib/tutorials'

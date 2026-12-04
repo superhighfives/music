@@ -2,7 +2,7 @@ import { Subscription } from '@effect/ui'
 import { Html, HtmlSubscription } from '@effect/ui/html'
 import { Schema } from 'effect'
 import { BUTTON } from '../lib/move'
-import { mod } from '../lib/music'
+import { mod } from '~music'
 import { HIT_MS, eventAllowedPcs, judge, summarize } from '../lib/practice'
 import { tutorialById, type Tutorial } from '../lib/tutorials'
 import {

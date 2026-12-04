@@ -1,4 +1,4 @@
-import { NOTE_NAMES, chordType, mod, noteName } from './music'
+import { NOTE_NAMES, chordType, mod, noteName } from '~music'
 
 /*
  * Practice: play notes and chords on time against a moving playhead.

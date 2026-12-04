@@ -1,4 +1,4 @@
-import type { Layout } from './music'
+import type { Layout } from '~music'
 
 /** A step either waits for a chord on Move or for the Next button. */
 export type TutorialStep = { text: string } & ({ kind: 'info' } | { kind: 'chord'; root: number; chord: string })

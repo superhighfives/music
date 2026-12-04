@@ -1,14 +1,15 @@
 name: Web
 
-# Every pull request that touches web/ deploys its own preview stage, pr-<number>, with its own
-# Worker and database, and destroys it when the pull request closes. Pushes to main deploy prod.
+# Every pull request that touches web/, or the chord code it shares in tools/music/, deploys its own
+# preview stage, pr-<number>, with its own Worker and database, and destroys it when the pull request
+# closes. Pushes to main deploy prod.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    paths: ["web/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "tools/music/**", ".github/workflows/web.yml"]
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "tools/music/**", ".github/workflows/web.yml"]
   workflow_dispatch:
 
 # One run per stage at a time. A deploy is not canceled halfway, so state stays consistent.
