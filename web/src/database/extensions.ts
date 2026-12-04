@@ -1,9 +1,9 @@
 import type { Entry } from './types'
 
-/** The site's own Live Extensions. Facts from EXTENSIONS in ~/extensions and the /ableton page. */
+/** The site's own Live Extensions. Facts from EXTENSIONS in ~/extensions and the /plugins page. */
 
 const TOOL = 'Extensions: ambient, chords, progressive, reverse-midi'
-const SOURCE = { label: 'Extensions on this site', href: 'https://music.charliegleason.com/ableton' }
+const SOURCE = { label: 'Extensions on this site', href: 'https://music.charliegleason.com/plugins' }
 
 export const EXTENSIONS_DB: Entry[] = [
   {

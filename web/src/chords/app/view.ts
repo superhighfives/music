@@ -270,6 +270,7 @@ function ConnectScreen(h: H, status: MoveStatus) {
           h.li.children('On Move, hold Shift, press Step 2, select Control Live, then press the wheel.'),
           h.li.children('Move shows "Connect Live via USB-C". That is correct: Live does not have to be open.'),
         ),
+        chordNameLink(h),
       ),
     ),
     h.div.class(`${PAGE_WIDTH} shrink-0 pb-4`).children(Footer(h, false)),
@@ -620,6 +621,13 @@ const pianoCredit = (h: H) =>
     '.',
   )
 
+const chordNameLink = (h: H) =>
+  h.p.class('text-sm text-neutral-500').children(
+    'Name the chords you play in Live or any other app with ',
+    h.a.class('underline hover:text-neutral-300').attr('href', '/plugins').children('Chord Name'),
+    '.',
+  )
+
 /** The pickers for one sidebar tab. */
 function TabPanel(h: H, model: ChordsModel, d: Derived, tab: Tab) {
   const { search, tutorial, exercise, song } = d
@@ -794,6 +802,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
                   TabPanel(h, model, d, tab),
                 ]
               : TabPanel(h, model, d, tab),
+            chordNameLink(h),
             pianoCredit(h),
             Footer(h),
           ),
@@ -950,7 +959,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
               h.div.class('flex min-h-0 flex-1 flex-col gap-3 border-t border-neutral-900 pt-3 lg:hidden').children(
                 tabs,
                 h.div.class('min-h-0 overflow-y-auto').children(
-                  h.div.class('flex flex-col gap-4').children(TabPanel(h, model, d, tab), pianoCredit(h), Footer(h)),
+                  h.div.class('flex flex-col gap-4').children(TabPanel(h, model, d, tab), chordNameLink(h), pianoCredit(h), Footer(h)),
                 ),
               ),
             ],

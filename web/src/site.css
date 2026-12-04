@@ -39,7 +39,7 @@
   --lit-ink: light-dark(oklch(0.5 0.15 38), oklch(0.78 0.13 50));
   --lit-soft: light-dark(oklch(0.93 0.045 50), oklch(0.32 0.06 45));
 }
-[data-section='ableton'] {
+[data-section='plugins'] {
   --lit: oklch(0.78 0.12 248);
   --lit-ink: light-dark(oklch(0.5 0.13 252), oklch(0.78 0.12 248));
   --lit-soft: light-dark(oklch(0.94 0.03 248), oklch(0.28 0.05 250));
@@ -150,6 +150,9 @@ span.mini.bars { grid-template-columns: 1fr; }
 .mini ellipse { fill: var(--lit); }
 .card .blurb { font-size: 16px; color: var(--muted); line-height: 1.45; }
 .card .meta { margin-top: auto; display: grid; gap: 8px; }
+/* Screenshots on the /plugins cards. A card with two sits them side by side when it is wide enough. */
+.card .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.card .shots img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .card .meta > .btn { justify-self: start; }
 .cards.template { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 760px) { .cards.template { grid-template-columns: minmax(0, 1fr); } }

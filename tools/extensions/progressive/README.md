@@ -20,7 +20,7 @@ You don't need Node or the SDK just to use it:
 3. Enable it; restart Live if prompted.
 
 **Use it:** create or select a **MIDI track**, right-click its title bar (or an
-empty clip slot on it) → **Generate Progressions…**. Choose a key, mode,
+empty clip slot on it) → **Extensions** → **Generate Progressions…**. Choose a key, mode,
 progression, voicing, motion and output, then **Generate**. Switch to Session
 view (Tab) to launch the chord clips, or map them to a controller with Live's
 **MIDI Map mode** (⌘M).
@@ -102,7 +102,7 @@ pnpm start
 ```
 
 Builds `src/extension.ts → dist/extension.js` and loads it into Live. Then in a
-Live Set: right‑click a **MIDI track** → **Generate Progressions…**.
+Live Set: right‑click a **MIDI track** → **Extensions** → **Generate Progressions…**.
 
 ## Develop
 

@@ -20,7 +20,7 @@ You don't need Node or the SDK just to use it:
 3. Enable it; restart Live if prompted.
 
 **Use it:** create or select a **MIDI track**, right-click its title bar (or an
-empty clip slot on it) → **Map Chords…**. Pick a key and mode, click chords into
+empty clip slot on it) → **Extensions** → **Map Chords…**. Pick a key and mode, click chords into
 a section, then **Generate**. The progression is written onto the track's
 Arrangement timeline.
 
@@ -96,7 +96,7 @@ pnpm start
 ```
 
 Builds `src/extension.ts → dist/extension.js` and loads it into Live. Then in a
-Live Set: right‑click a **MIDI track** → **Map Chords…**.
+Live Set: right‑click a **MIDI track** → **Extensions** → **Map Chords…**.
 
 ## Develop
 

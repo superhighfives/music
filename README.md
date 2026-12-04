@@ -23,7 +23,7 @@ Or point your agent at this repo and have it make your own version, built around
       <p><strong>Theory</strong><br>A theory book you can play, with a drawing for every idea.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Plugins: the list of Live extensions to download"></a>
+      <a href="https://music.charliegleason.com/plugins"><img src=".github/readme/plugins.png" alt="Plugins: Chord Name, the Max for Live device and the Live extensions, each with a screenshot and a download"></a>
       <p><strong>Plugins</strong><br>A plugin and a Max for Live device that name the chord you play, and Live extensions that write chords, progressions and ambient beds into a set.</p>
     </td>
   </tr>
@@ -43,7 +43,7 @@ Or point your agent at this repo and have it make your own version, built around
 
 | Folder | What it is | Where it lives |
 | --- | --- | --- |
-| [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Extensions](https://music.charliegleason.com/ableton), [Studio](https://music.charliegleason.com/studio) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
+| [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Plugins](https://music.charliegleason.com/plugins) (a plugin, a Max for Live device and Live extensions to download), [Studio](https://music.charliegleason.com/studio) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
 | [`tools/`](tools/) | What I build for Live: [Extensions](tools/extensions/) for my own sets, a [Max for Live device](tools/max/chord-name/) and a [plugin](tools/plugins/chord-name/) (VST3, AU and a standalone app) that show the chord you play, a Stable Audio [texture generator](tools/textures/), and the [chord code](tools/music/) they share with the site | [Releases](https://github.com/superhighfives/music/releases) |
 | [`setup/`](setup/) | How to set up a Mac studio: tools, Claude driving Live, plugins and licenses, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
 

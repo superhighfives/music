@@ -1,7 +1,7 @@
 # ambient
 
 An Ableton Live 12 Extension for writing **generative ambient soundscapes**.
-Right-click a **MIDI track** → **Generate Ambient…** to open a tabbed dialog,
+Right-click a **MIDI track** → **Extensions** → **Generate Ambient…** to open a tabbed dialog,
 pick a key/mode and a generator, and it writes looping MIDI clips — building the
 tracks, scenes, and (optionally) a tuned reverb + delay chain for you.
 
@@ -105,7 +105,7 @@ You don't need Node or the SDK just to use it:
 2. In Live, open **Settings → Extensions** and drag the `.ablx` onto the page.
 3. Enable it; restart Live if prompted.
 
-**Use it:** right-click a **MIDI track** → **Generate Ambient…**, choose a
+**Use it:** right-click a **MIDI track** → **Extensions** → **Generate Ambient…**, choose a
 generator, then **Generate**. Switch to Session view (Tab) and launch the new
 scene(s).
 
@@ -144,7 +144,7 @@ pnpm start
 
 This builds `src/extension.ts → dist/extension.js` and loads it into Live. You
 should see `ambient extension activated.` in the terminal. Right-click a MIDI
-track → **Generate Ambient…**.
+track → **Extensions** → **Generate Ambient…**.
 
 ## Test
 

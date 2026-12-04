@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ params }) => {
 }
 
 /**
- * Redirects to the file in the newest release, so /ableton links never need a version bump.
+ * Redirects to the file in the newest release, so /plugins links never need a version bump.
  * If GitHub can't be reached, it falls back to the release list filtered to that tag prefix.
  */
 async function latestRelease(file: string, prefix: string): Promise<Response> {
@@ -32,14 +32,14 @@ async function latestRelease(file: string, prefix: string): Promise<Response> {
       // `cf` is a Workers-only fetch option that the DOM RequestInit type doesn't know.
     } as RequestInit)
     if (!res.ok) {
-      console.warn(`ableton/${file}: GitHub answered ${res.status}, sending the release list`)
+      console.warn(`plugins/${file}: GitHub answered ${res.status}, sending the release list`)
       return Response.redirect(fallback, 302)
     }
     const url = newestAsset(await res.json(), prefix, file.slice(file.lastIndexOf('.')))
-    if (!url) console.warn(`ableton/${file}: no release has it, sending the release list`)
+    if (!url) console.warn(`plugins/${file}: no release has it, sending the release list`)
     return Response.redirect(url ?? fallback, 302)
   } catch (e) {
-    console.warn(`ableton/${file}: ${e}, sending the release list`)
+    console.warn(`plugins/${file}: ${e}, sending the release list`)
     return Response.redirect(fallback, 302)
   }
 }

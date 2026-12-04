@@ -14,7 +14,7 @@ You don't need Node or the SDK just to use it:
 2. In Live, open **Settings → Extensions** and drag the `.ablx` onto the page.
 3. Enable it; restart Live if prompted.
 
-**Use it:** right-click any **MIDI clip** with notes → **Reverse Notes**. The
+**Use it:** right-click any **MIDI clip** with notes → **Extensions** → **Reverse Notes**. The
 notes flip end-to-front in one undo step (⌘Z to revert).
 
 The rest of this README is for **developing** the extension from source.
@@ -57,7 +57,7 @@ should see `reverse-midi extension activated.` in the terminal.
 Then in Live:
 
 1. Add a MIDI clip with a few notes (Session or Arrangement).
-2. Right-click the clip → **Reverse Notes**.
+2. Right-click the clip → **Extensions** → **Reverse Notes**.
 3. The notes flip end-to-front. Ctrl/Cmd-Z undoes it in one step.
 
 ## Scripts

@@ -10,7 +10,7 @@
 | `/chords` | chords: chord shapes on the Ableton Move pad grid | `src/chords/`, `src/pages/chords.astro` |
 | `/production` | Production: a step-by-step course in music production with Ableton Live 12 | `src/production/`, `src/pages/production/` |
 | `/theory` | Theory: an illustrated, playable music theory book, with a daily email | `src/theory/`, `src/pages/theory/` |
-| `/ableton` | The Ableton Live Extensions, with downloads | `src/pages/ableton.astro`, `src/extensions.ts` |
+| `/plugins` | The plugin, the Max for Live device and the Live extensions, with downloads | `src/pages/plugins.astro`, `src/extensions.ts` |
 | `/studio` | The studio setup, with exercises for each tool and links to Production lessons | `src/pages/studio.astro`, `src/studio.ts` |
 
 ## How it fits together
@@ -144,7 +144,7 @@ curl 'http://localhost:1337/cdn-cgi/handler/scheduled?cron=0+7+*+*+*'
 
 ### Ableton Extensions
 
-`/ableton/<extension>.ablx` redirects to that extension's newest release on
+`/plugins/<extension>.ablx` redirects to that extension's newest release on
 GitHub (tags `ableton/<extension>-<version>`), so the page never needs a version
 bump. To add an extension, add it to `src/extensions.ts`; its `id` must match
 its release tags.

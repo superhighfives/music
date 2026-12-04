@@ -6,7 +6,7 @@ It builds as VST3, AU and a standalone app for macOS 12 or later. It makes no so
 
 ## Install
 
-Download the `.dmg` from [Plugins](https://music.charliegleason.com/ableton) or the [releases](https://github.com/superhighfives/music/releases?q=chord-name-). Open it, then drag the app to Applications, the VST3 to VST3 Plug-Ins and the AU to AU Plug-Ins. Restart your host, or rescan its plug-ins.
+Download the `.dmg` from [Plugins](https://music.charliegleason.com/plugins) or the [releases](https://github.com/superhighfives/music/releases?q=chord-name-). Open it, then drag the app to Applications, the VST3 to VST3 Plug-Ins and the AU to AU Plug-Ins. Restart your host, or rescan its plug-ins.
 
 ## Use it
 
@@ -40,7 +40,7 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 
 ## Release
 
-The plugin and the [Max for Live device](../../max/chord-name/) share one release, tagged `chord-name-<version>`. The site's [Plugins](https://music.charliegleason.com/ableton) page links to the files in the newest one.
+The plugin and the [Max for Live device](../../max/chord-name/) share one release, tagged `chord-name-<version>`. The site's [Plugins](https://music.charliegleason.com/plugins) page links to the files in the newest one.
 
 1. Set the version in `project(CHORD_NAME VERSION …)` in `CMakeLists.txt`.
 2. Store notarization credentials once. This asks for an [app-specific password](https://support.apple.com/en-us/102654):

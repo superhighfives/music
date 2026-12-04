@@ -264,7 +264,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Write a progression with progressive, then reverse it with reverse-midi for a B section.',
         ],
         lessons: ['songs.vignette', 'drums.rack', 'scapes.live'],
-        links: [{ label: 'Plugins', href: '/ableton' }],
+        links: [{ label: 'Plugins', href: '/plugins' }],
       },
       {
         name: 'Chord-O-Mat 3 and Circle of Fifth',

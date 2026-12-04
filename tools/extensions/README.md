@@ -18,10 +18,10 @@ This folder is part of the [`music`](../../README.md) repo; commands below run f
 
 | Extension | What it does | How you trigger it |
 | --- | --- | --- |
-| [**chords**](chords/) | Shows every diatonic chord in a key as a grid (degrees I–VII × variations like 7th/sus/add9), lets you click out and save named sections, then writes the selected one onto the track's Arrangement timeline as a MIDI clip — adjacent repeats extend a chord's span. | Right-click a **MIDI track** → **Map Chords…** |
-| [**progressive**](progressive/) | Generates famous chord progressions (I–V–vi–IV, ii–V–I, 12-bar blues…) in any key/mode as MIDI chord clips, for songwriting. | Right-click a **MIDI track** → **Generate Progressions…** |
-| [**ambient**](ambient/) | Generates ambient soundscapes as looping MIDI clips: **Drift** (coprime phasing loops), **Bloom** (an evolving chord progression), **Aleatoric** (a probability shimmer), **Rhythm** (drum patterns on a Drum Rack), **Bass** (a bass loop that follows the chords), **Play** (an armed, ready-to-play instrument), and **Perform** (a Push-ready rig composing them all), with tuned reverb/delay chains. | Right-click a **MIDI track** → **Generate Ambient…** |
-| [**reverse-midi**](reverse-midi/) | Reverses the timing of every note in a MIDI clip, within the span of the existing notes, as one undo step. | Right-click a **MIDI clip** → **Reverse Notes** |
+| [**chords**](chords/) | Shows every diatonic chord in a key as a grid (degrees I–VII × variations like 7th/sus/add9), lets you click out and save named sections, then writes the selected one onto the track's Arrangement timeline as a MIDI clip — adjacent repeats extend a chord's span. | Right-click a **MIDI track** → **Extensions** → **Map Chords…** |
+| [**progressive**](progressive/) | Generates famous chord progressions (I–V–vi–IV, ii–V–I, 12-bar blues…) in any key/mode as MIDI chord clips, for songwriting. | Right-click a **MIDI track** → **Extensions** → **Generate Progressions…** |
+| [**ambient**](ambient/) | Generates ambient soundscapes as looping MIDI clips: **Drift** (coprime phasing loops), **Bloom** (an evolving chord progression), **Aleatoric** (a probability shimmer), **Rhythm** (drum patterns on a Drum Rack), **Bass** (a bass loop that follows the chords), **Play** (an armed, ready-to-play instrument), and **Perform** (a Push-ready rig composing them all), with tuned reverb/delay chains. | Right-click a **MIDI track** → **Extensions** → **Generate Ambient…** |
+| [**reverse-midi**](reverse-midi/) | Reverses the timing of every note in a MIDI clip, within the span of the existing notes, as one undo step. | Right-click a **MIDI clip** → **Extensions** → **Reverse Notes** |
 
 Each extension folder has its own README with full detail.
 
@@ -36,15 +36,20 @@ develop one. To install a packaged `.ablx`:
    [Releases page](https://github.com/superhighfives/music/releases)
    (e.g. `progressive-1.0.0.ablx`).
 2. In Live, open **Settings → Extensions** (Live 12.4.5 Suite beta or later).
-3. **Drag the `.ablx` onto the Extensions page** (or use its install control).
-4. Enable the extension in the list. Restart Live if prompted.
+3. **Turn off Developer Mode** on the same page. While it is on, Live does not
+   show installed extensions in its menus.
+4. **Drag the `.ablx` onto the Extensions page** (or use **Choose file**).
+   Restart Live if prompted.
+
+To update an extension, uninstall the old version on the same page first. Live
+does not install over an extension that is already there.
 
 ### Then initialize it in a Set
 
-Extensions surface as **right-click actions** — there's no separate window to
-open. Once installed and enabled:
+Extensions surface as **right-click actions**, in the **Extensions** submenu —
+there's no separate window to open. Once installed:
 
-- **chords** — create or select a **MIDI track**, right-click it → **Map
+- **chords** — create or select a **MIDI track**, right-click it → **Extensions** → **Map
   Chords…**. Pick a key and mode to see every diatonic chord as a grid (degrees
   I–VII across, variations like 7th/sus/add9 down), click chords into one or more
   named sections, then **Generate** the selected section onto the track's
@@ -52,11 +57,11 @@ open. Once installed and enabled:
   chord's span; 4/4). Your sections are remembered between opens. See
   [chords/README.md](chords/README.md).
 - **progressive** — create or select a **MIDI track**, right-click its title
-  bar (or an empty clip slot on it) → **Generate Progressions…**. Pick a key,
+  bar (or an empty clip slot on it) → **Extensions** → **Generate Progressions…**. Pick a key,
   mode, progression, voicing and output, then **Generate**. It writes the chords
   as Session clips (launchable and MIDI-mappable via Live's **MIDI Map mode**,
   ⌘M) or as an Arrangement row. See [progressive/README.md](progressive/README.md).
-- **ambient** — create or select a **MIDI track**, right-click it → **Generate
+- **ambient** — create or select a **MIDI track**, right-click it → **Extensions** → **Generate
   Ambient…**. Pick a key/mode and a generator — **Drift** (phasing pads),
   **Bloom** (a chord progression), **Aleatoric** (a probability shimmer),
   **Rhythm** (drum patterns on a Drum Rack), **Bass** (a bass loop that follows
@@ -64,7 +69,7 @@ open. Once installed and enabled:
   Push-ready rig composing them all) — then **Generate**. It
   builds the tracks, scenes, clips and an optional reverb/delay chain; switch to
   Session view (Tab) to launch them. See [ambient/README.md](ambient/README.md).
-- **reverse-midi** — right-click any **MIDI clip** → **Reverse Notes**. See
+- **reverse-midi** — right-click any **MIDI clip** → **Extensions** → **Reverse Notes**. See
   [reverse-midi/README.md](reverse-midi/README.md).
 
 ---
@@ -99,7 +104,8 @@ Start with `sdks/extensions-sdk-1.0.0-beta.1/docs/` or the online docs at
 ### Run an extension in Live
 
 In Live, enable **Settings → Extensions → Developer Mode** first (without it the
-CLI can't connect). Then, from an extension folder:
+CLI can't connect). While it is on, Live hides the installed extensions, so turn
+it off again to use them. Then, from an extension folder:
 
 ```sh
 pnpm install    # pulls the SDK + CLI from the local .tgz files, plus build tools

@@ -7,10 +7,10 @@ import Page from '~/layouts/Page.astro'
 import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
 ---
 
-<Page title="Plugins · music" description="A plugin and a Max for Live device that name the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/ableton.svg">
-  <div class="page" data-section="ableton">
+<Page title="Plugins · music" description="A plugin and a Max for Live device that name the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/plugins.svg">
+  <div class="page" data-section="plugins">
     <Masthead>
-      <a slot="brand" class="brand" href="/ableton">Plugins</a>
+      <a slot="brand" class="brand" href="/plugins">Plugins</a>
     </Masthead>
     <section class="hero">
       <PadMark lit={3} big />
@@ -25,11 +25,18 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <ul class="cards">
           {PLUGINS.map((x) => (
             <li class="card">
+              <span class="shots">
+                {x.shots.map((shot) => (
+                  <a href={shot.src} target="_blank" rel="noopener">
+                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
+                  </a>
+                ))}
+              </span>
               <span class="name">{x.name}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
               <span class="meta">
-                <a class="btn primary" href={`/ableton/${x.id}.dmg`}>
+                <a class="btn primary" href={`/plugins/${x.id}.dmg`}>
                   Download
                 </a>
               </span>
@@ -44,11 +51,18 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <ul class="cards">
           {DEVICES.map((x) => (
             <li class="card">
+              <span class="shots">
+                {x.shots.map((shot) => (
+                  <a href={shot.src} target="_blank" rel="noopener">
+                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
+                  </a>
+                ))}
+              </span>
               <span class="name">{x.name}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
               <span class="meta">
-                <a class="btn primary" href={`/ableton/${x.id}.amxd`}>
+                <a class="btn primary" href={`/plugins/${x.id}.amxd`}>
                   Download
                 </a>
               </span>
@@ -63,11 +77,18 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         <ul class="cards">
           {EXTENSIONS.map((x) => (
             <li class="card">
+              <span class="shots">
+                {x.shots.map((shot) => (
+                  <a href={shot.src} target="_blank" rel="noopener">
+                    <img src={shot.src} alt={shot.alt} width={1280} height={800} loading="lazy" decoding="async" />
+                  </a>
+                ))}
+              </span>
               <span class="name">{x.id}</span>
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
               <span class="meta">
-                <a class="btn primary" href={`/ableton/${x.id}.ablx`}>
+                <a class="btn primary" href={`/plugins/${x.id}.ablx`}>
                   Download
                 </a>
               </span>
@@ -84,11 +105,11 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
             </span>
           </li>
           <li>
-            <span>In Live, open Settings → Extensions.</span>
+            <span>In Live, open Settings → Extensions. Turn off Developer Mode: while it is on, installed extensions do not show.</span>
           </li>
           <li>
             <span>
-              Drag the <code>.ablx</code> onto the Extensions page, then turn it on. Restart Live if it asks.
+              Drag the <code>.ablx</code> onto the Extensions page. Restart Live if it asks.
             </span>
           </li>
         </ol>
@@ -97,6 +118,6 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         </p>
       </section>
     </div>
-    <SiteFooter current="ableton" />
+    <SiteFooter current="plugins" />
   </div>
 </Page>

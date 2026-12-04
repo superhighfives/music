@@ -113,7 +113,7 @@ async function run(context: ExtensionContext<"1.0.0">, handle: Handle) {
   const html = dialogHtml.replace("__DEFAULTS_JSON__", () => json);
   const url = `data:text/html,${encodeURIComponent(html)}`;
 
-  const raw = await context.ui.showModalDialog(url, 480, 600);
+  const raw = await context.ui.showModalDialog(url, 480, 630);
   if (!raw) return;
   const cfg = JSON.parse(raw) as DialogResult;
   if (cfg.cancelled) return;
