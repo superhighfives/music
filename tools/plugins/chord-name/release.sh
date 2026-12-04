@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the files for a Chord Name release into release/:
-#   Chord-Name-<version>.dmg  the app, VST3 and AU for Apple silicon and Intel, signed and notarized
+#   Chord-Name-<version>.dmg  the app, VST3, AU and AU MIDI FX for Apple silicon and Intel, signed and notarized
 #   chord-name.amxd           the Max for Live device
 # It does not tag or publish. README.md has the steps after it.
 #
@@ -16,6 +16,7 @@ profile="${NOTARY_PROFILE:-notary}"
 version=$(sed -n 's/^project(CHORD_NAME VERSION \(.*\))$/\1/p' CMakeLists.txt)
 build=build-release
 artefacts="$build/ChordName_artefacts/Release"
+midifx="$build/ChordNameMIDIFX_artefacts/Release"
 out=release
 stage="$out/Chord Name $version"
 dmg="$out/Chord-Name-$version.dmg"
@@ -38,8 +39,9 @@ cmake --build "$build" --config Release -j "$(sysctl -n hw.ncpu)"
 
 rm -rf "$out"
 mkdir -p "$stage"
-for bundle in "Standalone/Chord Name.app" "VST3/Chord Name.vst3" "AU/Chord Name.component"; do
-  ditto "$artefacts/$bundle" "$stage/$(basename "$bundle")"
+for bundle in "$artefacts/Standalone/Chord Name.app" "$artefacts/VST3/Chord Name.vst3" \
+  "$artefacts/AU/Chord Name.component" "$midifx/AU/Chord Name MIDI FX.component"; do
+  ditto "$bundle" "$stage/$(basename "$bundle")"
   # The hardened runtime is required for notarization.
   codesign --force --timestamp --options runtime --sign "$identity" "$stage/$(basename "$bundle")"
   codesign --verify --strict --verbose=1 "$stage/$(basename "$bundle")"
@@ -68,10 +70,14 @@ Install
 - The app: drag Chord Name.app to Applications.
 - VST3: drag Chord Name.vst3 to VST3 Plug-Ins.
 - AU: drag Chord Name.component to AU Plug-Ins.
+- Logic MIDI FX (experimental): drag Chord Name MIDI FX.component to AU Plug-Ins.
 Then restart your host, or rescan its plug-ins.
 
-In Live, Chord Name is an instrument, so put it on its own MIDI track. The Max for
-Live device can sit in front of another instrument instead. More:
+Chord Name sends on the MIDI it gets. In Logic, put Chord Name MIDI FX in a
+track's MIDI FX slot, in front of the instrument. It is experimental and has not
+been tested in Logic yet. In Live, Chord Name is an
+instrument, so put it on its own MIDI track. The Max for Live device can sit in
+front of another instrument instead. More:
 https://github.com/superhighfives/music/tree/main/tools/plugins/chord-name
 
 Chord Name is free software under the GNU AGPLv3 (LICENSE.txt). Its source is at

@@ -2,11 +2,11 @@
 
 A plugin that shows the notes you hold and their chord name, such as `Am7/E`, from any MIDI device. It names chords with the same code as the Play tab on [Chords](https://music.charliegleason.com/chords) and the [Max for Live device](../../max/chord-name/).
 
-It builds as VST3, AU and a standalone app for macOS 12 or later. It makes no sound.
+It builds as VST3, AU, an experimental AU MIDI effect for Logic, and a standalone app, for macOS 12 or later. It makes no sound, and it sends on the MIDI it gets unchanged.
 
 ## Install
 
-Download the `.dmg` from [Plugins](https://music.charliegleason.com/plugins) or the [releases](https://github.com/superhighfives/music/releases?q=chord-name-). Open it, then drag the app to Applications, the VST3 to VST3 Plug-Ins and the AU to AU Plug-Ins. Restart your host, or rescan its plug-ins.
+Download the `.dmg` from [Plugins](https://music.charliegleason.com/plugins) or the [releases](https://github.com/superhighfives/music/releases?q=chord-name-). Open it, then drag the app to Applications, the VST3 to VST3 Plug-Ins, and the AU and AU MIDI FX to AU Plug-Ins. Restart your host, or rescan its plug-ins.
 
 ## Use it
 
@@ -19,11 +19,13 @@ Download the `.dmg` from [Plugins](https://music.charliegleason.com/plugins) or 
 **In Live:** Live hosts only instrument and audio effect plug-ins, so Chord Name is an instrument. Use it in one of two ways:
 
 - In an Instrument Rack, on its own chain next to your instrument. Both chains get the same notes. Select your instrument, press Cmd+G, then drag Chord Name into the empty space under the instrument's chain.
-- On its own MIDI track, with the track's input set to your MIDI device and monitoring on.
+- On its own MIDI track, with the track's input set to your MIDI device and monitoring on. To play an instrument on another track through it, set that track's **MIDI From** to the Chord Name track, then **Chord Name**.
 
 A track can hold only one instrument, so if you drop Chord Name next to your instrument, it replaces it. The [Max for Live device](../../max/chord-name/) is a MIDI effect, so it can sit in front of your instrument.
 
-**In other hosts,** such as Logic, Bitwig or Reaper, add it as an instrument on a track that gets your MIDI.
+**In Logic (experimental):** put **Chord Name MIDI FX** in a track's MIDI FX slot, in front of the instrument. It sends the notes on to the instrument. It has not been tested in Logic yet. If it doesn't work, use the AU instrument on its own track.
+
+**In other hosts,** such as Bitwig or Reaper, add the VST3 or AU as an instrument. It sends on the MIDI it gets, so you can route its MIDI output to another instrument.
 
 ## Build
 
@@ -55,7 +57,7 @@ The plugin and the [Max for Live device](../../max/chord-name/) share one releas
 
 ## How it works
 
-- `Source/ChordName.cpp` records which notes are held, on the audio thread, without locks. A timer sends them to the web view 30 times a second when they change.
+- `Source/ChordName.cpp` records which notes are held, on the audio thread, without locks. It leaves the MIDI in the buffer, so the host gets it back. `CMakeLists.txt` builds it twice: as an instrument (`ChordName`), and as an AU MIDI effect (`ChordNameMIDIFX`). A timer sends them to the web view 30 times a second when they change.
 - `ui/main.ts` names the notes with `nameHeld` from [`tools/music/music.ts`](../../music/music.ts). `ui/build.mjs` bundles it, the fonts and the logo into one HTML file, which the plugin serves to its web view.
 - `Source/StandaloneApp.cpp` is the macOS app: a window with the system title bar, and Settings… in the app menu, which opens the UI's settings panel.
 - `Source/WebViewMac.mm` makes the web view transparent until its page draws, so the window doesn't flash white.

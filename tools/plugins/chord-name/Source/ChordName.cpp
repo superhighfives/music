@@ -386,8 +386,10 @@ private:
 class ChordNameProcessor final : public juce::AudioProcessor
 {
 public:
+    // The MIDI FX build (Logic's MIDI FX slot) has no audio. The instrument build outputs silence.
     ChordNameProcessor()
-        : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true))
+        : AudioProcessor (JucePlugin_IsMidiEffect ? BusesProperties()
+                                                  : BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true))
     {
     }
 
@@ -396,11 +398,15 @@ public:
 
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override
     {
+        if (JucePlugin_IsMidiEffect)
+            return layouts.inputBuses.isEmpty() && layouts.outputBuses.isEmpty();
+
         const auto& out = layouts.getMainOutputChannelSet();
         return out == juce::AudioChannelSet::mono() || out == juce::AudioChannelSet::stereo();
     }
 
-    // Records note-ons and note-offs, and outputs silence.
+    // Records note-ons and note-offs, and outputs silence. The MIDI stays in the buffer, so the host gets every
+    // message back and can send it on to the next plugin.
     void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override
     {
         buffer.clear();
@@ -423,8 +429,8 @@ public:
 
     const juce::String getName() const override { return JucePlugin_Name; }
     bool acceptsMidi() const override { return true; }
-    bool producesMidi() const override { return false; }
-    bool isMidiEffect() const override { return false; }
+    bool producesMidi() const override { return true; }
+    bool isMidiEffect() const override { return JucePlugin_IsMidiEffect; }
     double getTailLengthSeconds() const override { return 0.0; }
 
     int getNumPrograms() override { return 1; }
