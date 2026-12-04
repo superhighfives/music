@@ -78,7 +78,7 @@ Chord Name is free software under the GNU AGPLv3 (LICENSE.txt). Its source is at
 https://github.com/superhighfives/music
 TEXT
 
-hdiutil create -volname "Chord Name $version" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg"
+diskutil image create from --format UDZO --volumeName "Chord Name $version" "$stage" "$dmg"
 codesign --force --timestamp --identifier com.superhighfives.ChordName.dmg --sign "$identity" "$dmg"
 if notarize "$dmg"; then
   xcrun stapler staple "$dmg"
