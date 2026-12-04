@@ -15,7 +15,7 @@ export interface Entry {
   id: string
   title: string
   kind: Kind
-  /** Tool names from TOOL_GROUPS in ~/tools. database.test.ts fails on a name that isn't there. */
+  /** Tool names from TOOL_GROUPS in ~/studio. database.test.ts fails on a name that isn't there. */
   tools: string[]
   /** One sentence: what it is. Shown on the search card. */
   summary: string
@@ -27,13 +27,13 @@ export interface Entry {
   aliases: string[]
   /** Ids of other entries. */
   related: string[]
-  /** Production lesson keys, as in ~/tools (`theme.lesson` or `recipe.<id>`). */
+  /** Production lesson keys, as in ~/studio (`theme.lesson` or `recipe.<id>`). */
   lessons?: string[]
   /** Where the facts come from: the maker's page or manual. */
   source: { label: string; href: string }
 }
 
-/** Shorter tool names for search cards, where the full names from ~/tools would wrap. */
+/** Shorter tool names for search cards, where the full names from ~/studio would wrap. */
 export function shortTool(name: string): string {
   if (name.startsWith('FabFilter')) return 'FabFilter'
   if (name.startsWith('Ableton Live')) return 'Live 12'

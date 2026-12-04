@@ -1,7 +1,7 @@
 import { RECIPES, THEMES } from '~/production/catalog'
 
 /**
- * The whole studio, as /tools lists it. `learn` holds short exercises for one tool. `lessons` links to
+ * The whole studio, as /studio lists it. `learn` holds short exercises for one tool. `lessons` links to
  * Production: `theme.lesson` for a lesson or `recipe.<id>` for a recipe. tools.test.ts fails on a key
  * that doesn't resolve, so a renamed lesson can't leave a dead link here.
  */

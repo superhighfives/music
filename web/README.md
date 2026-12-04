@@ -11,7 +11,7 @@
 | `/production` | Production: a step-by-step course in music production with Ableton Live 12 | `src/production/`, `src/pages/production/` |
 | `/theory` | Theory: an illustrated, playable music theory book, with a daily email | `src/theory/`, `src/pages/theory/` |
 | `/ableton` | The Ableton Live Extensions, with downloads | `src/pages/ableton.astro`, `src/extensions.ts` |
-| `/tools` | The studio setup, with exercises for each tool and links to Production lessons | `src/pages/tools.astro`, `src/tools.ts` |
+| `/studio` | The studio setup, with exercises for each tool and links to Production lessons | `src/pages/studio.astro`, `src/studio.ts` |
 
 ## How it fits together
 

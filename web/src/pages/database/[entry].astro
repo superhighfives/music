@@ -5,7 +5,7 @@ import SiteFooter from '~/components/SiteFooter.astro'
 import { ENTRIES, findEntry } from '~/database'
 import { KIND_LABELS } from '~/database/types'
 import Page from '~/layouts/Page.astro'
-import { lessonLink } from '~/tools'
+import { lessonLink } from '~/studio'
 
 const entry = findEntry(Astro.params.entry ?? '')
 if (!entry) return Astro.rewrite('/404')

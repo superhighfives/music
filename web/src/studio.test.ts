@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lessonLink, TOOL_GROUPS } from './tools'
+import { lessonLink, TOOL_GROUPS } from './studio'
 
 describe('TOOL_GROUPS', () => {
   it('links every tool only to Production lessons and recipes that exist', () => {

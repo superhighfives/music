@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lessonLink, TOOL_GROUPS } from '~/tools'
+import { lessonLink, TOOL_GROUPS } from '~/studio'
 import { ENTRIES } from '.'
 import { index, search } from './search'
 
@@ -12,7 +12,7 @@ describe('ENTRIES', () => {
     expect(ENTRIES.filter((e) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(e.id)).map((e) => e.id)).toEqual([])
   })
 
-  it('names only tools on /tools, so the database never lists gear that is not in the studio', () => {
+  it('names only tools on /studio, so the database never lists gear that is not in the studio', () => {
     expect(ENTRIES.flatMap((e) => e.tools.filter((t) => !tools.has(t)).map((t) => `${e.id}: ${t}`))).toEqual([])
   })
 
