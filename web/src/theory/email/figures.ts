@@ -13,6 +13,9 @@ export const COLORS = {
   paper: '#fffdf9',
   lit: '#b4532a',
   cool: '#2f6f8f',
+  // Lit black keys: darker, so they stand apart from the lit white keys beside them.
+  litBlack: '#7a3317',
+  coolBlack: '#1c4a61',
   drone: '#a39684',
   whiteRow: '#fffdf9',
   blackRow: '#f1ebe2',
@@ -159,7 +162,8 @@ export function keysHtml(k: Keys) {
   whites.forEach((w, i) => {
     if (isBlackKey(w + 1) && i + 1 < whites.length) owner[3 * i + 2] = owner[3 * i + 3] = w + 1
   })
-  const color = (m: number) => (marked.has(mod(m, 12)) ? COLORS.cool : COLORS.lit)
+  const color = (m: number) =>
+    marked.has(mod(m, 12)) ? (isBlackKey(m) ? COLORS.coolBlack : COLORS.cool) : isBlackKey(m) ? COLORS.litBlack : COLORS.lit
   const label = (m: number) => escape(lit.get(m)?.label ?? '')
 
   let top = ''
@@ -170,7 +174,8 @@ export function keysHtml(k: Keys) {
     const startsWhite = !isBlackKey(m) && c % 3 === 0 && c > 0
     if (isBlackKey(m)) {
       const on = lit.has(m)
-      top += `<td colspan="${span}" valign="bottom" style="height:58px;background:${on ? color(m) : '#2a231d'};border-radius:0 0 3px 3px;text-align:center;font:700 9px/1.2 ${UI};color:#ffffff;padding:0 0 4px;">${on ? label(m) : ''}</td>`
+      // Keys are square: a white key is two cells, and rounded corners on one of them show as notches.
+      top += `<td colspan="${span}" valign="bottom" style="height:58px;background:${on ? color(m) : '#2a231d'};border:1px solid #cfc5b7;border-top:0;text-align:center;font:700 9px/1.2 ${UI};color:#ffffff;padding:0 0 4px;">${on ? label(m) : ''}</td>`
     } else {
       top += `<td colspan="${span}" style="height:58px;background:${lit.has(m) ? color(m) : '#ffffff'};${startsWhite ? `border-left:1px solid #cfc5b7;` : ''}"></td>`
     }
@@ -180,7 +185,7 @@ export function keysHtml(k: Keys) {
     .map((m, i) => {
       const on = lit.has(m)
       const name = !on && mod(m, 12) === 0 ? `C${spell(m).octave}` : ''
-      return `<td colspan="3" valign="bottom" style="height:34px;background:${on ? color(m) : '#ffffff'};${i > 0 ? 'border-left:1px solid #cfc5b7;' : ''}border-radius:0 0 3px 3px;text-align:center;padding:0 0 5px;font:700 10px/1.2 ${UI};color:${on ? '#ffffff' : COLORS.muted};">${on ? label(m) : name}</td>`
+      return `<td colspan="3" valign="bottom" style="height:34px;background:${on ? color(m) : '#ffffff'};${i > 0 ? 'border-left:1px solid #cfc5b7;' : ''}text-align:center;padding:0 0 5px;font:700 10px/1.2 ${UI};color:${on ? '#ffffff' : COLORS.muted};">${on ? label(m) : name}</td>`
     })
     .join('')
   const widths = Array<number>(whites.length * 3).fill(KEY_W)
