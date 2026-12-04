@@ -327,6 +327,13 @@ private:
 
         auto result = std::make_unique<juce::DynamicObject>();
         result->setProperty ("devices", devices);
+        // MIDIBluetoothDriverDisconnect is new in macOS 13. On macOS 12 the list shows no Disconnect button.
+        auto canDisconnect = false;
+
+        if (__builtin_available (macOS 13.0, *))
+            canDisconnect = true;
+
+        result->setProperty ("canDisconnect", canDisconnect);
         return juce::var (result.release());
        #else
         return {};
@@ -336,9 +343,12 @@ private:
     static void disconnectBluetooth ([[maybe_unused]] const juce::String& uuid)
     {
        #if JUCE_MAC
-        const auto text = uuid.toCFString();
-        MIDIBluetoothDriverDisconnect (text);
-        CFRelease (text);
+        if (__builtin_available (macOS 13.0, *))
+        {
+            const auto text = uuid.toCFString();
+            MIDIBluetoothDriverDisconnect (text);
+            CFRelease (text);
+        }
        #endif
     }
 

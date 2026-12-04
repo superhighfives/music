@@ -2,7 +2,11 @@
 
 A plugin that shows the notes you hold and their chord name, such as `Am7/E`, from any MIDI device. It names chords with the same code as the Play tab on [Chords](https://music.charliegleason.com/chords) and the [Max for Live device](../../max/chord-name/).
 
-It builds as VST3, AU and a standalone app. It makes no sound.
+It builds as VST3, AU and a standalone app for macOS 12 or later. It makes no sound.
+
+## Install
+
+Download the `.dmg` from [Plugins](https://music.charliegleason.com/ableton) or the [releases](https://github.com/superhighfives/music/releases?q=chord-name-). Open it, then drag the app to Applications, the VST3 to VST3 Plug-Ins and the AU to AU Plug-Ins. Restart your host, or rescan its plug-ins.
 
 ## Use it
 
@@ -34,6 +38,21 @@ pnpm build
 
 CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE` to the `cmake -S` command.
 
+## Release
+
+The plugin and the [Max for Live device](../../max/chord-name/) share one release, tagged `chord-name-<version>`. The site's [Plugins](https://music.charliegleason.com/ableton) page links to the files in the newest one.
+
+1. Set the version in `project(CHORD_NAME VERSION …)` in `CMakeLists.txt`.
+2. Store notarization credentials once. This asks for an [app-specific password](https://support.apple.com/en-us/102654):
+   ```sh
+   xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>
+   ```
+3. Run `pnpm release`. It builds for Apple silicon and Intel, signs with your Developer ID Application certificate, and notarizes. It writes `release/Chord-Name-<version>.dmg` and `release/chord-name.amxd`. Set `NOTARIZE=0` to skip notarization for a local test.
+4. Publish both files:
+   ```sh
+   gh release create chord-name-<version> release/Chord-Name-<version>.dmg release/chord-name.amxd --title "Chord Name <version>" --notes "…"
+   ```
+
 ## How it works
 
 - `Source/ChordName.cpp` records which notes are held, on the audio thread, without locks. A timer sends them to the web view 30 times a second when they change.
@@ -46,4 +65,4 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 
 ## License
 
-JUCE is licensed under the AGPLv3 or a commercial licence. This plugin has no release yet, and its license is not decided.
+Chord Name is free software under the [GNU AGPLv3](LICENSE), the open source license of [JUCE](https://juce.com), which it is built on. That includes the chord code it bundles from [`tools/music/`](../../music/).

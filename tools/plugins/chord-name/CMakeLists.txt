@@ -1,7 +1,13 @@
 # Chord Name: a plugin that shows the chord of the notes you hold, from any MIDI device.
 # Builds VST3, AU and a standalone app. See README.md.
 cmake_minimum_required(VERSION 3.22)
-project(CHORD_NAME VERSION 0.1.0)
+# The oldest macOS that Chord Name runs on. Without it, the build runs only on the macOS that built it.
+# It must come before project(). It is not a cache variable, so it also applies to an existing build folder.
+set(CMAKE_OSX_DEPLOYMENT_TARGET 12.0)
+project(CHORD_NAME VERSION 1.0.0)
+
+# Copy the plugins into ~/Library/Audio/Plug-Ins after each build. release.sh turns it off.
+option(CHORD_NAME_INSTALL "Copy the plugins into ~/Library/Audio/Plug-Ins after a build" ON)
 
 # JUCE is fetched at this tag. To use a local clone instead, configure with
 # -DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE (checked out at the same tag).
@@ -30,7 +36,7 @@ juce_add_plugin(ChordName
     # Settings opens Apple's Bluetooth MIDI window. Without this text, macOS stops the app when it asks for Bluetooth.
     BLUETOOTH_PERMISSION_ENABLED TRUE
     BLUETOOTH_PERMISSION_TEXT "Chord Name uses Bluetooth to connect to Bluetooth MIDI keyboards and controllers."
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${CHORD_NAME_INSTALL})
 
 # The UI is one HTML file, built from ui/ by `pnpm build:ui`.
 juce_add_binary_data(ChordNameUI SOURCES ui/dist/index.html)

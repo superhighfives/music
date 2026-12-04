@@ -1,4 +1,6 @@
 build/
+build-release/
+release/
 ui/dist/
 node_modules/
 *.log

@@ -24,7 +24,7 @@ Or point your agent at this repo and have it make your own version, built around
     </td>
     <td width="50%" valign="top">
       <a href="https://music.charliegleason.com/ableton"><img src=".github/readme/extensions.png" alt="Plugins: the list of Live extensions to download"></a>
-      <p><strong>Plugins</strong><br>A Max for Live device that names the chord you play, and Live extensions that write chords, progressions and ambient beds into a set.</p>
+      <p><strong>Plugins</strong><br>A plugin and a Max for Live device that name the chord you play, and Live extensions that write chords, progressions and ambient beds into a set.</p>
     </td>
   </tr>
   <tr>
@@ -44,7 +44,7 @@ Or point your agent at this repo and have it make your own version, built around
 | Folder | What it is | Where it lives |
 | --- | --- | --- |
 | [`web/`](web/) | music.charliegleason.com, the public side of the notebook: [Chords](https://music.charliegleason.com/chords) (chord shapes on the Ableton Move pad grid), [Production](https://music.charliegleason.com/production) (a course in music production with Live 12), [Theory](https://music.charliegleason.com/theory) (an illustrated, playable theory book with a daily email), [Extensions](https://music.charliegleason.com/ableton), [Studio](https://music.charliegleason.com/studio) (the studio, with exercises for each tool) and [Database](https://music.charliegleason.com/database) (a searchable guide to the plugins, devices, sounds and styles I use) | [music.charliegleason.com](https://music.charliegleason.com) |
-| [`tools/`](tools/) | What I build for Live: [Extensions](tools/extensions/) for my own sets, a [Max for Live device](tools/max/chord-name/) and a [plugin](tools/plugins/chord-name/) (VST3, AU and a standalone app) that show the chord you play, a Stable Audio [texture generator](tools/textures/), and the [chord code](tools/music/) they share with the site | [Releases](https://github.com/superhighfives/music/releases) for Extensions; this repo for the rest |
+| [`tools/`](tools/) | What I build for Live: [Extensions](tools/extensions/) for my own sets, a [Max for Live device](tools/max/chord-name/) and a [plugin](tools/plugins/chord-name/) (VST3, AU and a standalone app) that show the chord you play, a Stable Audio [texture generator](tools/textures/), and the [chord code](tools/music/) they share with the site | [Releases](https://github.com/superhighfives/music/releases) |
 | [`setup/`](setup/) | How to set up a Mac studio: tools, Claude driving Live, plugins and licenses, plus the AI-in-Ableton guide | [`setup/README.md`](setup/README.md) |
 
 Every folder is self-contained, with its own `package.json` and lockfile.
@@ -74,7 +74,9 @@ preview, which is removed when it closes; pushes to `main` deploy the live site.
 See [`web/README.md`](web/README.md#deploy) for the stages and secrets.
 
 `tools/` doesn't deploy. Extensions are released by hand as `.ablx` files, with
-tags prefixed `ableton/` (see [`tools/extensions/`](tools/extensions/)).
+tags prefixed `ableton/` (see [`tools/extensions/`](tools/extensions/)). Chord Name's
+plugin and Max device share one release, tagged `chord-name-<version>` (see
+[`tools/plugins/chord-name/`](tools/plugins/chord-name/)).
 
 ## History
 

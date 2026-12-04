@@ -34,3 +34,7 @@ node test.mjs
 ```
 
 The test names every set of 1 to 5 notes in a range with both files and fails on the first difference. It needs Node 22.18 or later, which loads the TypeScript file directly.
+
+## License
+
+The Chord Name device is free software under the [GNU AGPLv3](LICENSE). This is the same license as the [Chord Name plugin](../../plugins/chord-name/) and the chord code they share.

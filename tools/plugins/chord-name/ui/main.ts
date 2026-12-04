@@ -102,7 +102,7 @@ let settings = readSettings(window.__JUCE__?.initialisationData?.settings?.[0])
 type Input = { id: string; name: string; on: boolean; move: boolean }
 type BluetoothDevice = { id: string; name: string; connected: boolean }
 // No state means no Bluetooth list: a DAW, or a system other than macOS.
-type Bluetooth = { devices: BluetoothDevice[] } | null
+type Bluetooth = { devices: BluetoothDevice[]; canDisconnect: boolean } | null
 let last: { notes: number[]; pads: number[]; move: boolean; inputs: Input[]; bluetooth: Bluetooth } = {
   notes: [],
   pads: [],
@@ -356,6 +356,7 @@ function readBluetooth(value: unknown): Bluetooth {
       if (!('id' in item) || typeof item.id !== 'string' || !('name' in item) || typeof item.name !== 'string') return []
       return [{ id: item.id, name: item.name, connected: 'connected' in item && item.connected === true }]
     }),
+    canDisconnect: 'canDisconnect' in value && value.canDisconnect === true,
   }
 }
 
@@ -381,7 +382,7 @@ function showBluetooth() {
         }),
       )
       row.append(text)
-      if (device.connected) {
+      if (device.connected && bluetooth.canDisconnect) {
         const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Disconnect' })
         button.addEventListener('click', () => window.__JUCE__?.backend.emitEvent('bluetoothDisconnect', device.id))
         row.append(button)

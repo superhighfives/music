@@ -1,18 +1,28 @@
-/** Max for Live devices, as /ableton lists them. Each download is the device's .amxd in this repo, on GitHub. */
+// Each download below is /ableton/<id>.<extension>. src/pages/ableton/[file].ts redirects it to the
+// file in the newest release, so the ids must match the release tags.
+
+/** Plug-ins for any host, as /ableton lists them. Each download is a .dmg. */
+export const PLUGINS = [
+  {
+    id: 'chord-name',
+    name: 'Chord Name',
+    about:
+      'The same chord names as a VST3 and AU instrument, and as an app that works without Live. It reads any MIDI device, and Move with no Live at all.',
+    how: 'Open the .dmg and drag the app or a plug-in to its folder. Needs macOS 12 or later.',
+  },
+]
+
+/** Max for Live devices, as /ableton lists them. Each download is an .amxd. */
 export const DEVICES = [
   {
     id: 'chord-name',
     name: 'Chord Name',
     about: 'Shows the notes you hold and their chord name, such as Am7/E, named the same way as the Chords page.',
     how: 'Drag it onto a MIDI track, before the instrument.',
-    href: 'https://github.com/superhighfives/music/raw/main/tools/max/chord-name/chord-name.amxd',
   },
 ]
 
-/**
- * The Ableton Live Extensions, as /ableton lists them. Each download is /ableton/<id>.ablx, which
- * src/server.ts redirects to that extension's newest release, so the ids must match the release tags.
- */
+/** The Ableton Live Extensions, as /ableton lists them. Each download is an .ablx. */
 export const EXTENSIONS = [
   {
     id: 'chords',

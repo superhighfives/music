@@ -4,10 +4,10 @@ import Masthead from '~/components/Masthead.astro'
 import PadMark from '~/components/PadMark.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
-import { DEVICES, EXTENSIONS } from '~/extensions'
+import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
 ---
 
-<Page title="Plugins · music" description="A Max for Live device that names the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/ableton.svg">
+<Page title="Plugins · music" description="A plugin and a Max for Live device that name the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/ableton.svg">
   <div class="page" data-section="ableton">
     <Masthead>
       <a slot="brand" class="brand" href="/ableton">Plugins</a>
@@ -15,9 +15,28 @@ import { DEVICES, EXTENSIONS } from '~/extensions'
     <section class="hero">
       <PadMark lit={3} big />
       <h1>Plugins</h1>
-      <p class="lede">Devices and extensions I built for Live, free to download.</p>
+      <p class="lede">Plugins, devices and extensions I built for Live, free to download.</p>
     </section>
     <div class="home">
+      <section class="block">
+        <h2>
+          Plugins <span class="dim">VST3 and AU, plus an app. For Live or any other host.</span>
+        </h2>
+        <ul class="cards">
+          {PLUGINS.map((x) => (
+            <li class="card">
+              <span class="name">{x.name}</span>
+              <span class="blurb">{x.about}</span>
+              <span class="src">{x.how}</span>
+              <span class="meta">
+                <a class="btn primary" href={`/ableton/${x.id}.dmg`}>
+                  Download
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section class="block">
         <h2>
           Max for Live devices <span class="dim">They need Live Suite, or Max for Live.</span>
@@ -29,7 +48,7 @@ import { DEVICES, EXTENSIONS } from '~/extensions'
               <span class="blurb">{x.about}</span>
               <span class="src">{x.how}</span>
               <span class="meta">
-                <a class="btn primary" href={x.href}>
+                <a class="btn primary" href={`/ableton/${x.id}.amxd`}>
                   Download
                 </a>
               </span>
