@@ -22,7 +22,7 @@ export interface ToolGroup {
 
 export const TOOL_GROUPS: ToolGroup[] = [
   {
-    name: 'Studio',
+    name: 'Core',
     about: 'Where everything runs and where ideas start.',
     tools: [
       {
