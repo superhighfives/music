@@ -156,16 +156,25 @@ span.mini.bars { grid-template-columns: 1fr; }
 .card .shot:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
 .card .shot:active { border-color: var(--lit); }
 @media (hover: hover) and (pointer: fine) { .card .shot:hover { border-color: var(--muted); } }
+/* The text of a /plugins card (components/PluginCard.astro). The download sits at the bottom, so the buttons
+   in a row of cards line up. */
+.card:has(> .body) { grid-template-rows: auto 1fr; align-content: stretch; gap: 16px; }
+.card > .body { display: flex; flex-direction: column; gap: 10px; }
+.card > .body > .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: auto; padding-top: 6px; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.card .tags li { font: 500 12px/1 var(--mono); color: var(--lit-ink); background: var(--lit-soft); padding: 5px 8px; border-radius: 999px; }
+/* A path through Live's menus: each step looks like a menu item. */
+.card .step { display: inline-block; font: 500 12.5px/1 var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; }
+.card .step-sep { color: var(--muted); margin-inline: 6px; }
+.card .release { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card .release a { color: inherit; text-underline-offset: 3px; }
 /* Four extensions sit two by two, not three and one. */
 .cards.pairs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
-/* A section with one card fills the row, with the screenshot beside the text. */
+/* A section with one card fills the row: a wide screenshot, with the text beside it, level with its bottom. */
 .cards:has(> .card:only-child) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 761px) {
-  /* The last row takes the height the screenshot adds, so the text stays together at the top. */
-  .card:only-child:has(> .shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 32px; }
-  .card:only-child > .shot { grid-column: 1; grid-row: 1 / span 4; aspect-ratio: 16 / 10; }
-  .card:only-child > :not(.shot) { grid-column: 2; }
-  .card:only-child:has(> .shot) > .meta { margin-top: 6px; align-self: start; }
+  .card:only-child:has(> .shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; align-items: end; column-gap: 32px; }
+  .card:only-child > .shot { aspect-ratio: 16 / 10; }
 }
 .card .meta > .btn { justify-self: start; }
 .cards.template { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }

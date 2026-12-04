@@ -4,7 +4,17 @@ import Masthead from '~/components/Masthead.astro'
 import PadMark from '~/components/PadMark.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
-import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
+import PluginCard from '~/components/PluginCard.astro'
+import { DEVICES, DOWNLOADS, EXTENSIONS, PLUGINS } from '~/extensions'
+import { fetchReleases, newestDownload } from '~/releases'
+
+// The release behind each Download button, for its version, date and size. If GitHub can't be reached, the
+// cards show no release details, and the buttons still work through /plugins/[file].
+const releases = await fetchReleases().catch((e) => console.warn(`plugins: ${e}, showing no release details`))
+const download = (file: string) => {
+  const prefix = DOWNLOADS.get(file)
+  return prefix === undefined ? undefined : newestDownload(releases, prefix, file.slice(file.lastIndexOf('.')))
+}
 ---
 
 <Page title="Plugins · music" description="A plugin and a Max for Live device that name the chord you play, and Live 12 Extensions for chords, progressions and ambient soundscapes." icon="/icons/plugins.svg">
@@ -24,19 +34,7 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         </h2>
         <ul class="cards">
           {PLUGINS.map((x) => (
-            <li class="card">
-              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
-                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
-              </a>
-              <span class="name">{x.name}</span>
-              <span class="blurb">{x.about}</span>
-              <span class="src">{x.how}</span>
-              <span class="meta">
-                <a class="btn primary" href={`/plugins/${x.id}.dmg`}>
-                  Download
-                </a>
-              </span>
-            </li>
+            <PluginCard item={x} file={`${x.id}.dmg`} download={download(`${x.id}.dmg`)} />
           ))}
         </ul>
       </section>
@@ -46,19 +44,7 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         </h2>
         <ul class="cards">
           {DEVICES.map((x) => (
-            <li class="card">
-              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
-                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
-              </a>
-              <span class="name">{x.name}</span>
-              <span class="blurb">{x.about}</span>
-              <span class="src">{x.how}</span>
-              <span class="meta">
-                <a class="btn primary" href={`/plugins/${x.id}.amxd`}>
-                  Download
-                </a>
-              </span>
-            </li>
+            <PluginCard item={x} file={`${x.id}.amxd`} download={download(`${x.id}.amxd`)} />
           ))}
         </ul>
       </section>
@@ -68,19 +54,7 @@ import { DEVICES, EXTENSIONS, PLUGINS } from '~/extensions'
         </h2>
         <ul class="cards pairs">
           {EXTENSIONS.map((x) => (
-            <li class="card">
-              <a class="shot" href={x.shot.src} target="_blank" rel="noopener">
-                <img src={x.shot.src} alt={x.shot.alt} width={x.shot.width} height={x.shot.height} loading="lazy" decoding="async" />
-              </a>
-              <span class="name">{x.id}</span>
-              <span class="blurb">{x.about}</span>
-              <span class="src">{x.how}</span>
-              <span class="meta">
-                <a class="btn primary" href={`/plugins/${x.id}.ablx`}>
-                  Download
-                </a>
-              </span>
-            </li>
+            <PluginCard item={x} file={`${x.id}.ablx`} download={download(`${x.id}.ablx`)} />
           ))}
         </ul>
       </section>

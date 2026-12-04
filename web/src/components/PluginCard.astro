@@ -1,0 +1,53 @@
+---
+// One card on /plugins: a screenshot, then the name, tags, what it does, how to use it, and the download with
+// the details of the release it comes from.
+import type { Item } from '~/extensions'
+import type { Download } from '~/releases'
+
+type Props = { item: Item; file: string; download: Download | undefined }
+const { item, file, download } = Astro.props
+
+// "Right-click a MIDI track → Extensions → Map Chords…" shows the first step as text and the rest as menu items.
+const [first = '', ...menu] = item.how.split(' → ')
+const extension = file.slice(file.lastIndexOf('.'))
+const date = (iso: string) =>
+  iso ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)) : ''
+const size = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : bytes > 0 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : '')
+const details = download ? [`v${download.version}`, date(download.published), size(download.size)].filter(Boolean).join(' · ') : ''
+---
+
+<li class="card">
+  <a class="shot" href={item.shot.src} target="_blank" rel="noopener">
+    <img src={item.shot.src} alt={item.shot.alt} width={item.shot.width} height={item.shot.height} loading="lazy" decoding="async" />
+  </a>
+  <div class="body">
+    <span class="name">{item.name}</span>
+    <ul class="tags" aria-label="Details">
+      {item.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+    <span class="blurb">{item.about}</span>
+    <span class="src">
+      {first}
+      {menu.map((step) => (
+        <>
+          <span class="step-sep" aria-hidden="true">›</span>
+          <span class="step">{step}</span>
+        </>
+      ))}
+    </span>
+    <span class="meta">
+      <a class="btn primary" href={`/plugins/${file}`}>Download {extension}</a>
+      {download && (
+        <span class="release">
+          {details}
+          {download.page && (
+            <>
+              {' · '}
+              <a href={download.page}>Release notes</a>
+            </>
+          )}
+        </span>
+      )}
+    </span>
+  </div>
+</li>

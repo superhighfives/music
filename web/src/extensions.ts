@@ -5,33 +5,43 @@
 
 type Shot = { src: string; alt: string; width: number; height: number }
 
+/**
+ * One card on /plugins. `how` is how to use it. A `how` with "→" in it is a path through Live's menus, and the
+ * card shows each step as a menu item. `tags` are short facts: formats, needs, or what it writes.
+ */
+export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot }
+
 /** Plug-ins for any host, as /plugins lists them. Each download is a .dmg. */
-export const PLUGINS: ReadonlyArray<{ id: string; name: string; about: string; how: string; shot: Shot }> = [
+export const PLUGINS: ReadonlyArray<Item> = [
   {
     id: 'chord-name',
     name: 'Chord Name',
     about:
       'The same chord names as a VST3 and AU instrument, and as an app that works without Live. It reads any MIDI device, and Move with no Live at all.',
-    how: 'Open the .dmg and drag the app or a plug-in to its folder. Needs macOS 12 or later.',
+    how: 'Open the .dmg and drag the app or a plug-in to its folder.',
+    tags: ['VST3', 'AU', 'App', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7/E chord that a clip on its track plays', width: 880, height: 638 },
   },
 ]
 
 /** Max for Live devices, as /plugins lists them. Each download is an .amxd. */
-export const DEVICES: ReadonlyArray<{ id: string; name: string; about: string; how: string; shot: Shot }> = [
+export const DEVICES: ReadonlyArray<Item> = [
   {
     id: 'chord-name',
     name: 'Chord Name',
     about: 'Shows the notes you hold and their chord name, such as Am7/E, named the same way as the Chords page.',
     how: 'Drag it onto a MIDI track, before the instrument.',
+    tags: ['Max MIDI effect', 'Shows the held notes'],
     shot: { src: '/plugins/chord-name-device.webp', alt: 'The Chord Name device in Live, before Electric, naming the held notes E·A·C·G as Am7/E', width: 1210, height: 376 },
   },
 ]
 
-/** The Ableton Live Extensions, as /plugins lists them. Each download is an .ablx. */
-export const EXTENSIONS: ReadonlyArray<{ id: string; about: string; how: string; shot: Shot }> = [
+/** The Ableton Live Extensions, as /plugins lists them. Each download is an .ablx. The name is the window's title. */
+export const EXTENSIONS: ReadonlyArray<Item> = [
   {
     id: 'chords',
+    name: 'Chords',
+    tags: ['Arrangement clip', 'Remembers your sections'],
     about:
       'Every diatonic chord in a key as a grid. Click chords into named sections, then write one onto the Arrangement as a MIDI clip.',
     how: 'Right-click a MIDI track → Extensions → Map Chords…',
@@ -39,12 +49,16 @@ export const EXTENSIONS: ReadonlyArray<{ id: string; about: string; how: string;
   },
   {
     id: 'progressive',
+    name: 'Progressive',
+    tags: ['Session clips', 'Arrangement row'],
     about: 'Famous chord progressions, like I–V–vi–IV, ii–V–I and the 12-bar blues, in any key or mode as MIDI clips.',
     how: 'Right-click a MIDI track → Extensions → Generate Progressions…',
     shot: { src: '/plugins/progressive.webp', alt: 'The Progressive window in Live, with the Pop axis progression I–V–vi–IV in C major', width: 960, height: 1316 },
   },
   {
     id: 'ambient',
+    name: 'Ambient',
+    tags: ['8 generators', 'Tracks, scenes and effects'],
     about:
       'Ambient soundscapes as looping MIDI clips: phasing pads, evolving chords, shimmer, drums and bass, or a Push-ready rig that ties them together.',
     how: 'Right-click a MIDI track → Extensions → Generate Ambient…',
@@ -52,8 +66,20 @@ export const EXTENSIONS: ReadonlyArray<{ id: string; about: string; how: string;
   },
   {
     id: 'reverse-midi',
+    name: 'Reverse MIDI',
+    tags: ['One undo step'],
     about: 'Reverses the timing of every note in a MIDI clip, as one undo step.',
     how: 'Right-click a MIDI clip → Extensions → Reverse Notes',
     shot: { src: '/plugins/reverse-midi.webp', alt: "A MIDI clip's menu in Live, open at Extensions → reverse-midi: Reverse Notes", width: 826, height: 834 },
   },
 ]
+
+/**
+ * Each download file, and the release tag prefix it comes from. Extensions are tagged ableton/<id>-<version>.
+ * Chord Name's plugin and Max device share one release, tagged chord-name-<version>.
+ */
+export const DOWNLOADS: ReadonlyMap<string, string> = new Map([
+  ...EXTENSIONS.map((x) => [`${x.id}.ablx`, `ableton/${x.id}-`] as const),
+  ...DEVICES.map((x) => [`${x.id}.amxd`, `${x.id}-`] as const),
+  ...PLUGINS.map((x) => [`${x.id}.dmg`, `${x.id}-`] as const),
+])
