@@ -69,7 +69,8 @@ export function CardText({ text }: { text: string }) {
 
 const KIND_LABEL: Record<Card['kind'], string> = { concept: 'Concept', pattern: 'Pattern', tip: 'Tip', listen: 'Listen for' }
 
-export function CardView({ card }: { card: Card }) {
+/** A key idea. `more` links to its longer version, when it has one. */
+export function CardView({ card, more }: { card: Card; more?: string | undefined }) {
   return (
     <div className={`card ${card.kind}`} id={`card-${card.id}`}>
       <span className="lab">{KIND_LABEL[card.kind]}</span>
@@ -77,6 +78,11 @@ export function CardView({ card }: { card: Card }) {
       {card.body.map((t, i) => (
         <CardText key={i} text={t} />
       ))}
+      {more ? (
+        <a className="more" href={more}>
+          Go further →
+        </a>
+      ) : null}
     </div>
   )
 }

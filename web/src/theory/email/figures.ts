@@ -85,30 +85,25 @@ export function parseRoll(r: Roll) {
   return { columns, lengths, drone }
 }
 
-export function rollHtml(r: Roll) {
+/**
+ * A roll's grid, shared by the email's table and the site's figure, so the two draw the same rows. Rows run
+ * from high to low, one above and one below the notes used. A long run of empty rows, such as the gap between a
+ * low drone and the chords, says nothing, so it folds into one gap, keeping one empty row on each side.
+ */
+export function rollLayout(r: Roll) {
   const { columns, lengths, drone } = parseRoll(r)
   const unit = unitOf(lengths)
   const spans = lengths.map((b) => Math.round(b / unit))
   const total = spans.reduce((a, b) => a + b, 0)
-  const cell = Math.max(4, Math.min(28, Math.floor((ROLL_WIDTH - LABEL) / total)))
   const marked = new Set((r.mark ?? []).map(pitchClass))
 
   // Names for each row, as the author spelled them.
   const spelled = new Map<number, Note>()
   for (const n of [...columns.flat(), ...(drone ? [drone] : [])]) if (!spelled.has(midiOf(n))) spelled.set(midiOf(n), n)
-  const midis = [...spelled.keys()]
-  const lo = Math.min(...midis) - 1
-  const hi = Math.max(...midis) + 1
+  const used = new Set(spelled.keys())
+  const lo = Math.min(...used) - 1
+  const hi = Math.max(...used) + 1
 
-  // A bar too narrow for its name shows no text, so it needs no font styles.
-  const bar = (bg: string, label: string, width: number) =>
-    width >= 20
-      ? `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;line-height:${ROW - 3}px;color:#ffffff;padding-left:3px;overflow:hidden;white-space:nowrap;">${escape(label)}</div>`
-      : `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;font-size:0;line-height:0;">&nbsp;</div>`
-
-  // A long run of empty rows, such as the gap between a low bass and the chords, says nothing and makes the
-  // email heavier. Fold it into one gap row, and keep one empty row on each side of it.
-  const used = new Set(midis)
   const folded = new Set<number>()
   for (let m = hi; m >= lo; m--) {
     if (used.has(m)) continue
@@ -117,23 +112,43 @@ export function rollHtml(r: Roll) {
     if (m - end + 1 >= 5) for (let x = m - 1; x > end; x--) folded.add(x)
     m = end
   }
-
-  let rows = ''
+  const rows: ({ gap: true } | { midi: number; label: string; used: boolean })[] = []
   for (let m = hi; m >= lo; m--) {
     if (folded.has(m)) {
-      if (!folded.has(m + 1))
-        rows += `<tr><td style="height:8px;background:#ffffff;border-right:1px solid ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td><td colspan="${total}" style="height:8px;background:${COLORS.paper};border-top:1px dashed ${COLORS.line};border-bottom:1px dashed ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td></tr>\n`
+      if (!folded.has(m + 1)) rows.push({ gap: true })
       continue
     }
+    const name = spelled.get(m)
+    const label = name ? `${pitchName(name)}${name.octave}` : mod(m, 12) === 0 ? `C${spell(m).octave}` : ''
+    rows.push({ midi: m, label, used: !!name })
+  }
+  return { columns, spans, total, unit, drone, marked, rows }
+}
+
+export function rollHtml(r: Roll) {
+  const { columns, spans, total, drone, marked, rows: layout } = rollLayout(r)
+  const cell = Math.max(4, Math.min(28, Math.floor((ROLL_WIDTH - LABEL) / total)))
+
+  // A bar too narrow for its name shows no text, so it needs no font styles.
+  const bar = (bg: string, label: string, width: number) =>
+    width >= 20
+      ? `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;line-height:${ROW - 3}px;color:#ffffff;padding-left:3px;overflow:hidden;white-space:nowrap;">${escape(label)}</div>`
+      : `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;font-size:0;line-height:0;">&nbsp;</div>`
+
+  let rows = ''
+  for (const row of layout) {
+    if ('gap' in row) {
+      rows += `<tr><td style="height:8px;background:#ffffff;border-right:1px solid ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td><td colspan="${total}" style="height:8px;background:${COLORS.paper};border-top:1px dashed ${COLORS.line};border-bottom:1px dashed ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td></tr>\n`
+      continue
+    }
+    const { midi: m, label } = row
     const black = isBlackKey(m)
     const rowBg = black ? COLORS.blackRow : COLORS.whiteRow
-    const name = spelled.get(m)
     const isC = mod(m, 12) === 0
-    const label = name ? `${pitchName(name)}${name.octave}` : isC ? `C${spell(m).octave}` : ''
     const keyBg = black ? '#3a3129' : '#ffffff'
-    const keyInk = black ? '#ffffff' : name ? COLORS.ink : COLORS.muted
+    const keyInk = black ? '#ffffff' : row.used ? COLORS.ink : COLORS.muted
     const line = isC ? `border-bottom:1px solid ${COLORS.line};` : ''
-    const text = label ? `padding:0 4px 0 0;${name ? '' : 'font-weight:400;'}line-height:${ROW}px;color:${keyInk};text-align:right;white-space:nowrap;` : 'font-size:0;line-height:0;'
+    const text = label ? `padding:0 4px 0 0;${row.used ? '' : 'font-weight:400;'}line-height:${ROW}px;color:${keyInk};text-align:right;white-space:nowrap;` : 'font-size:0;line-height:0;'
     let cells = `<td style="height:${ROW}px;background:${keyBg};border-right:1px solid ${COLORS.line};${line}${text}">${escape(label)}</td>`
     if (drone && midiOf(drone) === m) {
       cells += `<td colspan="${total}" style="padding:1px;">${bar(COLORS.drone, `${pitchName(drone)} drone`, total * cell)}</td>`
@@ -177,13 +192,17 @@ export function rollText(r: Roll) {
 
 const KEY_W = 10 // a white key is three of these wide; a black key two
 
+/** The keys a keyboard figure shows: whole octaves, from the C at or below the lowest note. */
+export function keysRange(midis: number[]) {
+  const from = Math.floor(Math.min(...midis) / 12) * 12
+  return { from, to: Math.max(from + 11, Math.ceil((Math.max(...midis) + 1) / 12) * 12 - 1) }
+}
+
 export function keysHtml(k: Keys) {
   const notes = k.notes.map(parseNote)
   const lit = new Map(notes.map((n, i) => [midiOf(n), { note: n, label: k.labels?.[i] ?? pitchName(n) }]))
   const marked = new Set((k.mark ?? []).map(pitchClass))
-  const midis = [...lit.keys()]
-  const from = Math.floor(Math.min(...midis) / 12) * 12
-  const to = Math.max(from + 11, Math.ceil((Math.max(...midis) + 1) / 12) * 12 - 1)
+  const { from, to } = keysRange([...lit.keys()])
   const whites: number[] = []
   for (let m = from; m <= to; m++) if (!isBlackKey(m)) whites.push(m)
 

@@ -1,10 +1,11 @@
 ---
 /**
- * An essay's blocks on the site, in the chapters' prose style. The figures are the same tables the daily
- * email draws (email/figures.ts), so the page and the email always match.
+ * Lesson or essay blocks on the site, in the chapters' prose style. Figures are drawn natively (BlockFigure),
+ * in the site's colors, and play when they can. They hydrate only when scrolled into view.
  */
 import type { Block } from '~/theory/content/lesson'
-import { gridHtml, inline, keysHtml, rollHtml } from '~/theory/email/figures'
+import { inline } from '~/theory/email/figures'
+import { BlockFigure } from './BlockFigure'
 
 interface Props {
   blocks: Block[]
@@ -12,10 +13,9 @@ interface Props {
 const { blocks } = Astro.props
 // Links within the site, so they stay on whatever host serves the page.
 const html = (t: string) => inline(t, '')
-const figure = (b: Block) => ('roll' in b ? rollHtml(b.roll) : 'keys' in b ? keysHtml(b.keys) : 'grid' in b ? gridHtml(b.grid) : '')
 ---
 
-<div class="prose essaybody">
+<div class="prose blocks">
   {
     blocks.map((b) =>
       'h' in b ? (
@@ -45,7 +45,7 @@ const figure = (b: Block) => ('roll' in b ? rollHtml(b.roll) : 'keys' in b ? key
           </div>
         </aside>
       ) : (
-        <div class="essayfig" set:html={figure(b)} />
+        <BlockFigure client:visible block={b} />
       ),
     )
   }

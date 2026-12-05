@@ -254,9 +254,8 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 /* Essays: one reading column, without the contents rail. Figures are the email's tables (email/figures.ts). */
 .essay { margin-inline: auto; padding-block-start: 28px; }
 .essay .chead .lab a { color: inherit; }
-.essaybody > h2 { margin-block: 36px 14px; }
-.essaybody > p, .essaybody li { text-wrap: pretty; }
-.essayfig { margin-block: 22px; overflow-x: auto; }
+.blocks > h2 { margin-block: 36px 14px; }
+.blocks > p, .blocks li { text-wrap: pretty; }
 .deeper, .essaylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .deeper li, .essaylist li { display: grid; gap: 2px; }
 .deeper span, .essaylist .meta { font-size: 15px; color: var(--muted); }
@@ -264,3 +263,53 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .essaylist a { font-size: 22px; font-weight: 600; color: var(--ink); text-decoration-color: var(--line-strong); }
 .essaylist p { margin: 0; color: var(--muted); text-wrap: pretty; }
 .chessays { margin-block-start: 8px; }
+
+/* A lit black key is darker than a lit white key, so a run such as C, C♯, D doesn't merge into one block. */
+.key.black.lit rect { fill: color-mix(in oklch, var(--lit), black 32%); }
+.key.black.cool rect { fill: color-mix(in oklch, var(--cool), black 28%); }
+
+/* Piano roll (PianoRoll.tsx): rows like piano keys, notes as bars, a drone under them. */
+.roll .lane { fill: var(--cell); }
+.roll .row.black .lane { fill: var(--surface); }
+.roll .keycell { fill: var(--key-white); stroke: var(--line); stroke-width: 0.5; }
+.roll .row.black .keycell { fill: var(--key-black); }
+.roll .row.c .lane { stroke: var(--line); stroke-width: 0.5; }
+.roll .gap { fill: none; stroke: var(--line-strong); stroke-width: 0.75; stroke-dasharray: 3 3; }
+/* Row names sit on key colors, which don't swap in dark mode the way ink does, so use the keyboard's own label colors. */
+.roll .rowname { font: 400 8.5px var(--sans); fill: color-mix(in oklch, var(--key-black), var(--key-white) 35%); }
+.roll .rowname.used { font-weight: 700; fill: var(--key-black); }
+.roll .row.black .rowname { fill: var(--key-white); }
+.roll .divider { stroke: var(--line); stroke-width: 1; }
+.roll .note rect { fill: var(--lit); }
+.roll .note.cool rect { fill: var(--cool); }
+.roll .note.drone rect { fill: color-mix(in oklch, var(--muted), transparent 35%); }
+.roll .note text { font: 700 8.5px var(--sans); fill: #fff; pointer-events: none; }
+.roll .colname { font: 700 11px var(--sans); fill: var(--ink); }
+.roll .col { cursor: pointer; outline: none; }
+.roll .col .hit { fill: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .roll .col:hover .hit { fill: color-mix(in oklch, var(--lit), transparent 88%); }
+}
+.roll .col:focus-visible .hit { stroke: var(--lit); stroke-width: 1.5; }
+.roll .col:active .hit, .roll .col.on .hit { fill: color-mix(in oklch, var(--lit), transparent 80%); }
+
+/* Step grid (StepGrid.tsx) */
+.stepgrid .step { fill: var(--cell); stroke: var(--line); stroke-width: 0.5; }
+.stepgrid .step.odd { fill: var(--surface); }
+.stepgrid .hit { fill: var(--lit); }
+.stepgrid .hit.soft { fill: color-mix(in oklch, var(--lit), var(--cell) 55%); }
+.stepgrid .count { font: 600 10px var(--sans); fill: var(--line-strong); }
+.stepgrid .count.beat { fill: var(--ink); }
+.stepgrid .sound { font: 600 12px var(--sans); fill: var(--ink); }
+
+/* Lessons on a chapter page: the longer version of each key idea, closed until opened. */
+.lesson { border-block-start: 1px solid var(--line); }
+.lesson:last-of-type { border-block-end: 1px solid var(--line); }
+.lesson > summary { cursor: pointer; padding-block: 14px; font-size: 19px; font-weight: 600; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .lesson > summary:hover { color: var(--lit-ink); }
+}
+.lesson > summary:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+.lesson[open] > summary { color: var(--lit-ink); }
+.lesson > .blocks { padding-block-end: 12px; }
+.card .more { display: inline-block; margin-block-start: 4px; font-size: 14px; color: var(--lit-ink); }

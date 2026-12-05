@@ -1,7 +1,8 @@
 ---
 import { chapterBody, chapterSections } from '~/theory/chapters'
+import Blocks from '~/theory/components/Blocks.astro'
 import { CardView } from '~/theory/components/ui'
-import { BOOK_TITLE, CHAPTERS, chapterNumber, findChapter, PARTS, partOf } from '~/theory/content/book'
+import { BOOK_TITLE, CARDS, CHAPTERS, chapterNumber, findChapter, PARTS, partOf } from '~/theory/content/book'
 import { essaysFor } from '~/theory/content/essays'
 import Contents from '~/theory/islands/Contents'
 import { ChapterStatus, Check, ReadButton } from '~/theory/islands/Progress'
@@ -13,7 +14,8 @@ if (!chapter || !Body) return Astro.rewrite('/404')
 const index = CHAPTERS.indexOf(chapter)
 const prev = CHAPTERS[index - 1]
 const next = CHAPTERS[index + 1]
-const sections = chapterSections(chapter.id, chapter.check.length > 0)
+const lessons = CARDS.filter((c) => c.chapter === chapter && c.lesson?.length)
+const sections = chapterSections(chapter.id, chapter.check.length > 0, lessons.length > 0)
 const essays = essaysFor(chapter.id)
 ---
 
@@ -36,8 +38,24 @@ const essays = essaysFor(chapter.id)
       <div class="prose"><Body /></div>
       <section class="sec ideas" id="key-ideas" aria-labelledby="key-ideas-h">
         <h2 id="key-ideas-h">Key ideas</h2>
-        <div class="cards">{chapter.cards.map((c) => <CardView card={c} />)}</div>
+        <div class="cards">
+          {chapter.cards.map((c) => <CardView card={c} more={lessons.some((l) => l.id === c.id) ? `#lesson-${c.id}` : undefined} />)}
+        </div>
       </section>
+      {
+        lessons.length > 0 && (
+          <section class="sec" id="go-further" aria-labelledby="go-further-h">
+            <h2 id="go-further-h">Go further</h2>
+            <p>The longer version of each key idea, with figures to play and something to try.</p>
+            {lessons.map((l) => (
+              <details class="lesson" id={`lesson-${l.id}`}>
+                <summary>{l.title}</summary>
+                <Blocks blocks={l.lesson ?? []} />
+              </details>
+            ))}
+          </section>
+        )
+      }
       {
         chapter.check.length > 0 && (
           <section class="sec" id="check" aria-labelledby="check-h">
@@ -71,3 +89,16 @@ const essays = essaysFor(chapter.id)
     </article>
   </div>
 </TheoryPage>
+
+<script>
+  // A link to #lesson-<id>, from a card or another page, opens that lesson before scrolling to it.
+  const open = () => {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null
+    if (target instanceof HTMLDetailsElement && !target.open) {
+      target.open = true
+      target.scrollIntoView()
+    }
+  }
+  open()
+  addEventListener('hashchange', open)
+</script>

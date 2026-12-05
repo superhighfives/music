@@ -1,5 +1,5 @@
 ---
-import EssayBody from '~/theory/components/EssayBody.astro'
+import Blocks from '~/theory/components/Blocks.astro'
 import { BOOK_TITLE, chapterNumber, findChapter } from '~/theory/content/book'
 import { ESSAYS, findEssay } from '~/theory/content/essays'
 import { inline } from '~/theory/email/figures'
@@ -25,7 +25,7 @@ const chapters = essay.chapters.flatMap((id) => {
       <p class="summary" set:html={inline(essay.dek, '')} />
       <span class="meta">About {essay.minutes} minutes</span>
     </header>
-    <EssayBody blocks={essay.body} />
+    <Blocks blocks={essay.body} />
     <section class="sec" aria-labelledby="deeper-h">
       <h2 id="deeper-h">Go deeper</h2>
       <ul class="deeper">
