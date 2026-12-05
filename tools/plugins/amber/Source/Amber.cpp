@@ -107,27 +107,31 @@ Layout createLayout()
         return range;
     };
 
+    // Live shows a plug-in's parameters in this order, and Push puts them on its encoders in banks of 8. So the
+    // order is laid out as three banks. Bank 1, the mix: each layer's level, and the output.
     Layout layout;
-    layout.add (std::make_unique<Float> (juce::ParameterID { "noiseLevel", 1 }, "Noise", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.4f, percent),
-                std::make_unique<Float> (juce::ParameterID { "noiseColor", 1 }, "Color", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, color),
-                std::make_unique<Float> (juce::ParameterID { "noiseTone", 1 }, "Noise tone", skewed (200.0f, 18000.0f, 2500.0f), 6000.0f, hz),
-                std::make_unique<Float> (juce::ParameterID { "droneLevel", 1 }, "Drones", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
-                std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "droneRoot", 1 }, "Root", 24, 72, 45,
-                                                           juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return noteName (v); })),
-                std::make_unique<Float> (juce::ParameterID { "harmonics", 1 }, "Harmonics", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.35f, percent),
-                std::make_unique<Float> (juce::ParameterID { "detune", 1 }, "Detune", juce::NormalisableRange<float> { 0.0f, 25.0f }, 7.0f, cents),
-                std::make_unique<Float> (juce::ParameterID { "droneTone", 1 }, "Drone tone", skewed (150.0f, 8000.0f, 1200.0f), 1400.0f, hz),
-                std::make_unique<Float> (juce::ParameterID { "swell", 1 }, "Swell", skewed (0.1f, 20.0f, 3.0f), 4.0f, seconds),
-                std::make_unique<Float> (juce::ParameterID { "rest", 1 }, "Rest", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
-                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "hold", 1 }, "Hold", true),
+    layout.add (std::make_unique<Float> (juce::ParameterID { "droneLevel", 1 }, "Drones", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
+                std::make_unique<Float> (juce::ParameterID { "noiseLevel", 1 }, "Noise", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.4f, percent),
                 std::make_unique<Float> (juce::ParameterID { "hiss", 1 }, "Hiss", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.15f, percent),
                 std::make_unique<Float> (juce::ParameterID { "crackle", 1 }, "Crackle", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.2f, percent),
                 std::make_unique<Float> (juce::ParameterID { "wow", 1 }, "Wow", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.25f, percent),
-                std::make_unique<Float> (juce::ParameterID { "echoTime", 1 }, "Echo time", skewed (60.0f, 1200.0f, 350.0f), 420.0f, ms),
-                std::make_unique<Float> (juce::ParameterID { "echoFeedback", 1 }, "Feedback", juce::NormalisableRange<float> { 0.0f, 0.95f }, 0.55f, percent),
                 std::make_unique<Float> (juce::ParameterID { "echoMix", 1 }, "Echo", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.3f, percent),
                 std::make_unique<Float> (juce::ParameterID { "reverbMix", 1 }, "Reverb", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.35f, percent),
-                std::make_unique<Float> (juce::ParameterID { "output", 1 }, "Output", juce::NormalisableRange<float> { -36.0f, 6.0f }, 0.0f, db));
+                std::make_unique<Float> (juce::ParameterID { "output", 1 }, "Output", juce::NormalisableRange<float> { -36.0f, 6.0f }, 0.0f, db),
+                // Bank 2, the drones: what they play, and how they move and sound. The two tone filters sit together.
+                std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "droneRoot", 1 }, "Root", 24, 72, 45,
+                                                           juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return noteName (v); })),
+                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "hold", 1 }, "Hold", true),
+                std::make_unique<Float> (juce::ParameterID { "swell", 1 }, "Swell", skewed (0.1f, 20.0f, 3.0f), 4.0f, seconds),
+                std::make_unique<Float> (juce::ParameterID { "rest", 1 }, "Rest", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
+                std::make_unique<Float> (juce::ParameterID { "harmonics", 1 }, "Harmonics", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.35f, percent),
+                std::make_unique<Float> (juce::ParameterID { "detune", 1 }, "Detune", juce::NormalisableRange<float> { 0.0f, 25.0f }, 7.0f, cents),
+                std::make_unique<Float> (juce::ParameterID { "droneTone", 1 }, "Drone tone", skewed (150.0f, 8000.0f, 1200.0f), 1400.0f, hz),
+                std::make_unique<Float> (juce::ParameterID { "noiseTone", 1 }, "Noise tone", skewed (200.0f, 18000.0f, 2500.0f), 6000.0f, hz),
+                // Bank 3, the character of the noise and the echo.
+                std::make_unique<Float> (juce::ParameterID { "noiseColor", 1 }, "Color", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, color),
+                std::make_unique<Float> (juce::ParameterID { "echoTime", 1 }, "Echo time", skewed (60.0f, 1200.0f, 350.0f), 420.0f, ms),
+                std::make_unique<Float> (juce::ParameterID { "echoFeedback", 1 }, "Feedback", juce::NormalisableRange<float> { 0.0f, 0.95f }, 0.55f, percent));
     return layout;
 }
 

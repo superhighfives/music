@@ -23,6 +23,12 @@ Double-click a control's name to reset it. Hosts can automate every control.
 
 **In Live:** put Amber on a MIDI track. To change the drones, play notes into it or play a clip.
 
+**With Push:** select Amber's track, and Push shows its controls on the encoders in three banks of 8. Live sets these up on its own for plug-ins with fewer than 32 parameters, in the plug-in's order, so Amber orders its parameters as banks:
+
+1. **Mix:** Drones, Noise, Hiss, Crackle, Wow, Echo, Reverb, Output.
+2. **Drones:** Root, Hold, Swell, Rest, Harmonics, Detune, Drone tone, Noise tone.
+3. **Character:** Color, Echo time, Feedback.
+
 ## Build
 
 You need Xcode, CMake, Node and pnpm.
