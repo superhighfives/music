@@ -83,26 +83,87 @@
         inline-size: 18px;
         block-size: 18px;
       }
-      /* "Holding Am7/E (E2 · A2 · C3 · G3)": the chord in ink, its notes in amber. */
+      /* What the drones play, as Chord Name shows it but smaller: a label with a dot that glows while notes
+         are held, the chord (root in ink, quality in amber, bass muted), and a chip per note, the bass outlined. */
       .playing {
         flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
         min-inline-size: 0;
         overflow: clip;
-        text-overflow: ellipsis;
         white-space: nowrap;
-        font: 500 11px/1 var(--mono);
+      }
+      .label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font: 500 9.5px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
         color: var(--muted);
       }
-      .playing b {
-        font-weight: 500;
-        color: var(--ink);
-        margin-inline: 0.5ch;
+      .dot {
+        inline-size: 5px;
+        block-size: 5px;
+        border-radius: 50%;
+        background: var(--lit-rest);
       }
-      .playing b:empty {
+      body.held .dot {
+        background: var(--lit);
+        box-shadow: 0 0 6px var(--lit);
+      }
+      #name {
+        display: flex;
+        align-items: baseline;
+        font-weight: 600;
+        font-size: 17px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      #name:empty {
         display: none;
       }
-      #notes {
+      #name .quality {
         color: var(--lit);
+        font-weight: 500;
+      }
+      #name .bass {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.75em;
+        margin-inline-start: 0.08em;
+      }
+      /* The notes left over when the closest chord is shown, such as "+ B". */
+      #name .extra {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.7em;
+        letter-spacing: 0;
+        margin-inline-start: 0.4em;
+      }
+      #name.interval .quality {
+        margin-inline-start: 0.3em;
+      }
+      #notes {
+        display: flex;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        min-inline-size: 0;
+        overflow: clip;
+      }
+      #notes li {
+        font: 500 10px/18px var(--mono);
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      #notes li.bass {
+        border-color: color-mix(in oklch, var(--lit) 55%, transparent);
       }
 
       button {
@@ -492,7 +553,7 @@
   <body>
     <header>
       <span class="brand"><!-- logo -->Amber</span>
-      <span class="playing" aria-live="polite"><span id="status"></span><b id="chord"></b><span id="notes"></span></span>
+      <span class="playing" aria-live="polite"><span class="label"><i class="dot"></i><span id="status"></span></span><span id="name"></span><ul id="notes"></ul></span>
       <span class="actions">
         <button id="keys" type="button" aria-pressed="true" title="Play with your computer keyboard">
           Keys <span class="octave" id="octave">C3</span>

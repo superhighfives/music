@@ -17,7 +17,7 @@ With **Hold** on (the default), the drones stay on the last notes you played aft
 
 The window shows the controls as knobs, in the same three banks Push shows (below). Drag a knob up or down (hold Shift for finer steps), use the arrow keys, or double-click it to reset it. Hosts can automate every control.
 
-The header names the chord the drones play, with the same code as Chord Name, such as **Holding Am7/E (E2 · A2 · C3 · G3)**. The keyboard under the knobs lights the drones' notes: softly while they rest, fully while notes are held. Click a key to play it.
+The header shows the chord the drones play as Chord Name shows it, but smaller: the root, the quality in amber and any bass note, such as **Am7/E**, then a chip for each note, with the bass note's chip outlined. Two notes show as an interval after the lower note, such as **D minor 3rd**. The keyboard under the knobs lights the drones' notes: softly while they rest, fully while notes are held. Click a key to play it.
 
 **Keys:** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys. Amber saves Keys and its octave with your set.
 

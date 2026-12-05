@@ -3,7 +3,7 @@
 // drones play. Turning a knob sends "begin", "set" and "end", so hosts record it as one gesture.
 // Keys, the keyboard and the settings panel work like Chord Name's (tools/plugins/chord-name/ui/main.ts), and the
 // chord is named with the same code.
-import { nameHeld, noteWithOctave } from '../../../music/music.ts'
+import { NOTE_NAMES, closestChord, nameHeld, noteWithOctave } from '../../../music/music.ts'
 
 type Param = { id: string; name: string; value: number; text: string; default: number; steps: number }
 type Juce = {
@@ -40,7 +40,7 @@ function element<T extends Element>(id: string, type: new () => T): T {
 
 const controlsEl = element('controls', HTMLElement)
 const statusEl = element('status', HTMLElement)
-const chordEl = element('chord', HTMLElement)
+const nameEl = element('name', HTMLElement)
 const notesEl = element('notes', HTMLElement)
 const pianoEl = element('piano', SVGSVGElement)
 const keysEl = element('keys', HTMLButtonElement)
@@ -280,14 +280,46 @@ const releaseClicked = () => {
 pianoEl.addEventListener('pointerup', releaseClicked)
 pianoEl.addEventListener('pointercancel', releaseClicked)
 
-// The drones' notes, lowest first, and whether notes are held: "Holding Am7/E (E2 · A2 · C3 · G3)".
+// The chord, as Chord Name shows it (tools/plugins/chord-name/ui/main.ts), but smaller: a name such as "Dm7/C"
+// split into its root, quality and bass, so each can have its own color. The quality can hold a slash, as in
+// "m6/9", so only a note at the end is the bass.
+function chordNameParts(name: string) {
+  const parts = /^([A-G][♯♭]?)(.*?)(\/[A-G][♯♭]?)?$/.exec(name)
+  if (!parts) return null
+  const [, root, quality, bass] = parts
+  const span = (text: string, className: string) => Object.assign(document.createElement('span'), { textContent: text, className })
+  return [root ?? '', ...(quality ? [span(quality, 'quality')] : []), ...(bass ? [span(bass, 'bass')] : [])]
+}
+
+// The name. With none, the closest chord and the notes left over. An interval follows its lower note, as in
+// "C major 3rd". Notes that nothing fits show only as chips.
+function showName(notes: number[]) {
+  nameEl.className = ''
+  const name = nameHeld(notes)
+  const closest = name === '' ? closestChord(notes) : null
+  const parts = chordNameParts(closest ? closest.name : name)
+  if (closest && parts) {
+    nameEl.replaceChildren(...parts, Object.assign(document.createElement('span'), { className: 'extra', textContent: `+ ${closest.extra.join(', ')}` }))
+  } else if (parts) {
+    nameEl.replaceChildren(...parts)
+  } else if (name !== '' && notes[0] !== undefined) {
+    nameEl.className = 'interval'
+    nameEl.replaceChildren(NOTE_NAMES[notes[0] % 12] ?? '', Object.assign(document.createElement('span'), { className: 'quality', textContent: name }))
+  } else {
+    nameEl.replaceChildren()
+  }
+}
+
+// The drones' notes, lowest first, and whether notes are held. The lowest note's chip is marked, as the bass.
 backend?.addEventListener('drones', (payload) => {
   const { notes, held } = payload as { notes: number[]; held: boolean }
   drones = { notes: [...notes].sort((a, b) => a - b), held }
   document.body.classList.toggle('held', held)
-  statusEl.textContent = held ? 'Holding' : 'Resting on'
-  chordEl.textContent = nameHeld(drones.notes)
-  notesEl.textContent = drones.notes.length ? `(${drones.notes.map(noteWithOctave).join(' · ')})` : ''
+  statusEl.textContent = held ? 'Holding' : 'Resting'
+  showName(drones.notes)
+  notesEl.replaceChildren(
+    ...drones.notes.map((m, i) => Object.assign(document.createElement('li'), { textContent: noteWithOctave(m), className: i === 0 ? 'bass' : '' })),
+  )
   showPiano()
 })
 
