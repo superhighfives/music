@@ -151,7 +151,7 @@ public:
         makeWebViewTransparent (web);
        #endif
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
-        setSize (640, 478);
+        setSize (640, 540);
         startTimerHz (30);
         openSettingsPanel = [this] { web.emitEventIfBrowserIsVisible ("openSettings", {}); };
     }
@@ -249,13 +249,14 @@ private:
 
         sentNotes = notes;
         sentHeld = held;
-        juce::Array<juce::var> names;
+        // MIDI note numbers. The UI names them, and the chord, with the same code as Chord Name.
+        juce::Array<juce::var> playing;
         for (const auto note : notes)
             if (note >= 0)
-                names.add (noteName (note));
+                playing.add (note);
 
         auto payload = std::make_unique<juce::DynamicObject>();
-        payload->setProperty ("notes", names);
+        payload->setProperty ("notes", playing);
         payload->setProperty ("held", held);
         web.emitEventIfBrowserIsVisible ("drones", juce::var (payload.release()));
     }

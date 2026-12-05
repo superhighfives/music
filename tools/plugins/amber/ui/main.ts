@@ -1,8 +1,9 @@
-// The plugin's UI: one slider per parameter. The plugin sends "params" with each parameter that changed (from
-// here or from host automation) and "drones" with the notes the drones play. Moving a slider sends "begin",
-// "set" and "end", so hosts record it as one gesture.
-// Keys and the settings panel work like Chord Name's (tools/plugins/chord-name/ui/main.ts).
-import { noteWithOctave } from '../../../music/music.ts'
+// The plugin's UI: Push's three banks of 8 as knobs, a keyboard, and the chord the drones play. The plugin sends
+// "params" with each parameter that changed (from here or from host automation) and "drones" with the notes the
+// drones play. Turning a knob sends "begin", "set" and "end", so hosts record it as one gesture.
+// Keys, the keyboard and the settings panel work like Chord Name's (tools/plugins/chord-name/ui/main.ts), and the
+// chord is named with the same code.
+import { nameHeld, noteWithOctave } from '../../../music/music.ts'
 
 type Param = { id: string; name: string; value: number; text: string; default: number; steps: number }
 type Juce = {
@@ -18,17 +19,14 @@ declare global {
   }
 }
 
-// The layout: two columns of sections, then Space across both. Names, values and ranges come from the plugin.
-type Section = { title: string; ids: string[] }
-const COLUMNS: Section[][] = [
-  [{ title: 'Drones', ids: ['droneLevel', 'droneRoot', 'harmonics', 'detune', 'droneTone', 'swell', 'rest', 'hold'] }],
-  [
-    { title: 'Noise', ids: ['noiseLevel', 'noiseColor', 'noiseTone'] },
-    { title: 'Tape', ids: ['hiss', 'crackle', 'wow'] },
-  ],
+// The banks, in the order Push shows them (see createLayout in Source/Amber.cpp). Names, values and ranges come
+// from the plugin. Empty slots stand for the encoders Push leaves unused.
+const BANKS: { title: string; ids: string[] }[] = [
+  { title: 'Mix', ids: ['droneLevel', 'noiseLevel', 'hiss', 'crackle', 'wow', 'echoMix', 'reverbMix', 'output'] },
+  { title: 'Drones', ids: ['droneRoot', 'hold', 'swell', 'rest', 'harmonics', 'detune', 'droneTone', 'noiseTone'] },
+  { title: 'Character', ids: ['noiseColor', 'echoTime', 'echoFeedback'] },
 ]
-const WIDE: Section = { title: 'Space', ids: ['echoTime', 'echoFeedback', 'echoMix', 'reverbMix', 'output'] }
-// On/off parameters, shown as a switch.
+// On/off parameters, shown as a button.
 const SWITCHES = new Set(['hold'])
 
 const backend = window.__JUCE__?.backend
@@ -41,7 +39,10 @@ function element<T extends Element>(id: string, type: new () => T): T {
 }
 
 const controlsEl = element('controls', HTMLElement)
-const dronesEl = element('drones', HTMLElement)
+const statusEl = element('status', HTMLElement)
+const chordEl = element('chord', HTMLElement)
+const notesEl = element('notes', HTMLElement)
+const pianoEl = element('piano', SVGSVGElement)
 const keysEl = element('keys', HTMLButtonElement)
 const octaveEl = element('octave', HTMLElement)
 const hintEl = element('hint', HTMLElement)
@@ -55,113 +56,239 @@ const bluetoothEl = element('bluetooth', HTMLElement)
 const bluetoothSectionEl = element('bluetooth-section', HTMLElement)
 const pairEl = element('pair', HTMLButtonElement)
 
-type Control = { input: HTMLInputElement; name: HTMLElement; output: HTMLOutputElement; param?: Param; active: boolean }
-const controls = new Map<string, Control>()
-
-function control(id: string): HTMLElement {
-  const row = document.createElement('label')
-  row.className = 'control'
-  const name = document.createElement('span')
-  const input = document.createElement('input')
-  input.disabled = true
-  const output = document.createElement('output')
-  row.append(name, input, output)
-
-  const c: Control = { input, name, output, active: false }
-  controls.set(id, c)
-  name.addEventListener('dblclick', () => {
-    if (!c.param) return
-    send('begin', id)
-    send('set', { id, value: c.param.default })
-    send('end', id)
-  })
-  name.title = 'Double-click to reset'
-
-  if (SWITCHES.has(id)) {
-    input.type = 'checkbox'
-    input.className = 'switch'
-    input.setAttribute('role', 'switch')
-    input.addEventListener('change', () => {
-      send('begin', id)
-      send('set', { id, value: input.checked ? 1 : 0 })
-      send('end', id)
-    })
-    return row
-  }
-
-  input.type = 'range'
-  input.min = '0'
-  input.max = '1'
-  input.step = '0.001'
-
-  // A pointer drag fires "input" many times and "change" once at the end. A key press fires both each time.
-  input.addEventListener('input', () => {
-    if (!c.active) {
-      c.active = true
-      send('begin', id)
-    }
-    send('set', { id, value: Number(input.value) })
-    paintFill(input)
-  })
-  input.addEventListener('change', () => {
-    if (!c.active) return
-    c.active = false
-    send('end', id)
-  })
-  return row
-}
-
-function paintFill(input: HTMLInputElement) {
-  input.style.setProperty('--fill', `${Number(input.value) * 100}%`)
-}
-
-function section({ title, ids }: Section, className = '') {
-  const el = document.createElement('section')
-  el.className = className
-  const heading = document.createElement('h2')
-  heading.textContent = title
-  el.append(heading, ...ids.map(control))
+const SVG = 'http://www.w3.org/2000/svg'
+function svg(name: string, attributes: Record<string, string | number>) {
+  const el = document.createElementNS(SVG, name)
+  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, String(value))
   return el
 }
 
-for (const column of COLUMNS) {
-  const el = document.createElement('div')
-  el.className = 'column'
-  el.append(...column.map((s) => section(s)))
-  controlsEl.append(el)
+// A knob is an ARIA slider: drag up or down, use the arrow keys, or double-click to reset. Its arc covers 270°.
+const ARC = 0.75 * 2 * Math.PI * 15
+type Knob = { el: HTMLElement; dial: Element; value: HTMLElement; name: HTMLElement; param?: Param; dragging: boolean }
+const knobs = new Map<string, Knob>()
+
+function setParam(id: string, value: number) {
+  send('begin', id)
+  send('set', { id, value: Math.min(1, Math.max(0, value)) })
+  send('end', id)
 }
-controlsEl.append(section(WIDE, 'wide'))
+
+function knob(id: string): HTMLElement {
+  const cell = document.createElement('div')
+  cell.className = 'knob'
+  const name = Object.assign(document.createElement('span'), { className: 'knob-name' })
+  const value = Object.assign(document.createElement('span'), { className: 'knob-value' })
+
+  if (SWITCHES.has(id)) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'toggle' })
+    button.setAttribute('aria-pressed', 'false')
+    button.addEventListener('click', () => {
+      const k = knobs.get(id)
+      if (k?.param) setParam(id, k.param.value >= 0.5 ? 0 : 1)
+    })
+    cell.append(button, name, value)
+    knobs.set(id, { el: button, dial: button, value, name, dragging: false })
+    button.setAttribute('aria-labelledby', `${id}-name`)
+    name.id = `${id}-name`
+    return cell
+  }
+
+  const dial = svg('svg', { viewBox: '0 0 38 38', class: 'dial', 'aria-hidden': 'true' })
+  const track = svg('circle', { cx: 19, cy: 19, r: 15, class: 'track', 'stroke-dasharray': `${ARC} 1000` })
+  const fill = svg('circle', { cx: 19, cy: 19, r: 15, class: 'fill', 'stroke-dasharray': `0 1000` })
+  dial.append(track, fill)
+  const slider = document.createElement('div')
+  slider.className = 'slider'
+  slider.tabIndex = 0
+  slider.setAttribute('role', 'slider')
+  slider.setAttribute('aria-valuemin', '0')
+  slider.setAttribute('aria-valuemax', '1')
+  slider.setAttribute('aria-labelledby', `${id}-name`)
+  name.id = `${id}-name`
+  slider.append(dial)
+  cell.append(slider, name, value)
+  const k: Knob = { el: slider, dial: fill, value, name, dragging: false }
+  knobs.set(id, k)
+
+  // Dragging 200 px covers the whole range; Shift makes it finer. The value runs on locally while dragging, so
+  // a stepped parameter such as Root moves one step per stretch of drag, not back and forth with the snaps.
+  let start = 0
+  let from = 0
+  slider.addEventListener('pointerdown', (event) => {
+    if (!k.param || event.button !== 0) return
+    slider.setPointerCapture(event.pointerId)
+    slider.focus()
+    k.dragging = true
+    start = event.clientY
+    from = k.param.value
+    send('begin', id)
+  })
+  slider.addEventListener('pointermove', (event) => {
+    if (!k.dragging) return
+    const value = Math.min(1, Math.max(0, from + ((start - event.clientY) / 200) * (event.shiftKey ? 0.1 : 1)))
+    send('set', { id, value })
+    paint(k, value)
+  })
+  const stop = () => {
+    if (!k.dragging) return
+    k.dragging = false
+    send('end', id)
+  }
+  slider.addEventListener('pointerup', stop)
+  slider.addEventListener('pointercancel', stop)
+  slider.addEventListener('dblclick', () => k.param && setParam(id, k.param.default))
+  slider.addEventListener('keydown', (event) => {
+    if (!k.param) return
+    const step = k.param.steps > 1 && k.param.steps < 1000 ? 1 / (k.param.steps - 1) : 0.01
+    const keys: Record<string, number> = {
+      ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: 0.1, PageDown: -0.1,
+      Home: -1, End: 1,
+    }
+    const change = keys[event.key]
+    if (change === undefined) return
+    event.preventDefault()
+    // Keys don't play notes while a knob has focus and takes them.
+    event.stopPropagation()
+    setParam(id, k.param.value + change)
+  })
+  return cell
+}
+
+function paint(k: Knob, value: number) {
+  k.dial.setAttribute('stroke-dasharray', `${value * ARC} 1000`)
+}
+
+for (const [index, bank] of BANKS.entries()) {
+  const section = document.createElement('section')
+  section.className = 'bank'
+  const heading = document.createElement('h2')
+  heading.append(Object.assign(document.createElement('span'), { textContent: bank.title }), Object.assign(document.createElement('span'), { textContent: `Bank ${index + 1}` }))
+  const grid = Object.assign(document.createElement('div'), { className: 'knobs' })
+  grid.append(...bank.ids.map(knob))
+  for (let i = bank.ids.length; i < 8; i++) {
+    const empty = Object.assign(document.createElement('div'), { className: 'knob empty' })
+    empty.setAttribute('aria-hidden', 'true')
+    empty.append(Object.assign(document.createElement('span'), { className: 'empty-dial' }), Object.assign(document.createElement('span'), { className: 'knob-name', textContent: '—' }))
+    grid.append(empty)
+  }
+  section.append(heading, grid)
+  controlsEl.append(section)
+}
 
 backend?.addEventListener('params', (payload) => {
   if (!Array.isArray(payload)) return
   for (const param of payload as Param[]) {
-    const c = controls.get(param.id)
-    if (!c) continue
-    c.param = param
-    c.name.textContent = param.name
-    c.output.textContent = param.text
-    c.input.disabled = false
-    if (c.input.type === 'checkbox') {
-      c.input.checked = param.value >= 0.5
+    const k = knobs.get(param.id)
+    if (!k) continue
+    k.param = param
+    k.name.textContent = param.name
+    k.value.textContent = param.text
+    if (SWITCHES.has(param.id)) {
+      k.el.setAttribute('aria-pressed', String(param.value >= 0.5))
       continue
     }
-    c.input.setAttribute('aria-valuetext', param.text)
-    // Stepped parameters, such as Root, move one step per key press.
-    c.input.step = param.steps > 1 && param.steps < 1000 ? String(1 / (param.steps - 1)) : '0.001'
-    // Don't move a slider under the pointer; the value it sent is already the newest.
-    if (!c.active) c.input.value = String(param.value)
-    paintFill(c.input)
+    k.el.setAttribute('aria-valuenow', String(param.value))
+    k.el.setAttribute('aria-valuetext', param.text)
+    // Don't move a knob under the pointer; the value it sent is already the newest.
+    if (!k.dragging) paint(k, param.value)
   }
 })
 
+// The keyboard: Chord Name's drawing (tools/plugins/chord-name/ui/main.ts), all 128 notes in one group, slid so
+// the part that matters sits in the 396 × 46 view. The drones' notes light: softly while they rest, fully while
+// notes are held. The lowest gets a dot. Clicking a key plays it, like a key on the computer keyboard.
+const VIEW_WIDTH = 396
+const BLACK_KEYS = new Set([1, 3, 6, 8, 10])
+const keyWidth = VIEW_WIDTH / 21
+const pianoKeys = new Map<number, { key: SVGElement; mark: SVGElement }>()
+const pianoGroup = svg('g', { class: 'keys' })
+const whitesBelow = (note: number) => {
+  let count = 0
+  for (let n = 0; n < note; n++) if (!BLACK_KEYS.has(n % 12)) count++
+  return count
+}
+const keyX = (note: number) => whitesBelow(note) * keyWidth + (BLACK_KEYS.has(note % 12) ? 0 : keyWidth / 2)
+const fullWidth = whitesBelow(128) * keyWidth
+let viewX = keyX(60)
+let viewFor = ''
+let drones: { notes: number[]; held: boolean } = { notes: [], held: false }
+
+function drawPiano() {
+  const whites: SVGElement[] = []
+  const blacks: SVGElement[] = []
+  for (let note = 0; note < 128; note++) {
+    const black = BLACK_KEYS.has(note % 12)
+    const [x, w, h] = black ? [keyX(note) - keyWidth * 0.31, keyWidth * 0.62, 28] : [keyX(note) - keyWidth / 2, keyWidth, 46]
+    const key = svg('rect', { x: x + 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 3, class: black ? 'black' : 'white' })
+    key.dataset.note = String(note)
+    const mark = svg('circle', { cx: x + w / 2, cy: h - (black ? 7 : 16), r: 2.25, class: 'mark' })
+    mark.setAttribute('visibility', 'hidden')
+    pianoKeys.set(note, { key, mark })
+    ;(black ? blacks : whites).push(key, mark)
+    if (note % 12 === 0) {
+      const label = svg('text', { x: x + w / 2, y: 41, class: note === 60 ? 'octave-label middle' : 'octave-label' })
+      label.textContent = noteWithOctave(note)
+      whites.push(label)
+    }
+  }
+  // Black keys go last, so they draw on top of the white keys.
+  pianoGroup.append(...whites, ...blacks)
+  pianoEl.append(pianoGroup)
+}
+
+function showPiano() {
+  const notes = drones.notes
+  // Turning Keys on, or changing its octave, looks at the keys' range: from its C to the E above the next C.
+  const keysView = settings.keys ? String(settings.octave) : 'off'
+  if (keysView !== viewFor) {
+    viewFor = keysView
+    if (settings.keys) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
+  }
+  const [low, high] = [notes[0], notes.at(-1)]
+  if (low !== undefined && high !== undefined) {
+    const reach = VIEW_WIDTH / 2 - keyWidth
+    const inView = (note: number) => Math.abs(keyX(note) - viewX) <= reach
+    if (!inView(low) || !inView(high)) viewX = keyX(high) - keyX(low) > 2 * reach ? keyX(low) + reach : (keyX(low) + keyX(high)) / 2
+  }
+  viewX = Math.min(Math.max(viewX, VIEW_WIDTH / 2), fullWidth - VIEW_WIDTH / 2)
+  pianoEl.classList.toggle('at-low', viewX <= VIEW_WIDTH / 2)
+  pianoEl.classList.toggle('at-high', viewX >= fullWidth - VIEW_WIDTH / 2)
+  pianoEl.classList.toggle('resting', !drones.held)
+  pianoGroup.style.transform = `translateX(${VIEW_WIDTH / 2 - viewX}px)`
+  const lit = new Set(notes)
+  for (const [note, { key, mark }] of pianoKeys) {
+    key.classList.toggle('on', lit.has(note))
+    mark.setAttribute('visibility', note === low ? 'visible' : 'hidden')
+  }
+}
+
+// Notes held with the pointer on the keyboard. They go to the plugin with the computer keyboard's notes.
+const clicked = new Set<number>()
+pianoEl.addEventListener('pointerdown', (event) => {
+  const note = event.target instanceof SVGElement ? Number(event.target.dataset.note) : NaN
+  if (!Number.isInteger(note) || event.button !== 0) return
+  pianoEl.setPointerCapture(event.pointerId)
+  clicked.add(note)
+  sendTyped()
+})
+const releaseClicked = () => {
+  if (clicked.size === 0) return
+  clicked.clear()
+  sendTyped()
+}
+pianoEl.addEventListener('pointerup', releaseClicked)
+pianoEl.addEventListener('pointercancel', releaseClicked)
+
+// The drones' notes, lowest first, and whether notes are held: "Holding Am7/E (E2 · A2 · C3 · G3)".
 backend?.addEventListener('drones', (payload) => {
-  const { notes, held } = payload as { notes: string[]; held: boolean }
+  const { notes, held } = payload as { notes: number[]; held: boolean }
+  drones = { notes: [...notes].sort((a, b) => a - b), held }
   document.body.classList.toggle('held', held)
-  dronesEl.replaceChildren(held ? 'Holding ' : 'Resting on ', ...notes.flatMap((n, i) => {
-    const b = document.createElement('b')
-    b.textContent = n
-    return i === 0 ? [b] : [' · ', b]
-  }))
+  statusEl.textContent = held ? 'Holding' : 'Resting on'
+  chordEl.textContent = nameHeld(drones.notes)
+  notesEl.textContent = drones.notes.length ? `(${drones.notes.map(noteWithOctave).join(' · ')})` : ''
+  showPiano()
 })
 
 // Keys: the computer keyboard, as in Live. The middle row plays white keys from C, the row above plays black
@@ -201,15 +328,16 @@ let settings = readSettings(window.__JUCE__?.initialisationData?.settings?.[0])
 const typed = new Map<string, number>()
 
 function sendTyped() {
-  send('keys', [...new Set(typed.values())])
+  send('keys', [...new Set([...typed.values(), ...clicked])])
 }
 
 function showSettings() {
   keysEl.setAttribute('aria-pressed', String(settings.keys))
   octaveEl.textContent = noteWithOctave(settings.octave)
+  showPiano()
   hintEl.innerHTML = settings.keys
-    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave &nbsp;·&nbsp; Double-click a name to reset it'
-    : 'Play from any MIDI device, or turn on Keys &nbsp;·&nbsp; Double-click a name to reset it'
+    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave &nbsp;·&nbsp; Drag a knob, double-click to reset'
+    : 'Play from any MIDI device, or turn on Keys &nbsp;·&nbsp; Drag a knob, double-click to reset'
 }
 
 function save(next: Settings) {
@@ -379,6 +507,7 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'Escape' && !panelEl.hidden) setPanel(false)
 })
 
+drawPiano()
 showSettings()
 
 send('ready', null)

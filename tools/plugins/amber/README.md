@@ -15,7 +15,9 @@ With **Hold** on (the default), the drones stay on the last notes you played aft
 - **Tape:** **Hiss** and **Crackle** add their layers. **Wow** bends the pitch of everything slowly, with a little fast flutter, and also moves the echo's tape.
 - **Space:** a tape echo with **Echo time**, **Feedback** and **Echo** level. The repeats lose lows and highs on each pass, and the right channel repeats at three quarters of the time. **Reverb** sets the reverb level. **Output** is the level after all of it, and a soft clip keeps it under full scale.
 
-Double-click a control's name to reset it. Hosts can automate every control.
+The window shows the controls as knobs, in the same three banks Push shows (below). Drag a knob up or down (hold Shift for finer steps), use the arrow keys, or double-click it to reset it. Hosts can automate every control.
+
+The header names the chord the drones play, with the same code as Chord Name, such as **Holding Am7/E (E2 · A2 · C3 · G3)**. The keyboard under the knobs lights the drones' notes: softly while they rest, fully while notes are held. Click a key to play it.
 
 **Keys:** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys. Amber saves Keys and its octave with your set.
 
@@ -66,7 +68,7 @@ Releases are tagged `amber-<version>`.
 
 - `Source/Engine.h` makes the sound. It allocates only in `prepare()`, so its `process()` is safe on the audio thread. Notes apply at the start of each block, because slow swells don't need sample-accurate timing.
 - `Source/Amber.cpp` holds the parameters, turns MIDI into held notes, and serves the UI. The UI sends gestures through the parameters, so host automation and the UI stay in step. Notes played with Keys reach the audio thread as bits in two atomic words, without locks. In the standalone app, the editor sends the audio outputs, MIDI inputs and Bluetooth MIDI devices to the settings panel once a second.
-- `ui/main.ts` draws one slider per parameter, plays Keys, and draws the settings panel. Keys and the panel work like Chord Name's. `ui/build.mjs` bundles it, the fonts and the logo into one HTML file, which the plugin serves to its web view.
+- `ui/main.ts` draws the knob banks, the keyboard and the chord name, plays Keys, and draws the settings panel. The keyboard, Keys and the panel work like Chord Name's, and the chord name uses `nameHeld` from [`tools/music/music.ts`](../../music/music.ts). `ui/build.mjs` bundles it, the fonts and the logo into one HTML file, which the plugin serves to its web view.
 - `Source/StandaloneApp.cpp` is the macOS app: a window with the system title bar, and Settings… in the app menu.
 - `Source/WebViewMac.mm` makes the web view transparent until its page draws, so the window doesn't flash white.
 - `tests/render.cpp` is the render test.
@@ -75,4 +77,4 @@ Releases are tagged `amber-<version>`.
 
 ## License
 
-Amber is free software under the [GNU AGPLv3](LICENSE), the open source license of [JUCE](https://juce.com), which it is built on.
+Amber is free software under the [GNU AGPLv3](LICENSE), the open source license of [JUCE](https://juce.com), which it is built on. That includes the chord code it bundles from [`tools/music/`](../../music/).

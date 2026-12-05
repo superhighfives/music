@@ -19,6 +19,7 @@
         --lit: oklch(0.8 0.15 70);
         --lit-soft: oklch(0.3 0.06 70);
         --on-lit: oklch(0.22 0.04 70);
+        --lit-rest: oklch(0.56 0.1 70);
         --sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
         --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
         --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -34,7 +35,7 @@
       }
       body {
         display: grid;
-        grid-template-rows: auto 1fr auto;
+        grid-template-rows: auto 1fr auto auto;
         background: var(--bg);
         color: var(--ink);
         font: 400 13px/1.4 var(--sans);
@@ -82,13 +83,25 @@
         inline-size: 18px;
         block-size: 18px;
       }
-      #drones {
+      /* "Holding Am7/E (E2 · A2 · C3 · G3)": the chord in ink, its notes in amber. */
+      .playing {
         flex: 1;
+        min-inline-size: 0;
+        overflow: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font: 500 11px/1 var(--mono);
         color: var(--muted);
       }
-      #drones b {
+      .playing b {
         font-weight: 500;
+        color: var(--ink);
+        margin-inline: 0.5ch;
+      }
+      .playing b:empty {
+        display: none;
+      }
+      #notes {
         color: var(--lit);
       }
 
@@ -146,84 +159,158 @@
         outline-offset: 2px;
       }
 
+      /* Push's three banks of 8. */
       main {
         position: relative;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-content: start;
-        gap: 10px 26px;
-        padding: 8px 18px 16px;
-      }
-      .column {
-        display: grid;
+        display: flex;
+        flex-direction: column;
         gap: 10px;
-        align-content: start;
+        padding: 6px 18px 0;
       }
-      main section {
-        display: grid;
-        gap: 2px;
-        align-content: start;
+      .bank {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: color-mix(in oklch, var(--cell) 60%, transparent);
       }
-      main section.wide {
-        grid-column: 1 / -1;
-        grid-template-columns: 1fr 1fr;
-        column-gap: 26px;
-      }
-      main h2 {
-        grid-column: 1 / -1;
-        margin: 6px 0 2px;
+      .bank h2 {
+        display: flex;
+        justify-content: space-between;
+        margin: 0;
         font: 500 10px/1 var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--faint);
-      }
-
-      /* One control: name, slider, value. Double-click the name to reset it. */
-      .control {
-        display: grid;
-        grid-template-columns: 78px 1fr 78px;
-        align-items: center;
-        gap: 10px;
-        min-block-size: 26px;
-      }
-      .control span {
         color: var(--muted);
       }
-      .control output {
-        font: 500 11px/1 var(--mono);
-        color: var(--ink);
-        text-align: end;
+      .knobs {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .knob {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-inline-size: 0;
+      }
+      .knob-name {
+        font-size: 11.5px;
+        color: oklch(0.8 0.01 260);
+        white-space: nowrap;
+      }
+      .knob-value {
+        font: 500 10.5px/1 var(--mono);
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
-      input[type='range'] {
-        --fill: 0%;
-        -webkit-appearance: none;
-        appearance: none;
-        inline-size: 100%;
-        block-size: 18px;
-        margin: 0;
-        background: transparent;
-      }
-      input[type='range']::-webkit-slider-runnable-track {
-        block-size: 4px;
-        border-radius: 2px;
-        background: linear-gradient(to right, var(--lit) var(--fill), var(--line) var(--fill));
-      }
-      input[type='range']::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        inline-size: 12px;
-        block-size: 12px;
-        margin-block-start: -4px;
+      /* The dial: a 270° arc from the lower left, lit up to the value. */
+      .slider {
+        display: flex;
         border-radius: 50%;
-        background: var(--ink);
-        box-shadow: 0 1px 3px oklch(0 0 0 / 0.5);
+        cursor: ns-resize;
+        touch-action: none;
       }
-      input[type='range']:focus-visible {
-        outline: none;
+      .dial {
+        inline-size: 38px;
+        block-size: 38px;
+        transform: rotate(135deg);
       }
-      input[type='range']:focus-visible::-webkit-slider-thumb {
-        outline: 2px solid var(--lit);
-        outline-offset: 2px;
+      .dial circle {
+        fill: none;
+        stroke-width: 4;
+        stroke-linecap: round;
+      }
+      .dial .track {
+        stroke: oklch(0.32 0.008 260);
+      }
+      .dial .fill {
+        stroke: var(--lit);
+      }
+      /* Hold: a dot in a ring, lit when on. */
+      button.toggle {
+        inline-size: 38px;
+        block-size: 38px;
+        padding: 0;
+        border: 2px solid oklch(0.32 0.008 260);
+        border-radius: 50%;
+        background: radial-gradient(circle, oklch(0.32 0.008 260) 0 30%, transparent 32%);
+      }
+      button.toggle[aria-pressed='true'] {
+        border-color: var(--lit);
+        background: radial-gradient(circle, var(--lit) 0 30%, transparent 32%);
+      }
+      .knob.empty {
+        opacity: 0.35;
+      }
+      .empty-dial {
+        box-sizing: border-box;
+        inline-size: 38px;
+        block-size: 38px;
+        border: 1px dashed var(--faint);
+        border-radius: 50%;
+      }
+      .knob-value:empty::before {
+        content: '\00a0';
+      }
+
+      /* The keyboard, as in Chord Name. The drones' notes light softly while they rest. */
+      #piano {
+        display: block;
+        inline-size: calc(100% - 44px);
+        block-size: 46px;
+        margin: 10px 22px 12px;
+        overflow: visible;
+        mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+      }
+      #piano.at-low {
+        mask-image: linear-gradient(to right, black 97%, transparent);
+      }
+      #piano.at-high {
+        mask-image: linear-gradient(to right, transparent, black 3%);
+      }
+      #piano rect {
+        cursor: pointer;
+      }
+      #piano .white {
+        fill: var(--cell);
+        stroke: var(--line);
+      }
+      #piano .black {
+        fill: oklch(0.12 0.005 260);
+        stroke: var(--line);
+      }
+      #piano .on {
+        fill: var(--lit);
+        stroke: var(--lit);
+      }
+      #piano.resting .on {
+        fill: var(--lit-rest);
+        stroke: var(--lit-rest);
+      }
+      #piano .mark {
+        fill: var(--on-lit);
+        pointer-events: none;
+      }
+      #piano .octave-label {
+        font: 500 6.5px var(--mono);
+        fill: var(--faint);
+        text-anchor: middle;
+        pointer-events: none;
+      }
+      #piano .octave-label.middle {
+        fill: var(--muted);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #piano rect {
+          transition: fill 120ms var(--ease-out);
+        }
+        #piano .keys {
+          transition: transform 420ms var(--ease-out);
+        }
       }
 
       footer {
@@ -405,7 +492,7 @@
   <body>
     <header>
       <span class="brand"><!-- logo -->Amber</span>
-      <span id="drones" aria-live="polite"></span>
+      <span class="playing" aria-live="polite"><span id="status"></span><b id="chord"></b><span id="notes"></span></span>
       <span class="actions">
         <button id="keys" type="button" aria-pressed="true" title="Play with your computer keyboard">
           Keys <span class="octave" id="octave">C3</span>
@@ -420,6 +507,7 @@
       </span>
     </header>
     <main id="controls"></main>
+    <svg id="piano" viewBox="0 0 396 46" aria-hidden="true"></svg>
     <footer>
       <p class="hint" id="hint"></p>
     </footer>
