@@ -90,7 +90,8 @@ public:
         if (id != CommandIDs::showSettings)
             return JUCEApplication::getCommandInfo (id, info);
 
-        info.setInfo ("Settings…", "Choose the audio output and MIDI inputs", "App", 0);
+        // juce::String reads a plain char* as ASCII, so the ellipsis must say it is UTF-8.
+        info.setInfo (juce::String (juce::CharPointer_UTF8 ("Settings\xe2\x80\xa6")), "Choose the audio output and MIDI inputs", "App", 0);
         info.addDefaultKeypress (',', juce::ModifierKeys::commandModifier);
     }
 

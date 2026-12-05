@@ -33,6 +33,7 @@ struct Params
     float droneTone = 1400.0f;  // low-pass cutoff, Hz
     float swell = 4.0f;         // seconds for the drones to rise and fall
     float rest = 0.5f;          // drone level with no notes held, as a part of droneLevel
+    bool hold = true;           // the drones stay on the last notes played after they are let go
     float hiss = 0.15f;         // 0 to 1
     float crackle = 0.2f;       // 0 to 1
     float wow = 0.25f;          // 0 to 1
@@ -81,7 +82,16 @@ public:
     }
 
     // MIDI, applied at the start of the next block. Slow swells don't need sample-accurate timing.
-    void noteOn (int note) { held.set ((size_t) note); sustained.reset ((size_t) note); }
+    // For Hold, a note played with no other keys down starts a new chord; notes played over it join it.
+    void noteOn (int note)
+    {
+        if ((held | sustained).none())
+            latched.reset();
+
+        latched.set ((size_t) note);
+        held.set ((size_t) note);
+        sustained.reset ((size_t) note);
+    }
 
     void noteOff (int note)
     {
@@ -99,6 +109,7 @@ public:
             sustained.reset();
     }
 
+    // Hosts can send this when their transport stops, so it keeps a held chord. Turning Hold off lets go of it.
     void allNotesOff()
     {
         held.reset();
@@ -362,11 +373,14 @@ private:
         return 1.0f - std::exp (-juce::MathConstants<float>::twoPi * cutoff / sampleRate);
     }
 
-    // Holds or sustained notes set the slots' pitches. With none, the slots play the root, its fifth and its
-    // octave, at the rest level.
+    // Held or sustained notes set the slots' pitches, or with Hold on, the last chord played. With none, the
+    // slots play the root, its fifth and its octave, at the rest level.
     void updateTargets (const Params& p)
     {
-        const auto notes = held | sustained;
+        if (! p.hold)
+            latched.reset();
+
+        const auto notes = p.hold ? latched : held | sustained;
         std::array<int, numSlots> targets { -1, -1, -1, -1 };
         int count = 0;
 
@@ -549,7 +563,7 @@ private:
     float wowMs = 0.0f, wowPhase = 0.0f, flutterPhase = 0.0f, wowWander = 0.0f, wowWanderTarget = 0.0f;
     bool targetsHeld = false;
     bool first = true;
-    std::bitset<128> held, sustained;
+    std::bitset<128> held, sustained, latched;
     bool sustainDown = false;
     Smoothed noiseGain, droneGain, hissGain, crackleGain, echoGain, outGain;
     juce::Reverb reverb;

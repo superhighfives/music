@@ -6,7 +6,9 @@ It builds as VST3, AU and a standalone app, for macOS 12 or later. It is an inst
 
 ## Use it
 
-Amber plays as soon as it loads. With no notes held, the drones rest on **Root**, its fifth and its octave, at the **Rest** level. Hold up to four notes and the drones glide to them and swell up. Let go and they fall back to rest. **Swell** sets how long both take. The sustain pedal holds notes too.
+Amber plays as soon as it loads. Before you play, the drones rest on **Root**, its fifth and its octave, at the **Rest** level. Play up to four notes and the drones glide to them and swell up. **Swell** sets how long that takes.
+
+With **Hold** on (the default), the drones stay on the last notes you played after you let go. A note played with no other keys down starts a new chord, and notes played over it join it. A host's All Notes Off, such as when its transport stops, keeps the chord. Turn **Hold** off to go back to rest, and to make the drones fall back to rest each time you let go. The sustain pedal holds notes too.
 
 - **Drones:** **Harmonics** adds upper partials that each breathe at their own slow rate. **Detune** spreads the left and right oscillators apart, and each one drifts a little. **Drone tone** is a low-pass filter.
 - **Noise:** **Color** moves from white through pink to brown at about the same loudness. **Noise tone** is a low-pass filter.
@@ -33,7 +35,7 @@ pnpm test
 
 `pnpm build` builds the UI into `ui/dist/index.html`, then the plugin with CMake. The build copies the plugins into `~/Library/Audio/Plug-Ins`. The standalone app is in `build/Amber_artefacts/Release/Standalone`.
 
-`pnpm test` renders the engine offline and checks that the default sound is in range, that the noise colors match in level, that notes swell the drones and the pedal holds them, that the loudest settings stay finite and under full scale, and that zero levels are silent. Give the test binary a folder, such as `build/AmberRender_artefacts/Release/AmberRender renders`, and it also writes each render as a WAV.
+`pnpm test` renders the engine offline and checks that the default sound is in range, that the noise colors match in level, that notes swell the drones, the pedal holds them and Hold keeps the last chord, that the loudest settings stay finite and under full scale, and that zero levels are silent. Give the test binary a folder, such as `build/AmberRender_artefacts/Release/AmberRender renders`, and it also writes each render as a WAV.
 
 To check the AU, run `auval -v aumu Ambr Shfv` in a Terminal window.
 

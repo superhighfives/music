@@ -92,7 +92,12 @@ Layout createLayout()
     const auto cents = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " ct"; });
     const auto db = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " dB"; });
     const auto color = Attributes().withStringFromValueFunction ([] (float v, int) {
-        return v < 0.17f ? "White" : v < 0.34f ? "White–pink" : v < 0.67f ? "Pink" : v < 0.84f ? "Pink–brown" : "Brown";
+        // juce::String reads a plain char* as ASCII, so text with an en dash must say it is UTF-8.
+        return v < 0.17f ? juce::String ("White")
+             : v < 0.34f ? juce::String (juce::CharPointer_UTF8 ("White\xe2\x80\x93" "pink"))
+             : v < 0.67f ? juce::String ("Pink")
+             : v < 0.84f ? juce::String (juce::CharPointer_UTF8 ("Pink\xe2\x80\x93" "brown"))
+                         : juce::String ("Brown");
     });
 
     // A skewed range, so the middle of the slider sits at `centre`.
@@ -114,6 +119,7 @@ Layout createLayout()
                 std::make_unique<Float> (juce::ParameterID { "droneTone", 1 }, "Drone tone", skewed (150.0f, 8000.0f, 1200.0f), 1400.0f, hz),
                 std::make_unique<Float> (juce::ParameterID { "swell", 1 }, "Swell", skewed (0.1f, 20.0f, 3.0f), 4.0f, seconds),
                 std::make_unique<Float> (juce::ParameterID { "rest", 1 }, "Rest", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
+                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "hold", 1 }, "Hold", true),
                 std::make_unique<Float> (juce::ParameterID { "hiss", 1 }, "Hiss", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.15f, percent),
                 std::make_unique<Float> (juce::ParameterID { "crackle", 1 }, "Crackle", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.2f, percent),
                 std::make_unique<Float> (juce::ParameterID { "wow", 1 }, "Wow", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.25f, percent),
@@ -141,7 +147,7 @@ public:
         makeWebViewTransparent (web);
        #endif
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
-        setSize (640, 450);
+        setSize (640, 478);
         startTimerHz (30);
         openSettingsPanel = [this] { web.emitEventIfBrowserIsVisible ("openSettings", {}); };
     }
@@ -499,6 +505,7 @@ public:
         p.droneTone = droneTone->load (std::memory_order_relaxed);
         p.swell = swell->load (std::memory_order_relaxed);
         p.rest = rest->load (std::memory_order_relaxed);
+        p.hold = hold->load (std::memory_order_relaxed) >= 0.5f;
         p.hiss = hiss->load (std::memory_order_relaxed);
         p.crackle = crackle->load (std::memory_order_relaxed);
         p.wow = wow->load (std::memory_order_relaxed);
@@ -573,6 +580,7 @@ private:
     std::atomic<float>* droneTone = state.getRawParameterValue ("droneTone");
     std::atomic<float>* swell = state.getRawParameterValue ("swell");
     std::atomic<float>* rest = state.getRawParameterValue ("rest");
+    std::atomic<float>* hold = state.getRawParameterValue ("hold");
     std::atomic<float>* hiss = state.getRawParameterValue ("hiss");
     std::atomic<float>* crackle = state.getRawParameterValue ("crackle");
     std::atomic<float>* wow = state.getRawParameterValue ("wow");

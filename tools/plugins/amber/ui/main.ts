@@ -21,13 +21,15 @@ declare global {
 // The layout: two columns of sections, then Space across both. Names, values and ranges come from the plugin.
 type Section = { title: string; ids: string[] }
 const COLUMNS: Section[][] = [
-  [{ title: 'Drones', ids: ['droneLevel', 'droneRoot', 'harmonics', 'detune', 'droneTone', 'swell', 'rest'] }],
+  [{ title: 'Drones', ids: ['droneLevel', 'droneRoot', 'harmonics', 'detune', 'droneTone', 'swell', 'rest', 'hold'] }],
   [
     { title: 'Noise', ids: ['noiseLevel', 'noiseColor', 'noiseTone'] },
     { title: 'Tape', ids: ['hiss', 'crackle', 'wow'] },
   ],
 ]
 const WIDE: Section = { title: 'Space', ids: ['echoTime', 'echoFeedback', 'echoMix', 'reverbMix', 'output'] }
+// On/off parameters, shown as a switch.
+const SWITCHES = new Set(['hold'])
 
 const backend = window.__JUCE__?.backend
 const send = (id: string, payload: unknown) => backend?.emitEvent(id, payload)
@@ -61,16 +63,36 @@ function control(id: string): HTMLElement {
   row.className = 'control'
   const name = document.createElement('span')
   const input = document.createElement('input')
-  input.type = 'range'
-  input.min = '0'
-  input.max = '1'
-  input.step = '0.001'
   input.disabled = true
   const output = document.createElement('output')
   row.append(name, input, output)
 
   const c: Control = { input, name, output, active: false }
   controls.set(id, c)
+  name.addEventListener('dblclick', () => {
+    if (!c.param) return
+    send('begin', id)
+    send('set', { id, value: c.param.default })
+    send('end', id)
+  })
+  name.title = 'Double-click to reset'
+
+  if (SWITCHES.has(id)) {
+    input.type = 'checkbox'
+    input.className = 'switch'
+    input.setAttribute('role', 'switch')
+    input.addEventListener('change', () => {
+      send('begin', id)
+      send('set', { id, value: input.checked ? 1 : 0 })
+      send('end', id)
+    })
+    return row
+  }
+
+  input.type = 'range'
+  input.min = '0'
+  input.max = '1'
+  input.step = '0.001'
 
   // A pointer drag fires "input" many times and "change" once at the end. A key press fires both each time.
   input.addEventListener('input', () => {
@@ -86,13 +108,6 @@ function control(id: string): HTMLElement {
     c.active = false
     send('end', id)
   })
-  name.addEventListener('dblclick', () => {
-    if (!c.param) return
-    send('begin', id)
-    send('set', { id, value: c.param.default })
-    send('end', id)
-  })
-  name.title = 'Double-click to reset'
   return row
 }
 
@@ -126,6 +141,10 @@ backend?.addEventListener('params', (payload) => {
     c.name.textContent = param.name
     c.output.textContent = param.text
     c.input.disabled = false
+    if (c.input.type === 'checkbox') {
+      c.input.checked = param.value >= 0.5
+      continue
+    }
     c.input.setAttribute('aria-valuetext', param.text)
     // Stepped parameters, such as Root, move one step per key press.
     c.input.step = param.steps > 1 && param.steps < 1000 ? String(1 / (param.steps - 1)) : '0.001'

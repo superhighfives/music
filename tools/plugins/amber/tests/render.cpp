@@ -134,9 +134,10 @@ int main (int argc, char* argv[])
     check (std::abs (brown - white) < 3.0f, "noise: brown within 3 dB of white (brown dB)", brown);
     std::printf ("      white noise level %.2f dBFS\n", white);
 
-    // A held note swells the drones up from the rest level, and they fall back after it ends.
+    // With Hold off, a held note swells the drones up from the rest level, and they fall back after it ends.
     auto rest = dronesOnly();
     rest.rest = 0.25f;
+    rest.hold = false;
     const auto played = render (rest, 12.0, [] (amber::Engine& e, double t) {
         if (t >= 3.0 && t < 3.01)
             e.noteOn (57);
@@ -160,6 +161,36 @@ int main (int argc, char* argv[])
         if (t >= 1.0 && t < 1.01) e.noteOff (57);
     });
     check (pedal.rmsDb (6.0) > resting + 6.0f, "drones: the sustain pedal holds a lifted note (dB)", pedal.rmsDb (6.0));
+
+    // With Hold on, the drones stay on the last chord after it is let go, and a new note after that starts a new chord.
+    auto latching = rest;
+    latching.hold = true;
+    std::array<int, amber::Engine::numSlots> shown {}, final {};
+    auto finalHeld = false;
+    const auto kept = render (latching, 10.0, [&] (amber::Engine& e, double t) {
+        // The notes the drones play are set at the start of each block, so this reads the block before.
+        if (t >= 9.9)
+        {
+            for (size_t i = 0; i < final.size(); ++i)
+                final[i] = e.shownNotes[i].load();
+            finalHeld = e.shownHeld.load();
+        }
+        if (t >= 1.0 && t < 1.01) { e.noteOn (57); e.noteOn (64); }
+        if (t >= 3.0 && t < 3.01) { e.noteOff (57); e.noteOff (64); }
+        if (t >= 6.0 && t < 6.01) { e.noteOn (60); e.noteOff (60); }
+        // All Notes Off, as hosts send when their transport stops, keeps the chord.
+        if (t >= 7.0 && t < 7.01) e.allNotesOff();
+        if (t >= 5.0 && t < 5.01)
+            for (size_t i = 0; i < shown.size(); ++i)
+                shown[i] = e.shownNotes[i].load();
+    });
+    write (folder, "hold", kept);
+    Render afterRelease;
+    afterRelease.left.assign (kept.left.begin() + (long) (4.5 * rate), kept.left.begin() + (long) (5.5 * rate));
+    afterRelease.right.assign (kept.right.begin() + (long) (4.5 * rate), kept.right.begin() + (long) (5.5 * rate));
+    check (afterRelease.rmsDb() > resting + 6.0f, "hold: the drones stay up after the notes end (dB)", afterRelease.rmsDb());
+    check (shown[0] == 57 && shown[1] == 64 && shown[2] == -1, "hold: the drones stay on the released chord (first note)", (float) shown[0]);
+    check (final[0] == 60 && final[1] == -1 && finalHeld, "hold: a new note starts a new chord, and stays (first note)", (float) final[0]);
 
     // Every control at its loudest: echo feedback at the top, and +6 dB out. It must stay finite and bounded.
     amber::Params loud;
