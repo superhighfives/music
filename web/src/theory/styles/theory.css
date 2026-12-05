@@ -302,14 +302,24 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .stepgrid .count.beat { fill: var(--ink); }
 .stepgrid .sound { font: 600 12px var(--sans); fill: var(--ink); }
 
-/* Lessons on a chapter page: the longer version of each key idea, closed until opened. */
+/* Lessons on a chapter page: the longer version of each key idea, closed until opened. Each title is the
+   lesson's heading, so the headings inside it are smaller. */
 .lesson { border-block-start: 1px solid var(--line); }
 .lesson:last-of-type { border-block-end: 1px solid var(--line); }
-.lesson > summary { cursor: pointer; padding-block: 14px; font-size: 19px; font-weight: 600; color: var(--ink); }
+.lesson > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding-block: 16px; list-style: none; font-size: 19px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.lesson > summary::-webkit-details-marker { display: none; }
+.lesson > summary::after { content: ''; flex: none; inline-size: 8px; block-size: 8px; margin-inline-end: 4px; border-inline-end: 1.5px solid var(--muted); border-block-end: 1.5px solid var(--muted); transform: translateY(-2px) rotate(45deg); }
+.lesson[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .lesson > summary::after { transition: transform 160ms ease-out; }
+}
 @media (hover: hover) and (pointer: fine) {
   .lesson > summary:hover { color: var(--lit-ink); }
 }
-.lesson > summary:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+.lesson > summary:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; border-radius: 4px; }
+.lesson > summary:active { color: var(--lit-ink); }
 .lesson[open] > summary { color: var(--lit-ink); }
-.lesson > .blocks { padding-block-end: 12px; }
+.lesson > .blocks { padding-block: 2px 22px; }
+.lesson > .blocks > :first-child { margin-block-start: 0; }
+.lesson > .blocks > h2 { margin-block: 26px 10px; font-size: 17px; font-weight: 600; }
 .card .more { display: inline-block; margin-block-start: 4px; font-size: 14px; color: var(--lit-ink); }
