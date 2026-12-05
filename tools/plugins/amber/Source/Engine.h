@@ -123,7 +123,7 @@ public:
 
     void process (float* left, float* right, int numSamples, const Params& p)
     {
-        updateTargets (p);
+        updateTargets (p, numSamples);
 
         if (first)
         {
@@ -375,12 +375,29 @@ private:
 
     // Held or sustained notes set the slots' pitches, or with Hold on, the last chord played. With none, the
     // slots play the root, its fifth and its octave, at the rest level.
-    void updateTargets (const Params& p)
+    void updateTargets (const Params& p, int numSamples)
     {
+        // With Hold on, keys let go while others stay down for this long leave the chord. Keys let go together,
+        // within it, keep the whole chord.
+        constexpr auto settleSeconds = 1.0f;
+        const auto down = held | sustained;
+
+        if (down != lastDown)
+        {
+            lastDown = down;
+            downSamples = 0;
+        }
+        else if (downSamples < sampleRate * settleSeconds)
+        {
+            downSamples += (float) numSamples;
+        }
+
         if (! p.hold)
             latched.reset();
+        else if (down.any() && downSamples >= sampleRate * settleSeconds)
+            latched = down;
 
-        const auto notes = p.hold ? latched : held | sustained;
+        const auto notes = p.hold ? latched : down;
         std::array<int, numSlots> targets { -1, -1, -1, -1 };
         int count = 0;
 
@@ -563,7 +580,8 @@ private:
     float wowMs = 0.0f, wowPhase = 0.0f, flutterPhase = 0.0f, wowWander = 0.0f, wowWanderTarget = 0.0f;
     bool targetsHeld = false;
     bool first = true;
-    std::bitset<128> held, sustained, latched;
+    std::bitset<128> held, sustained, latched, lastDown;
+    float downSamples = 0.0f; // how long the keys down have stayed the same
     bool sustainDown = false;
     Smoothed noiseGain, droneGain, hissGain, crackleGain, echoGain, outGain;
     juce::Reverb reverb;

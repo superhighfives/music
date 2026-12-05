@@ -8,7 +8,7 @@ It builds as VST3, AU and a standalone app, for macOS 12 or later. It is an inst
 
 Amber plays as soon as it loads. Before you play, the drones rest on **Root**, its fifth and its octave, at the **Rest** level. Play up to four notes and the drones glide to them and swell up. **Swell** sets how long that takes.
 
-With **Hold** on (the default), the drones stay on the last notes you played after you let go. A note played with no other keys down starts a new chord, and notes played over it join it. A host's All Notes Off, such as when its transport stops, keeps the chord. Turn **Hold** off to go back to rest, and to make the drones fall back to rest each time you let go. The sustain pedal holds notes too.
+With **Hold** on (the default), the drones stay on the last notes you played after you let go. A note played with no other keys down starts a new chord, and notes played over it join it. Let go of some keys and keep the rest down for a second, and the chord drops the ones you let go. Let go of all of them together and the whole chord stays. A host's All Notes Off, such as when its transport stops, keeps the chord. Turn **Hold** off to go back to rest, and to make the drones fall back to rest each time you let go. The sustain pedal holds notes too.
 
 - **Drones:** **Harmonics** adds upper partials that each breathe at their own slow rate. **Detune** spreads the left and right oscillators apart, and each one drifts a little. **Drone tone** is a low-pass filter.
 - **Noise:** **Color** moves from white through pink to brown at about the same loudness. **Noise tone** is a low-pass filter.

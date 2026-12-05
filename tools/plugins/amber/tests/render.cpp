@@ -192,6 +192,24 @@ int main (int argc, char* argv[])
     check (shown[0] == 57 && shown[1] == 64 && shown[2] == -1, "hold: the drones stay on the released chord (first note)", (float) shown[0]);
     check (final[0] == 60 && final[1] == -1 && finalHeld, "hold: a new note starts a new chord, and stays (first note)", (float) final[0]);
 
+    // With Hold on, keys let go while others stay down for a second leave the chord. Keys let go together keep it.
+    const auto chordAfter = [&] (double partialRelease, double fullRelease) {
+        std::array<int, amber::Engine::numSlots> notes {};
+        render (latching, 6.0, [&] (amber::Engine& e, double t) {
+            if (t < 0.01) for (const auto n : { 57, 64, 67 }) e.noteOn (n);
+            if (t >= partialRelease && t < partialRelease + 0.01) e.noteOff (67);
+            if (t >= fullRelease && t < fullRelease + 0.01) { e.noteOff (57); e.noteOff (64); }
+            if (t >= 5.9)
+                for (size_t i = 0; i < notes.size(); ++i)
+                    notes[i] = e.shownNotes[i].load();
+        });
+        return notes;
+    };
+    const auto settled = chordAfter (1.0, 3.0);
+    check (settled[0] == 57 && settled[1] == 64 && settled[2] == -1, "hold: a key let go for a second leaves the chord (notes)", (float) (settled[2] == -1 ? 2 : 3));
+    const auto together = chordAfter (1.0, 1.5);
+    check (together[0] == 57 && together[1] == 64 && together[2] == 67, "hold: keys let go together keep the whole chord (notes)", (float) (together[2] == 67 ? 3 : 2));
+
     // Every control at its loudest: echo feedback at the top, and +6 dB out. It must stay finite and bounded.
     amber::Params loud;
     loud.noiseLevel = loud.droneLevel = loud.harmonics = loud.hiss = loud.crackle = loud.wow = 1.0f;
