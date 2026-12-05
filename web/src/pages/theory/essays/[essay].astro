@@ -1,0 +1,52 @@
+---
+import EssayBody from '~/theory/components/EssayBody.astro'
+import { BOOK_TITLE, chapterNumber, findChapter } from '~/theory/content/book'
+import { ESSAYS, findEssay } from '~/theory/content/essays'
+import { inline } from '~/theory/email/figures'
+import TheoryPage from '~/theory/TheoryPage.astro'
+
+const essay = findEssay(Astro.params.essay ?? '')
+if (!essay) return Astro.rewrite('/404')
+const index = ESSAYS.indexOf(essay)
+const prev = ESSAYS[index - 1]
+const next = ESSAYS[index + 1]
+const chapters = essay.chapters.flatMap((id) => {
+  const chapter = findChapter(id)
+  return chapter ? [chapter] : []
+})
+---
+
+<TheoryPage title={`${essay.title} · ${BOOK_TITLE}`} description={essay.dek.replace(/\*([^*]+)\*/g, '$1')}>
+  <div class="readbar" aria-hidden="true"></div>
+  <article class="chapter essay">
+    <header class="chead">
+      <span class="lab"><a href="/theory/essays">Essays</a> · {index + 1} of {ESSAYS.length}</span>
+      <h1>{essay.title}</h1>
+      <p class="summary" set:html={inline(essay.dek, '')} />
+      <span class="meta">About {essay.minutes} minutes</span>
+    </header>
+    <EssayBody blocks={essay.body} />
+    <section class="sec" aria-labelledby="deeper-h">
+      <h2 id="deeper-h">Go deeper</h2>
+      <ul class="deeper">
+        {
+          chapters.map((c) => (
+            <li>
+              <a href={`/theory/${c.id}`}>
+                Chapter {chapterNumber(c)}, {c.title}
+              </a>
+              <span>{c.summary}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <div class="cfoot">
+      <a class="btn" href="/theory/essays">All essays</a>
+      <div class="navbtns">
+        {prev && <a class="btn" href={`/theory/essays/${prev.id}`}>← {prev.title}</a>}
+        {next && <a class="btn" href={`/theory/essays/${next.id}`}>{next.title} →</a>}
+      </div>
+    </div>
+  </article>
+</TheoryPage>

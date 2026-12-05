@@ -130,8 +130,8 @@ export function DailyEmail() {
         Daily email
       </h2>
       <p>
-        One idea from the book each morning, in reading order: a concept, a pattern or a tip, with a link back to its chapter. New chapters join the
-        queue as they're written.
+        A long read each morning: one <a href="/theory/essays">essay</a> on one question, with figures to play along with and links into the
+        chapters it draws on. New essays join the queue as they're written.
       </p>
       {!status ? (
         <p className="dim">…</p>

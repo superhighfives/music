@@ -23,13 +23,28 @@ export const COLORS = {
 
 const UI = "-apple-system, 'Helvetica Neue', Arial, sans-serif"
 
+export const SITE = 'https://music.charliegleason.com'
+
 export const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** Text as HTML: `*word*` is bold. */
-export const inline = (t: string) => escape(t).replace(/\*([^*]+)\*/g, '<b>$1</b>')
+/** `[words](target)`: a link into the book. The target is a chapter id, "chapter#section" or "essays/<id>". */
+export const LINK = /\[([^\]]+)\]\(([a-z0-9/#-]+)\)/g
 
-/** Text without the stars. */
-export const plain = (t: string) => t.replace(/\*([^*]+)\*/g, '$1')
+/** The page a link target opens, under `base`: the site for email, or "" for a link within the site. */
+export const linkHref = (target: string, base = SITE) => `${base}/theory/${target}`
+
+/**
+ * Text as HTML: `*word*` is bold, and `[words](target)` is a link. Email needs whole URLs, so links use
+ * the site's address unless `base` says otherwise. In email, links carry their color, because mail
+ * clients turn them blue; on the site (`base` is ""), the stylesheet colors them.
+ */
+export const inline = (t: string, base = SITE) =>
+  escape(t)
+    .replace(/\*([^*]+)\*/g, '<b>$1</b>')
+    .replace(LINK, (_, words: string, target: string) => `<a href="${linkHref(target, base)}"${base ? ` style="color:${COLORS.lit};"` : ''}>${words}</a>`)
+
+/** Text without the stars, and links as their words. */
+export const plain = (t: string) => t.replace(/\*([^*]+)\*/g, '$1').replace(LINK, '$1')
 
 /** "F#" or "Eb" (or "F♯") as a pitch class, 0–11. */
 export function pitchClass(s: string) {
@@ -45,7 +60,7 @@ ${body}
 /** A fixed-width table, with an empty first row that sets each column's width. */
 const fixedTable = (widths: number[], rows: string, extra = '') =>
   `<table role="presentation" cellpadding="0" cellspacing="0" width="${widths.reduce((a, b) => a + b, 0)}" style="table-layout:fixed;border-collapse:separate;${extra}">
-<tr>${widths.map((w) => `<td width="${w}" style="width:${w}px;height:0;line-height:0;font-size:0;padding:0;">&nbsp;</td>`).join('')}</tr>
+<tr>${widths.map((w) => `<td width="${w}" style="width:${w}px;line-height:0;font-size:0;"></td>`).join('')}</tr>
 ${rows}
 </table>`
 
@@ -85,17 +100,28 @@ export function rollHtml(r: Roll) {
   const lo = Math.min(...midis) - 1
   const hi = Math.max(...midis) + 1
 
+  // A bar too narrow for its name shows no text, so it needs no font styles.
   const bar = (bg: string, label: string, width: number) =>
-    `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;line-height:${ROW - 3}px;font:700 9px/${ROW - 3}px ${UI};color:#ffffff;padding-left:3px;overflow:hidden;white-space:nowrap;">${width >= 20 ? escape(label) : '&nbsp;'}</div>`
+    width >= 20
+      ? `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;line-height:${ROW - 3}px;color:#ffffff;padding-left:3px;overflow:hidden;white-space:nowrap;">${escape(label)}</div>`
+      : `<div style="background:${bg};border-radius:3px;height:${ROW - 3}px;font-size:0;line-height:0;">&nbsp;</div>`
 
-  // A drone far below the chords would leave empty rows between: fold them into one gap.
-  const chordLow = Math.min(...columns.flat().map(midiOf))
-  const fold = drone && chordLow - midiOf(drone) > 4 ? { from: chordLow - 2, to: midiOf(drone) + 2 } : null
+  // A long run of empty rows, such as the gap between a low bass and the chords, says nothing and makes the
+  // email heavier. Fold it into one gap row, and keep one empty row on each side of it.
+  const used = new Set(midis)
+  const folded = new Set<number>()
+  for (let m = hi; m >= lo; m--) {
+    if (used.has(m)) continue
+    let end = m
+    while (end - 1 >= lo && !used.has(end - 1)) end--
+    if (m - end + 1 >= 5) for (let x = m - 1; x > end; x--) folded.add(x)
+    m = end
+  }
 
   let rows = ''
   for (let m = hi; m >= lo; m--) {
-    if (fold && m <= fold.from && m >= fold.to) {
-      if (m === fold.from)
+    if (folded.has(m)) {
+      if (!folded.has(m + 1))
         rows += `<tr><td style="height:8px;background:#ffffff;border-right:1px solid ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td><td colspan="${total}" style="height:8px;background:${COLORS.paper};border-top:1px dashed ${COLORS.line};border-bottom:1px dashed ${COLORS.line};font-size:0;line-height:0;">&nbsp;</td></tr>\n`
       continue
     }
@@ -106,18 +132,21 @@ export function rollHtml(r: Roll) {
     const label = name ? `${pitchName(name)}${name.octave}` : isC ? `C${spell(m).octave}` : ''
     const keyBg = black ? '#3a3129' : '#ffffff'
     const keyInk = black ? '#ffffff' : name ? COLORS.ink : COLORS.muted
-    let cells = `<td style="height:${ROW}px;padding:0 4px 0 0;background:${keyBg};border-right:1px solid ${COLORS.line};${isC ? `border-bottom:1px solid ${COLORS.line};` : ''}font:${name ? 700 : 400} 9px/${ROW}px ${UI};color:${keyInk};text-align:right;white-space:nowrap;">${escape(label)}</td>`
+    const line = isC ? `border-bottom:1px solid ${COLORS.line};` : ''
+    const text = label ? `padding:0 4px 0 0;${name ? '' : 'font-weight:400;'}line-height:${ROW}px;color:${keyInk};text-align:right;white-space:nowrap;` : 'font-size:0;line-height:0;'
+    let cells = `<td style="height:${ROW}px;background:${keyBg};border-right:1px solid ${COLORS.line};${line}${text}">${escape(label)}</td>`
     if (drone && midiOf(drone) === m) {
-      cells += `<td colspan="${total}" style="height:${ROW}px;padding:1px 1px;background:${rowBg};">${bar(COLORS.drone, `${pitchName(drone)} drone`, total * cell)}</td>`
+      cells += `<td colspan="${total}" style="padding:1px;">${bar(COLORS.drone, `${pitchName(drone)} drone`, total * cell)}</td>`
     } else {
       columns.forEach((notes, i) => {
         const note = notes.find((n) => midiOf(n) === m)
-        const edge = `border-left:1px solid ${i === 0 ? 'transparent' : COLORS.line};`
+        // The row sets the background and the label cell sets the height, so an empty cell needs only its lines.
+        const edge = i === 0 ? '' : `border-left:1px solid ${COLORS.line};`
         const fill = note ? bar(marked.has(mod(m, 12)) ? COLORS.cool : COLORS.lit, pitchName(note), spans[i] * cell) : ''
-        cells += `<td colspan="${spans[i]}" style="height:${ROW}px;padding:${note ? '1px 1px' : 0};background:${rowBg};${edge}${isC ? `border-bottom:1px solid ${COLORS.line};` : ''}font-size:0;line-height:0;">${fill}</td>`
+        cells += `<td colspan="${spans[i]}" style="${note ? 'padding:1px;font-size:0;line-height:0;' : ''}${edge}${line}">${fill}</td>`
       })
     }
-    rows += `<tr>${cells}</tr>\n`
+    rows += `<tr bgcolor="${rowBg}" style="background:${rowBg};">${cells}</tr>\n`
   }
   if (r.names?.some(Boolean)) {
     rows += `<tr><td></td>${columns
@@ -128,7 +157,11 @@ export function rollHtml(r: Roll) {
       .join('')}</tr>`
   }
   const widths = [LABEL, ...Array<number>(total).fill(cell)]
-  return figure(fixedTable(widths, rows, `border:1px solid ${COLORS.line};border-radius:6px;overflow:hidden;`), r.caption)
+  // The labels and bars inherit this font, so each cell doesn't repeat it. That keeps long essays under Gmail's size limit.
+  return figure(
+    `<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td>${fixedTable(widths, rows, `border:1px solid ${COLORS.line};border-radius:6px;overflow:hidden;font:700 9px/${ROW}px ${UI};`)}</td></tr></table>`,
+    r.caption,
+  )
 }
 
 export function rollText(r: Roll) {
@@ -175,7 +208,7 @@ export function keysHtml(k: Keys) {
     if (isBlackKey(m)) {
       const on = lit.has(m)
       // Keys are square: a white key is two cells, and rounded corners on one of them show as notches.
-      top += `<td colspan="${span}" valign="bottom" style="height:58px;background:${on ? color(m) : '#2a231d'};border:1px solid #cfc5b7;border-top:0;text-align:center;font:700 9px/1.2 ${UI};color:#ffffff;padding:0 0 4px;">${on ? label(m) : ''}</td>`
+      top += `<td colspan="${span}" valign="bottom" style="height:58px;background:${on ? color(m) : '#2a231d'};border:1px solid #cfc5b7;border-top:0;text-align:center;color:#ffffff;padding:0 0 4px;">${on ? label(m) : ''}</td>`
     } else {
       top += `<td colspan="${span}" style="height:58px;background:${lit.has(m) ? color(m) : '#ffffff'};${startsWhite ? `border-left:1px solid #cfc5b7;` : ''}"></td>`
     }
@@ -185,12 +218,12 @@ export function keysHtml(k: Keys) {
     .map((m, i) => {
       const on = lit.has(m)
       const name = !on && mod(m, 12) === 0 ? `C${spell(m).octave}` : ''
-      return `<td colspan="3" valign="bottom" style="height:34px;background:${on ? color(m) : '#ffffff'};${i > 0 ? 'border-left:1px solid #cfc5b7;' : ''}text-align:center;padding:0 0 5px;font:700 10px/1.2 ${UI};color:${on ? '#ffffff' : COLORS.muted};">${on ? label(m) : name}</td>`
+      return `<td colspan="3" valign="bottom" style="height:34px;background:${on ? color(m) : '#ffffff'};${i > 0 ? 'border-left:1px solid #cfc5b7;' : ''}text-align:center;padding:0 0 5px;font-size:10px;color:${on ? '#ffffff' : COLORS.muted};">${on ? label(m) : name}</td>`
     })
     .join('')
   const widths = Array<number>(whites.length * 3).fill(KEY_W)
   return figure(
-    `<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td>${fixedTable(widths, `<tr>${top}</tr>\n<tr>${bottom}</tr>`, `border:1px solid #cfc5b7;border-top:4px solid #3a3129;border-radius:4px;`)}</td></tr></table>`,
+    `<table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td>${fixedTable(widths, `<tr>${top}</tr>\n<tr>${bottom}</tr>`, `border:1px solid #cfc5b7;border-top:4px solid #3a3129;border-radius:4px;font:700 9px/1.2 ${UI};`)}</td></tr></table>`,
     k.caption,
   )
 }

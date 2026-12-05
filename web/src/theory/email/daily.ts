@@ -1,5 +1,5 @@
-import { CARDS } from '~/theory/content/book'
-import { pickCard, utcDay } from './pick'
+import { ESSAYS } from '~/theory/content/essays'
+import { pickNext, utcDay } from './pick'
 import { renderEmail, SITE } from './render'
 
 /** Who the daily email comes from. Its domain must be onboarded to Cloudflare Email Service. */
@@ -12,18 +12,24 @@ export const unsubscribeUrl = (token: string) => `${SITE}/theory/unsubscribe?t=$
 
 type Subscriber = { user_id: string; email: string; token: string }
 
-/** Sends one person their next card, and records it. `record: false` sends a preview without counting it. */
-export async function sendCard(env: DailyEnv, sub: Subscriber, now: Date, record = true) {
+/**
+ * The essays in sending order. Sends are recorded by key in theory_email_sent's `card` column, which
+ * also holds the cards sent before essays. "essay." keeps the two apart, since a card key is "<chapter>.<card>".
+ */
+const SENDABLE = ESSAYS.map((essay) => ({ key: `essay.${essay.id}`, essay }))
+
+/** Sends one person their next essay, and records it. `record: false` sends a preview without counting it. */
+export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, record = true) {
   const { results } = await env.DB.prepare('SELECT card, sent_at FROM theory_email_sent WHERE user_id = ?').bind(sub.user_id).all<{ card: string; sent_at: number }>()
   const sent = new Map(results.map((r) => [r.card, r.sent_at]))
-  const picked = pickCard(CARDS, sent)
+  const picked = pickNext(SENDABLE, sent)
   if (!picked) return null
   const url = unsubscribeUrl(sub.token)
-  // Tomorrow's card is the one picked once today's counts as sent.
-  const next = pickCard(CARDS, sent.set(picked.card.key, now.getTime()))
-  const email = renderEmail(picked.card, { unsubscribeUrl: url, review: picked.review, next: next?.card })
-  // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same card
-  // again tomorrow. Recording first would risk the opposite, a card counted as sent that never arrived.
+  // Tomorrow's essay is the one picked once today's counts as sent.
+  const next = pickNext(SENDABLE, sent.set(picked.item.key, now.getTime()))
+  const email = renderEmail(picked.item.essay, { unsubscribeUrl: url, review: picked.review, next: next?.item.essay })
+  // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same essay
+  // again tomorrow. Recording first would risk the opposite, an essay counted as sent that never arrived.
   await env.EMAIL.send({
     to: sub.email,
     from: FROM,
@@ -36,11 +42,11 @@ export async function sendCard(env: DailyEnv, sub: Subscriber, now: Date, record
     await env.DB.prepare(
       'INSERT INTO theory_email_sent (user_id, card, sent_at) VALUES (?, ?, ?) ON CONFLICT (user_id, card) DO UPDATE SET sent_at = excluded.sent_at',
     )
-      .bind(sub.user_id, picked.card.key, now.getTime())
+      .bind(sub.user_id, picked.item.key, now.getTime())
       .run()
     await env.DB.prepare('UPDATE theory_email SET last_sent_on = ? WHERE user_id = ?').bind(utcDay(now), sub.user_id).run()
   }
-  return picked.card
+  return picked.item.essay
 }
 
 /**
@@ -61,7 +67,7 @@ export async function sendDaily(env: DailyEnv, now = new Date()) {
   let sent = 0
   for (const sub of results) {
     try {
-      if (await sendCard(env, sub, now)) sent++
+      if (await sendEssay(env, sub, now)) sent++
     } catch (e) {
       console.error(`theory daily: couldn't send to ${sub.user_id}`, e)
     }

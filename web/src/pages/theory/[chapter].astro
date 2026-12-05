@@ -2,6 +2,7 @@
 import { chapterBody, chapterSections } from '~/theory/chapters'
 import { CardView } from '~/theory/components/ui'
 import { BOOK_TITLE, CHAPTERS, chapterNumber, findChapter, PARTS, partOf } from '~/theory/content/book'
+import { essaysFor } from '~/theory/content/essays'
 import Contents from '~/theory/islands/Contents'
 import { ChapterStatus, Check, ReadButton } from '~/theory/islands/Progress'
 import TheoryPage from '~/theory/TheoryPage.astro'
@@ -13,6 +14,7 @@ const index = CHAPTERS.indexOf(chapter)
 const prev = CHAPTERS[index - 1]
 const next = CHAPTERS[index + 1]
 const sections = chapterSections(chapter.id, chapter.check.length > 0)
+const essays = essaysFor(chapter.id)
 ---
 
 <TheoryPage title={`${chapter.title} · ${BOOK_TITLE}`} description={chapter.summary}>
@@ -41,6 +43,21 @@ const sections = chapterSections(chapter.id, chapter.check.length > 0)
           <section class="sec" id="check" aria-labelledby="check-h">
             <h2 id="check-h">Check yourself</h2>
             <Check client:visible chapterId={chapter.id} />
+          </section>
+        )
+      }
+      {
+        essays.length > 0 && (
+          <section class="sec chessays" aria-labelledby="essays-h">
+            <h2 id="essays-h">Essays that use this chapter</h2>
+            <ul class="deeper">
+              {essays.map((e) => (
+                <li>
+                  <a href={`/theory/essays/${e.id}`}>{e.title}</a>
+                  <span>About {e.minutes} minutes</span>
+                </li>
+              ))}
+            </ul>
           </section>
         )
       }

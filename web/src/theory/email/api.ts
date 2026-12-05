@@ -1,5 +1,5 @@
 import { createClerkClient } from '@clerk/backend'
-import { type DailyEnv, sendCard } from './daily'
+import { type DailyEnv, sendEssay } from './daily'
 
 type Env = DailyEnv & { CLERK_SECRET_KEY: string }
 
@@ -39,7 +39,7 @@ async function setDaily(env: Env, userId: string, on: boolean): Promise<EmailSta
 }
 
 /**
- * Sends the subscriber their next card now, as a preview: it doesn't count as sent. One every ten minutes
+ * Sends the subscriber their next essay now, as a preview: it doesn't count as sent. One every ten minutes
  * at most; sooner, it says how long to wait instead of sending.
  */
 async function sendPreview(env: Env, userId: string): Promise<PreviewResult> {
@@ -55,8 +55,8 @@ async function sendPreview(env: Env, userId: string): Promise<PreviewResult> {
     .first<{ user_id: string; email: string; token: string; last_preview_at: number | null }>()
   if (!sub) throw new Error('Turn on the daily email first')
   if (meta.changes === 0) return { waitMinutes: Math.max(1, Math.ceil(((sub.last_preview_at ?? 0) + PREVIEW_COOLDOWN - now) / 60_000)) }
-  const card = await sendCard(env, sub, new Date(now), false)
-  return { title: card?.title ?? null }
+  const essay = await sendEssay(env, sub, new Date(now), false)
+  return { title: essay?.title ?? null }
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status })

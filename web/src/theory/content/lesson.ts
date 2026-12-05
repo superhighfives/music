@@ -3,7 +3,8 @@
  * since they close each chapter; a lesson goes further, with figures, examples to play and a thing to try.
  *
  * Lessons are plain data, not components, because they're drawn into email, where only tables and
- * inline styles survive. Every string may use `*word*` for bold.
+ * inline styles survive. Every string may use `*word*` for bold, and `[words](target)` for a link into
+ * the book: a chapter ("modes"), a section of one ("modes#drone"), or an essay ("essays/modes-and-mood").
  *
  * Notes are written as on the staff elsewhere in the book: "C4", "Eb4", "F#3". Middle C is C4.
  */
@@ -60,3 +61,20 @@ export interface Grid {
 
 /** Lessons for one chapter, by card id. */
 export type Lessons = Record<string, Block[]>
+
+/**
+ * A long read on one question, such as "How do modes set the mood?". The daily email sends one a day,
+ * and each has a page at /theory/essays/<id>. An essay draws on several chapters and links to them.
+ */
+export interface Essay {
+  /** The essay's address, and how sends are tracked. Never rename one. */
+  id: string
+  title: string
+  /** One or two sentences under the title: the question, and why it matters. */
+  dek: string
+  /** About how long it takes to read and play along. */
+  minutes: number
+  /** The chapters it draws on, in the order to read them next. Shown as "Go deeper". */
+  chapters: string[]
+  body: Block[]
+}

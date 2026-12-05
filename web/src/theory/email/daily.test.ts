@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARDS } from '~/theory/content/book'
+import { ESSAYS } from '~/theory/content/essays'
 import { type DailyEnv, sendDaily, unsubscribe } from './daily'
 
 type Sub = { user_id: string; email: string; token: string; active: number; last_sent_on: string | null }
@@ -59,21 +59,29 @@ const sub = (id: string, over: Partial<Sub> = {}): Sub => ({ user_id: id, email:
 const day1 = new Date('2026-11-27T07:00:00Z')
 
 describe('sendDaily', () => {
-  it('sends each subscriber the first card, once a day', async () => {
+  it('sends each subscriber the first essay, once a day', async () => {
     const { env, mail } = fakeEnv([sub('a'), sub('b')])
     await sendDaily(env, day1)
     expect(mail.map((m) => m.to)).toEqual(['a@example.com', 'b@example.com'])
-    expect(mail[0].subject).toContain(CARDS[0].title)
+    expect(mail[0].subject).toContain(ESSAYS[0].title)
     // Later runs the same day send nothing more.
     await sendDaily(env, new Date('2026-11-27T08:00:00Z'))
     expect(mail).toHaveLength(2)
   })
 
-  it('sends the next card the next day', async () => {
+  it('sends the next essay the next day', async () => {
     const { env, mail } = fakeEnv([sub('a')])
     await sendDaily(env, day1)
     await sendDaily(env, new Date('2026-11-28T07:00:00Z'))
-    expect(mail[1].subject).toContain(CARDS[1].title)
+    expect(mail[1].subject).toContain(ESSAYS[1].title)
+  })
+
+  it('starts the essays for someone who was sent cards before', async () => {
+    const { env, sent, mail } = fakeEnv([sub('a')])
+    sent.set('a', new Map([['keyboard.pitch', 1], ['keyboard.alphabet', 2]]))
+    await sendDaily(env, day1)
+    expect(mail[0].subject).toContain(ESSAYS[0].title)
+    expect(sent.get('a')?.has(`essay.${ESSAYS[0].id}`)).toBe(true)
   })
 
   it('skips a failed send without stopping the rest, and retries it on a later run', async () => {

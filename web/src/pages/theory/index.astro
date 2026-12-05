@@ -30,6 +30,7 @@ const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB
             <h2 id="today-h" class="lab">Today's idea</h2>
             <CardView card={today} />
             <a class="more" href={`/theory/${today.chapter.id}#card-${today.id}`}>From {today.chapter.title} →</a>
+            <a class="more" href="/theory/essays">Read the essays →</a>
           </section>
         )
       }

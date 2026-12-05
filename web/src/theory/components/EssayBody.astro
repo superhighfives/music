@@ -1,0 +1,52 @@
+---
+/**
+ * An essay's blocks on the site, in the chapters' prose style. The figures are the same tables the daily
+ * email draws (email/figures.ts), so the page and the email always match.
+ */
+import type { Block } from '~/theory/content/lesson'
+import { gridHtml, inline, keysHtml, rollHtml } from '~/theory/email/figures'
+
+interface Props {
+  blocks: Block[]
+}
+const { blocks } = Astro.props
+// Links within the site, so they stay on whatever host serves the page.
+const html = (t: string) => inline(t, '')
+const figure = (b: Block) => ('roll' in b ? rollHtml(b.roll) : 'keys' in b ? keysHtml(b.keys) : 'grid' in b ? gridHtml(b.grid) : '')
+---
+
+<div class="prose essaybody">
+  {
+    blocks.map((b) =>
+      'h' in b ? (
+        <h2 set:html={html(b.h)} />
+      ) : 'p' in b ? (
+        <p set:html={html(b.p)} />
+      ) : 'list' in b ? (
+        <ul>
+          {b.list.map((t) => (
+            <li set:html={html(t)} />
+          ))}
+        </ul>
+      ) : 'try' in b ? (
+        <div class="try">
+          <div class="lab">Try it</div>
+          <ol>
+            {b.try.map((t) => (
+              <li set:html={html(t)} />
+            ))}
+          </ol>
+        </div>
+      ) : 'aside' in b ? (
+        <aside class="aside">
+          <span class="lab">{b.label}</span>
+          <div>
+            <p set:html={html(b.aside)} />
+          </div>
+        </aside>
+      ) : (
+        <div class="essayfig" set:html={figure(b)} />
+      ),
+    )
+  }
+</div>

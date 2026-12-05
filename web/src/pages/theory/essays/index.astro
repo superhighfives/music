@@ -1,0 +1,33 @@
+---
+import { BOOK_TITLE } from '~/theory/content/book'
+import { ESSAYS } from '~/theory/content/essays'
+import { inline } from '~/theory/email/figures'
+import TheoryPage from '~/theory/TheoryPage.astro'
+---
+
+<TheoryPage
+  title={`Essays · ${BOOK_TITLE}`}
+  description="Long reads on one question each, such as how modes set the mood or why V wants to go home. The daily email sends one a day."
+>
+  <article class="chapter essay">
+    <header class="chead">
+      <span class="lab"><a href="/theory">{BOOK_TITLE}</a> · Essays</span>
+      <h1>Essays</h1>
+      <p class="summary">
+        Long reads on one question each. They draw on several chapters at once, with figures to play along with. The daily email sends one a
+        day, in this order.
+      </p>
+    </header>
+    <ol class="essaylist">
+      {
+        ESSAYS.map((e) => (
+          <li>
+            <a href={`/theory/essays/${e.id}`}>{e.title}</a>
+            <p set:html={inline(e.dek, '')} />
+            <span class="meta">About {e.minutes} minutes</span>
+          </li>
+        ))
+      }
+    </ol>
+  </article>
+</TheoryPage>
