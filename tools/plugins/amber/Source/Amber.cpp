@@ -17,6 +17,7 @@ void makeWebViewTransparent (juce::Component& browser);
 #endif
 
 #include <functional>
+#include <optional>
 #include <memory>
 #include <vector>
 
@@ -28,7 +29,34 @@ namespace
 {
 using Layout = juce::AudioProcessorValueTreeState::ParameterLayout;
 
-const juce::String noteName (int note) { return juce::MidiMessage::getMidiNoteName (note, true, true, 3); }
+// The number in typed text, such as "-6", "1.2k" or "250 ms", and the text after it in lower case, or nothing
+// without a number. A k after the number multiplies it by 1000.
+struct Typed
+{
+    float number;
+    juce::String unit;
+};
+
+std::optional<Typed> readTyped (const juce::String& text)
+{
+    // A typographic minus, as the UI might paste, reads as a hyphen.
+    const auto trimmed = text.trim().toLowerCase().replace (juce::CharPointer_UTF8 ("\xe2\x88\x92"), "-");
+    const auto digits = trimmed.initialSectionContainingOnly ("+-.0123456789");
+
+    if (! digits.containsAnyOf ("0123456789"))
+        return std::nullopt;
+
+    auto unit = trimmed.substring (digits.length()).trim();
+    auto number = digits.getFloatValue();
+
+    if (unit.startsWith ("k"))
+    {
+        number *= 1000.0f;
+        unit = unit.substring (1).trim();
+    }
+
+    return Typed { number, unit };
+}
 
 // The notes played with Keys, as bits in two words. The editor writes them and the audio thread reads them,
 // without locks.
@@ -83,15 +111,42 @@ Layout createLayout()
 {
     using Float = juce::AudioParameterFloat;
     using Attributes = juce::AudioParameterFloatAttributes;
-    const auto percent = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; });
-    const auto hz = Attributes().withStringFromValueFunction ([] (float v, int) {
-        return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz";
-    });
-    const auto ms = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)) + " ms"; });
-    const auto seconds = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, v < 10.0f ? 1 : 0) + " s"; });
-    const auto cents = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " ct"; });
-    const auto db = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " dB"; });
-    const auto color = Attributes().withStringFromValueFunction ([] (float v, int) {
+    // Typed text becomes a value through `parse`, in the parameter's own units. The editor drops text without a
+    // number before it gets here (see "text" in AmberEditor). A host could still send some, which reads as 0, so
+    // the value stays a number.
+    const auto typed = [] (std::function<float (Typed)> parse) {
+        return [parse] (const juce::String& text) {
+            const auto read = readTyped (text);
+            return read ? parse (*read) : 0.0f;
+        };
+    };
+    const auto percent = Attributes()
+                             .withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; })
+                             .withValueFromStringFunction (typed ([] (Typed t) { return t.number / 100.0f; }));
+    const auto hz = Attributes()
+                        .withStringFromValueFunction ([] (float v, int) {
+                            return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz";
+                        })
+                        // "6 kHz" reads as 6000 through the k; "6" stays 6 Hz, which the range raises to its lowest.
+                        .withValueFromStringFunction (typed ([] (Typed t) { return t.number; }));
+    const auto ms = Attributes()
+                        .withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)) + " ms"; })
+                        .withValueFromStringFunction (typed ([] (Typed t) { return t.unit.startsWith ("s") ? t.number * 1000.0f : t.number; }));
+    const auto seconds = Attributes()
+                             .withStringFromValueFunction ([] (float v, int) { return juce::String (v, v < 10.0f ? 1 : 0) + " s"; })
+                             .withValueFromStringFunction (typed ([] (Typed t) { return t.unit.startsWith ("ms") ? t.number / 1000.0f : t.number; }));
+    const auto plain = typed ([] (Typed t) { return t.number; });
+    const auto cents = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " ct"; }).withValueFromStringFunction (plain);
+    const auto db = Attributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " dB"; }).withValueFromStringFunction (plain);
+    const auto color = Attributes()
+                           // A name, or a number from 0 (white) to 100 (brown).
+                           .withValueFromStringFunction ([] (const juce::String& text) {
+                               const auto lower = text.toLowerCase();
+                               if (const auto read = readTyped (text))
+                                   return read->number / 100.0f;
+                               return lower.contains ("brown") ? 1.0f : lower.contains ("pink") ? 0.5f : lower.contains ("white") ? 0.0f : 0.5f;
+                           })
+                           .withStringFromValueFunction ([] (float v, int) {
         // juce::String reads a plain char* as ASCII, so text with an en dash must say it is UTF-8.
         return v < 0.17f ? juce::String ("White")
              : v < 0.34f ? juce::String (juce::CharPointer_UTF8 ("White\xe2\x80\x93" "pink"))
@@ -108,38 +163,136 @@ Layout createLayout()
     };
 
     // Live shows a plug-in's parameters in this order, and Push puts them on its encoders in banks of 8. So the
-    // order is laid out as three banks. Bank 1, the mix: each layer's level, and the output.
+    // order is laid out as four banks, 30 parameters with Live's Program making 31: Live only sets up banks on
+    // its own for plug-ins with fewer than 32. Bank 1, the mix: each layer's level, and the output.
     Layout layout;
-    layout.add (std::make_unique<Float> (juce::ParameterID { "droneLevel", 1 }, "Drones", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
-                std::make_unique<Float> (juce::ParameterID { "noiseLevel", 1 }, "Noise", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.4f, percent),
-                std::make_unique<Float> (juce::ParameterID { "hiss", 1 }, "Hiss", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.15f, percent),
-                std::make_unique<Float> (juce::ParameterID { "crackle", 1 }, "Crackle", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.2f, percent),
-                std::make_unique<Float> (juce::ParameterID { "wow", 1 }, "Wow", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.25f, percent),
-                std::make_unique<Float> (juce::ParameterID { "echoMix", 1 }, "Echo", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.3f, percent),
-                std::make_unique<Float> (juce::ParameterID { "reverbMix", 1 }, "Reverb", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.35f, percent),
+    const auto level = [&] (const char* id, const char* name, float initial) {
+        return std::make_unique<Float> (juce::ParameterID { id, 1 }, name, juce::NormalisableRange<float> { 0.0f, 1.0f }, initial, percent);
+    };
+    juce::StringArray syncChoices { "Off" };
+    for (const auto* name : { "1/16", "1/16 D", "1/8 T", "1/8", "1/8 D", "1/4 T", "1/4", "1/4 D", "1/2" })
+        syncChoices.add (name);
+    layout.add (level ("droneLevel", "Drones", 0.6f),
+                level ("noiseLevel", "Noise", 0.25f),
+                level ("hiss", "Hiss", 0.35f),
+                level ("crackle", "Crackle", 0.1f),
+                level ("found", "Found", 0.5f),
+                level ("echoMix", "Echo", 0.35f),
+                level ("reverbMix", "Reverb", 0.3f),
                 std::make_unique<Float> (juce::ParameterID { "output", 1 }, "Output", juce::NormalisableRange<float> { -36.0f, 6.0f }, 0.0f, db),
-                // Bank 2, the drones: what they play, and how they move and sound. The two tone filters sit together.
-                std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "droneRoot", 1 }, "Root", 24, 72, 45,
-                                                           juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return noteName (v); })),
+                // Bank 2, the sound: how the drones move and sound, then the noise's tone and color.
                 std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "hold", 1 }, "Hold", true),
-                std::make_unique<Float> (juce::ParameterID { "swell", 1 }, "Swell", skewed (0.1f, 20.0f, 3.0f), 4.0f, seconds),
-                std::make_unique<Float> (juce::ParameterID { "rest", 1 }, "Rest", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, percent),
-                std::make_unique<Float> (juce::ParameterID { "harmonics", 1 }, "Harmonics", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.35f, percent),
-                std::make_unique<Float> (juce::ParameterID { "detune", 1 }, "Detune", juce::NormalisableRange<float> { 0.0f, 25.0f }, 7.0f, cents),
-                std::make_unique<Float> (juce::ParameterID { "droneTone", 1 }, "Drone tone", skewed (150.0f, 8000.0f, 1200.0f), 1400.0f, hz),
-                std::make_unique<Float> (juce::ParameterID { "noiseTone", 1 }, "Noise tone", skewed (200.0f, 18000.0f, 2500.0f), 6000.0f, hz),
-                // Bank 3, the character of the noise and the echo.
-                std::make_unique<Float> (juce::ParameterID { "noiseColor", 1 }, "Color", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.5f, color),
-                std::make_unique<Float> (juce::ParameterID { "echoTime", 1 }, "Echo time", skewed (60.0f, 1200.0f, 350.0f), 420.0f, ms),
-                std::make_unique<Float> (juce::ParameterID { "echoFeedback", 1 }, "Feedback", juce::NormalisableRange<float> { 0.0f, 0.95f }, 0.55f, percent));
+                std::make_unique<Float> (juce::ParameterID { "swell", 1 }, "Swell", skewed (0.1f, 20.0f, 3.0f), 5.0f, seconds),
+                std::make_unique<Float> (juce::ParameterID { "glide", 1 }, "Glide", skewed (0.0f, 10.0f, 1.0f), 1.5f, seconds),
+                level ("harmonics", "Harmonics", 0.25f),
+                std::make_unique<Float> (juce::ParameterID { "detune", 1 }, "Detune", juce::NormalisableRange<float> { 0.0f, 25.0f }, 9.0f, cents),
+                std::make_unique<Float> (juce::ParameterID { "droneTone", 1 }, "Drone tone", skewed (150.0f, 8000.0f, 1200.0f), 900.0f, hz),
+                std::make_unique<Float> (juce::ParameterID { "noiseTone", 1 }, "Noise tone", skewed (200.0f, 18000.0f, 2500.0f), 3000.0f, hz),
+                std::make_unique<Float> (juce::ParameterID { "noiseColor", 1 }, "Color", juce::NormalisableRange<float> { 0.0f, 1.0f }, 0.75f, color),
+                // Bank 3, the found sounds (Source/Found.h), and what moves: Distance, Drift, Wow and Width.
+                level ("scrape", "Scrape", 0.15f),
+                level ("steps", "Steps", 0.0f),
+                level ("melody", "Melody", 0.25f),
+                level ("glass", "Glass", 0.15f),
+                level ("distance", "Distance", 0.5f),
+                level ("drift", "Drift", 0.3f),
+                level ("wow", "Wow", 0.55f),
+                std::make_unique<Float> (juce::ParameterID { "width", 1 }, "Width", juce::NormalisableRange<float> { 0.0f, 2.0f }, 1.0f, percent),
+                // Bank 4, the space: the echo, the reverb's room, and the low and high cut for fitting Amber into
+                // a mix. Live adds Program after them.
+                std::make_unique<Float> (juce::ParameterID { "echoTime", 1 }, "Echo time", skewed (60.0f, 1200.0f, 350.0f), 520.0f, ms),
+                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "echoSync", 1 }, "Sync", syncChoices, 0),
+                std::make_unique<Float> (juce::ParameterID { "echoFeedback", 1 }, "Feedback", juce::NormalisableRange<float> { 0.0f, 0.95f }, 0.5f, percent),
+                level ("size", "Size", 0.5f),
+                std::make_unique<Float> (juce::ParameterID { "lowCut", 1 }, "Low cut", skewed (20.0f, 2000.0f, 150.0f), 20.0f, hz),
+                std::make_unique<Float> (juce::ParameterID { "highCut", 1 }, "High cut", skewed (500.0f, 20000.0f, 5000.0f), 20000.0f, hz));
     return layout;
 }
+
+// The presets: every parameter but Hold, which is about playing, not the sound. Values are in each parameter's
+// own units (Sync's is its choice's index), in the order of presetIds. The first is the parameters' defaults.
+constexpr std::array<const char*, 29> presetIds { "droneLevel", "noiseLevel", "hiss", "crackle", "found", "echoMix", "reverbMix", "output",
+                                                  "swell", "glide", "harmonics", "detune", "droneTone", "noiseTone", "noiseColor", "scrape",
+                                                  "steps", "melody", "glass", "distance", "drift", "wow", "width", "echoTime",
+                                                  "echoSync", "echoFeedback", "size", "lowCut", "highCut" };
+
+struct Preset
+{
+    const char* name;
+    std::array<float, presetIds.size()> values;
+};
+
+// clang-format off
+constexpr std::array<Preset, 13> presets { {
+    // In presetIds' order: the mix; the sound; found, distance, drift, wow, width; echo, sync, feedback, size, cuts.
+    { "Amber",         { 0.6f, 0.25f, 0.35f, 0.1f, 0.5f, 0.35f, 0.3f, 0.0f, 5.0f, 1.5f, 0.25f, 9.0f, 900, 3000, 0.75f, 0.15f, 0.0f, 0.25f, 0.15f, 0.5f, 0.3f, 0.55f, 1.0f, 520, 0.0f, 0.5f, 0.5f, 20, 20000 } },
+    { "Static",        { 0.3f, 0.7f, 0.1f, 0.45f, 0.3f, 0.15f, 0.45f, -1.0f, 6.0f, 2.0f, 0.2f, 5.0f, 700, 9000, 0.35f, 0.1f, 0.0f, 0.0f, 0.2f, 0.3f, 0.2f, 0.1f, 1.2f, 300, 0.0f, 0.35f, 0.4f, 40, 20000 } },
+    { "Next Room",     { 0.45f, 0.2f, 0.25f, 0.15f, 0.85f, 0.25f, 0.35f, 0.0f, 5.0f, 1.5f, 0.25f, 9.0f, 900, 3000, 0.75f, 0.0f, 0.2f, 0.85f, 0.1f, 0.7f, 0.3f, 0.55f, 1.0f, 520, 0.0f, 0.5f, 0.55f, 20, 20000 } },
+    { "Echo Chamber",  { 0.45f, 0.15f, 0.15f, 0.05f, 0.85f, 0.3f, 0.5f, 0.0f, 5.0f, 1.5f, 0.25f, 9.0f, 900, 3000, 0.75f, 0.1f, 0.9f, 0.1f, 0.1f, 0.55f, 0.3f, 0.55f, 1.0f, 520, 7.0f, 0.45f, 0.85f, 20, 20000 } },
+    { "Bowed Metal",   { 0.5f, 0.1f, 0.1f, 0.0f, 0.8f, 0.35f, 0.45f, 0.0f, 5.0f, 1.5f, 0.6f, 9.0f, 2200, 3000, 0.75f, 0.9f, 0.0f, 0.0f, 0.35f, 0.35f, 0.3f, 0.2f, 1.0f, 520, 0.0f, 0.5f, 0.7f, 20, 20000 } },
+    { "Brown Study",   { 0.55f, 0.6f, 0.0f, 0.05f, 0.4f, 0.2f, 0.5f, 0.0f, 8.0f, 3.0f, 0.15f, 6.0f, 450, 1200, 1.0f, 0.0f, 0.25f, 0.15f, 0.0f, 0.7f, 0.25f, 0.2f, 0.9f, 700, 0.0f, 0.45f, 0.6f, 20, 20000 } },
+    { "Shimmer",       { 0.6f, 0.15f, 0.05f, 0.0f, 0.5f, 0.45f, 0.7f, -2.0f, 3.0f, 0.8f, 0.85f, 12.0f, 5000, 10000, 0.3f, 0.1f, 0.0f, 0.2f, 0.45f, 0.4f, 0.4f, 0.15f, 1.4f, 380, 0.0f, 0.7f, 0.75f, 120, 20000 } },
+    { "Old Radio",     { 0.45f, 0.35f, 0.6f, 0.6f, 0.4f, 0.1f, 0.15f, 3.0f, 2.0f, 0.5f, 0.5f, 4.0f, 2500, 4000, 0.2f, 0.0f, 0.0f, 0.35f, 0.0f, 0.8f, 0.2f, 0.4f, 0.4f, 180, 0.0f, 0.25f, 0.3f, 300, 4000 } },
+    { "Cathedral",     { 0.6f, 0.1f, 0.05f, 0.0f, 0.5f, 0.25f, 0.9f, -3.0f, 10.0f, 4.0f, 0.45f, 3.0f, 1800, 5000, 0.6f, 0.2f, 0.3f, 0.1f, 0.1f, 0.75f, 0.3f, 0.05f, 1.2f, 900, 0.0f, 0.6f, 0.95f, 20, 20000 } },
+    { "Slow Tide",     { 0.6f, 0.3f, 0.2f, 0.15f, 0.4f, 0.4f, 0.4f, 0.0f, 15.0f, 6.0f, 0.3f, 8.0f, 1200, 5000, 0.55f, 0.2f, 0.0f, 0.1f, 0.2f, 0.6f, 0.5f, 0.3f, 1.3f, 640, 0.0f, 0.6f, 0.7f, 20, 20000 } },
+    { "Seasick",       { 0.55f, 0.3f, 0.25f, 0.2f, 0.4f, 0.4f, 0.35f, 0.0f, 4.0f, 2.5f, 0.4f, 20, 1600, 6000, 0.5f, 0.25f, 0.0f, 0.3f, 0.1f, 0.5f, 0.8f, 0.9f, 1.1f, 450, 0.0f, 0.65f, 0.5f, 20, 20000 } },
+    { "Pure Tones",    { 0.55f, 0.0f, 0.0f, 0.0f, 0.0f, 0.15f, 0.3f, 0.0f, 2.0f, 0.3f, 0.0f, 0.0f, 8000, 6000, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 420, 0.0f, 0.3f, 0.4f, 20, 20000 } },
+    { "Only Noise",    { 0.0f, 0.6f, 0.2f, 0.25f, 0.5f, 0.2f, 0.4f, 0.0f, 4.0f, 1.2f, 0.35f, 7.0f, 1400, 4500, 0.65f, 0.3f, 0.3f, 0.0f, 0.2f, 0.5f, 0.3f, 0.2f, 1.0f, 420, 0.0f, 0.45f, 0.5f, 20, 20000 } },
+} };
+// clang-format on
+
+// Applies presets to the parameters, and tells whether they still match the last one applied.
+class Presets
+{
+public:
+    explicit Presets (juce::AudioProcessor& processor)
+    {
+        for (size_t i = 0; i < presetIds.size(); ++i)
+            for (auto* p : processor.getParameters())
+                if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->getParameterID() == presetIds[i])
+                    params[i] = ranged;
+    }
+
+    // From the message thread: the UI's menu or the host's program list. One gesture per parameter.
+    void apply (int index)
+    {
+        if (index < 0 || index >= (int) presets.size())
+            return;
+
+        current = index;
+
+        for (size_t i = 0; i < params.size(); ++i)
+        {
+            auto* p = params[i];
+            p->beginChangeGesture();
+            p->setValueNotifyingHost (p->convertTo0to1 (presets[(size_t) index].values[i]));
+            p->endChangeGesture();
+        }
+    }
+
+    bool edited() const
+    {
+        for (size_t i = 0; i < params.size(); ++i)
+            if (std::abs (params[i]->getValue() - params[i]->convertTo0to1 (presets[(size_t) current].values[i])) > 0.002f)
+                return true;
+
+        return false;
+    }
+
+    // The last preset applied, saved with the state. Restoring it doesn't apply it, so a host that restores its
+    // program after the state doesn't undo edits made to the preset.
+    std::atomic<int> current { 0 };
+
+private:
+    std::array<juce::RangedAudioParameter*, presetIds.size()> params {};
+};
 
 class AmberEditor final : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    AmberEditor (juce::AudioProcessor& owner, const amber::Engine& sound, HeldNotes& keyNotes, Settings& uiSettings)
-        : AudioProcessorEditor (owner), engine (sound), keys (keyNotes), settings (uiSettings)
+    AmberEditor (juce::AudioProcessor& owner, const amber::Engine& sound, HeldNotes& keyNotes, Settings& uiSettings, Presets& soundPresets,
+                 std::atomic<double>& appTempo)
+        : AudioProcessorEditor (owner), engine (sound), keys (keyNotes), settings (uiSettings), presetState (soundPresets), standaloneTempo (appTempo)
     {
         for (auto* p : owner.getParameters())
             if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
@@ -151,7 +304,7 @@ public:
         makeWebViewTransparent (web);
        #endif
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
-        setSize (640, 540);
+        setSize (640, 700);
         startTimerHz (30);
         openSettingsPanel = [this] { web.emitEventIfBrowserIsVisible ("openSettings", {}); };
     }
@@ -236,6 +389,23 @@ private:
         if (! changed.isEmpty())
             web.emitEventIfBrowserIsVisible ("params", changed);
 
+        // { index, edited }: the preset the menu shows, and whether the sound has changed since.
+        if (const auto preset = std::pair { presetState.current.load(), presetState.edited() }; preset != sentPreset)
+        {
+            sentPreset = preset;
+            auto payload = std::make_unique<juce::DynamicObject>();
+            payload->setProperty ("index", preset.first);
+            payload->setProperty ("edited", preset.second);
+            web.emitEventIfBrowserIsVisible ("preset", juce::var (payload.release()));
+        }
+
+        // The tempo in use, from the host or the standalone app's setting, for Sync's echo time.
+        if (const auto bpm = engine.shownBpm.load (std::memory_order_relaxed); ! juce::exactlyEqual (bpm, sentBpm))
+        {
+            sentBpm = bpm;
+            web.emitEventIfBrowserIsVisible ("tempo", bpm);
+        }
+
         if (++ticksSinceDevices >= 30)
             sendDevices();
 
@@ -267,7 +437,42 @@ private:
             p.value = -1.0f;
 
         sentNotes.fill (-2);
+        sentPreset = { -1, false };
+        sentBpm = -1.0f;
         ticksSinceDevices = 30;
+    }
+
+    // A value typed into the UI, such as "1.2k" or "250 ms", read in the parameter's units. Text without a number
+    // (or, for Color, without a color's name) changes nothing. Either way the UI gets the parameter back, so it
+    // shows the value as the plugin writes it.
+    void setFromText (const juce::var& id, const juce::String& text)
+    {
+        for (auto& p : params)
+        {
+            if (p.param->getParameterID() != id.toString())
+                continue;
+
+            p.value = -1.0f;
+            const auto lower = text.toLowerCase();
+            const auto named = p.param->getParameterID() == "noiseColor" && (lower.contains ("white") || lower.contains ("pink") || lower.contains ("brown"));
+
+            if (! readTyped (text) && ! named)
+                return;
+
+            p.param->beginChangeGesture();
+            p.param->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, p.param->getValueForText (text)));
+            p.param->endChangeGesture();
+            return;
+        }
+    }
+
+    // The presets' names, for the UI's menu.
+    static juce::var presetNames()
+    {
+        juce::Array<juce::var> names;
+        for (const auto& preset : presets)
+            names.add (juce::String (preset.name));
+        return names;
     }
 
     // { inputs, bluetooth, output }, only in the standalone app. In a DAW, the DAW chooses the MIDI and audio.
@@ -400,7 +605,11 @@ private:
     const amber::Engine& engine;
     HeldNotes& keys;
     Settings& settings;
+    Presets& presetState;
+    std::atomic<double>& standaloneTempo;
+    float sentBpm = -1.0f;
     std::vector<Sent> params;
+    std::pair<int, bool> sentPreset { -1, false };
     std::array<int, amber::Engine::numSlots> sentNotes { -2, -2, -2, -2 };
     bool sentHeld = false;
     bool wasFront = true;
@@ -408,6 +617,8 @@ private:
 
     // The UI gets the saved settings, and whether this is the standalone app, as initialisation data. It sends:
     // - "ready" when it loads, and "begin", "set" ({ id, value }) and "end" to change a parameter
+    // - "text" ({ id, text }) with a value typed for a parameter, and "preset" with the index of a preset to apply
+    // - "tempo" with the standalone app's tempo, which hosts' tempo replaces
     // - "settings" when Keys or its octave changes, and "keys" with the notes held on the computer keyboard
     // - "input" ({ id, on }), "output" (a device name), "bluetoothPair", and "bluetoothDisconnect" (a device id)
     juce::WebBrowserComponent web { juce::WebBrowserComponent::Options {}
@@ -415,6 +626,7 @@ private:
                                         .withKeepPageLoadedWhenBrowserIsHidden()
                                         .withInitialisationData ("settings", settings.get())
                                         .withInitialisationData ("standalone", juce::StandalonePluginHolder::getInstance() != nullptr)
+                                        .withInitialisationData ("presets", presetNames())
                                         .withEventListener ("ready", [this] (const juce::var&) { resend(); })
                                         .withEventListener ("begin", [this] (const juce::var& id) {
                                             if (auto* p = find (id))
@@ -428,6 +640,9 @@ private:
                                             if (auto* p = find (id))
                                                 p->endChangeGesture();
                                         })
+                                        .withEventListener ("text", [this] (const juce::var& value) { setFromText (value["id"], value["text"].toString()); })
+                                        .withEventListener ("preset", [this] (const juce::var& index) { presetState.apply ((int) index); })
+                                        .withEventListener ("tempo", [this] (const juce::var& bpm) { standaloneTempo = juce::jlimit (20.0, 400.0, (double) bpm); })
                                         .withEventListener ("settings", [this] (const juce::var& value) { settings.set (juce::JSON::toString (value, true)); })
                                         .withEventListener ("keys", [this] (const juce::var& notes) { keys.set (notes); })
                                         .withEventListener ("input", [this] (const juce::var& value) {
@@ -452,6 +667,8 @@ public:
     AmberProcessor()
         : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true))
     {
+        // Each Amber drifts and plays its found sounds differently.
+        engine.seed ((uint32_t) juce::Random::getSystemRandom().nextInt());
     }
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override
@@ -504,12 +721,11 @@ public:
         p.noiseColor = noiseColor->load (std::memory_order_relaxed);
         p.noiseTone = noiseTone->load (std::memory_order_relaxed);
         p.droneLevel = droneLevel->load (std::memory_order_relaxed);
-        p.droneRoot = juce::roundToInt (droneRoot->load (std::memory_order_relaxed));
         p.harmonics = harmonics->load (std::memory_order_relaxed);
         p.detune = detune->load (std::memory_order_relaxed);
         p.droneTone = droneTone->load (std::memory_order_relaxed);
         p.swell = swell->load (std::memory_order_relaxed);
-        p.rest = rest->load (std::memory_order_relaxed);
+        p.glide = glide->load (std::memory_order_relaxed);
         p.hold = hold->load (std::memory_order_relaxed) >= 0.5f;
         p.hiss = hiss->load (std::memory_order_relaxed);
         p.crackle = crackle->load (std::memory_order_relaxed);
@@ -519,6 +735,28 @@ public:
         p.echoMix = echoMix->load (std::memory_order_relaxed);
         p.reverbMix = reverbMix->load (std::memory_order_relaxed);
         p.outputDb = output->load (std::memory_order_relaxed);
+        p.lowCut = lowCut->load (std::memory_order_relaxed);
+        p.highCut = highCut->load (std::memory_order_relaxed);
+        p.found = found->load (std::memory_order_relaxed);
+        p.scrape = scrape->load (std::memory_order_relaxed);
+        p.steps = steps->load (std::memory_order_relaxed);
+        p.melody = melody->load (std::memory_order_relaxed);
+        p.glass = glass->load (std::memory_order_relaxed);
+        p.distance = distance->load (std::memory_order_relaxed);
+        p.drift = drift->load (std::memory_order_relaxed);
+        p.width = width->load (std::memory_order_relaxed);
+        p.size = roomSize->load (std::memory_order_relaxed);
+        p.echoSync = juce::roundToInt (echoSync->load (std::memory_order_relaxed));
+
+        // The host's tempo, for Sync, the steps and the melody. The standalone app has no host: it uses the
+        // tempo set in its settings panel. A host that doesn't say keeps the last one known.
+        if (wrapperType == wrapperType_Standalone)
+            tempo = appTempo.load();
+        else if (auto* head = getPlayHead())
+            if (const auto position = head->getPosition())
+                if (const auto bpm = position->getBpm(); bpm && *bpm > 0.0)
+                    tempo = *bpm;
+        p.bpm = tempo;
 
         if (buffer.getNumChannels() >= 2)
         {
@@ -536,7 +774,7 @@ public:
         }
     }
 
-    juce::AudioProcessorEditor* createEditor() override { return new AmberEditor (*this, engine, keys, settings); }
+    juce::AudioProcessorEditor* createEditor() override { return new AmberEditor (*this, engine, keys, settings, presetState, appTempo); }
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return JucePlugin_Name; }
@@ -544,20 +782,26 @@ public:
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     // The echo and reverb ring on after the input stops. Amber never stops on its own, so this is a guide only.
-    double getTailLengthSeconds() const override { return 8.0; }
+    double getTailLengthSeconds() const override { return 20.0; }
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return {}; }
+    // The presets, as the host's program list.
+    int getNumPrograms() override { return (int) presets.size(); }
+    int getCurrentProgram() override { return presetState.current; }
+    void setCurrentProgram (int index) override { presetState.apply (index); }
+    const juce::String getProgramName (int index) override
+    {
+        return index >= 0 && index < (int) presets.size() ? juce::String (presets[(size_t) index].name) : juce::String();
+    }
     void changeProgramName (int, const juce::String&) override {}
 
-    // The state is the parameters, with the UI's settings as JSON in a "ui" attribute.
+    // The state is the parameters, with the UI's settings (Keys, its octave, and the key chosen in the header)
+    // as JSON in a "ui" attribute, and the last preset applied in "preset".
     void getStateInformation (juce::MemoryBlock& data) override
     {
         if (const auto xml = state.copyState().createXml())
         {
             xml->setAttribute ("ui", settings.get());
+            xml->setAttribute ("preset", presetState.current.load());
             copyXmlToBinary (*xml, data);
         }
     }
@@ -567,7 +811,9 @@ public:
         if (const auto xml = getXmlFromBinary (data, size); xml != nullptr && xml->hasTagName (state.state.getType()))
         {
             settings.set (xml->getStringAttribute ("ui"));
+            presetState.current = juce::jlimit (0, (int) presets.size() - 1, xml->getIntAttribute ("preset"));
             xml->removeAttribute ("ui");
+            xml->removeAttribute ("preset");
             state.replaceState (juce::ValueTree::fromXml (*xml));
         }
     }
@@ -579,12 +825,11 @@ private:
     std::atomic<float>* noiseColor = state.getRawParameterValue ("noiseColor");
     std::atomic<float>* noiseTone = state.getRawParameterValue ("noiseTone");
     std::atomic<float>* droneLevel = state.getRawParameterValue ("droneLevel");
-    std::atomic<float>* droneRoot = state.getRawParameterValue ("droneRoot");
     std::atomic<float>* harmonics = state.getRawParameterValue ("harmonics");
     std::atomic<float>* detune = state.getRawParameterValue ("detune");
     std::atomic<float>* droneTone = state.getRawParameterValue ("droneTone");
     std::atomic<float>* swell = state.getRawParameterValue ("swell");
-    std::atomic<float>* rest = state.getRawParameterValue ("rest");
+    std::atomic<float>* glide = state.getRawParameterValue ("glide");
     std::atomic<float>* hold = state.getRawParameterValue ("hold");
     std::atomic<float>* hiss = state.getRawParameterValue ("hiss");
     std::atomic<float>* crackle = state.getRawParameterValue ("crackle");
@@ -594,7 +839,22 @@ private:
     std::atomic<float>* echoMix = state.getRawParameterValue ("echoMix");
     std::atomic<float>* reverbMix = state.getRawParameterValue ("reverbMix");
     std::atomic<float>* output = state.getRawParameterValue ("output");
+    std::atomic<float>* found = state.getRawParameterValue ("found");
+    std::atomic<float>* scrape = state.getRawParameterValue ("scrape");
+    std::atomic<float>* steps = state.getRawParameterValue ("steps");
+    std::atomic<float>* melody = state.getRawParameterValue ("melody");
+    std::atomic<float>* glass = state.getRawParameterValue ("glass");
+    std::atomic<float>* distance = state.getRawParameterValue ("distance");
+    std::atomic<float>* drift = state.getRawParameterValue ("drift");
+    std::atomic<float>* width = state.getRawParameterValue ("width");
+    std::atomic<float>* roomSize = state.getRawParameterValue ("size");
+    std::atomic<float>* echoSync = state.getRawParameterValue ("echoSync");
+    std::atomic<float>* lowCut = state.getRawParameterValue ("lowCut");
+    std::atomic<float>* highCut = state.getRawParameterValue ("highCut");
+    Presets presetState { *this };
     amber::Engine engine;
+    double tempo = 120.0;
+    std::atomic<double> appTempo { 120.0 }; // the standalone app's tempo, from its settings panel
     std::vector<float> right;
     HeldNotes keys;
     std::array<uint64_t, 2> typedBefore {};

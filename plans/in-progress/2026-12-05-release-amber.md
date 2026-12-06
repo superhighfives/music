@@ -1,8 +1,8 @@
 ---
 title: Release Amber
-status: Ready
+status: In Progress
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Release Amber
@@ -28,14 +28,49 @@ Notes for this work:
 
 - `juce::String` reads a plain `char*` as ASCII. Wrap text with non-ASCII characters, such as "…" or "–", in `juce::CharPointer_UTF8`.
 - Run auval in a Terminal window: `auval -v aumu Ambr Shfv`. If it says it "didn't find the component" after a build, run `killall -9 AudioComponentRegistrar` and try again.
+- cmake comes from mise, which has 3.30.9 installed but no version set. Run builds with `MISE_CMAKE_VERSION=3.30.9`, or set it once with `mise use -g cmake@3.30.9`.
 - Live shows the parameters on Push in the order of `createLayout()` in `Source/Amber.cpp`. Keep the bank list in Amber's README in step with it.
 
 ## Approach
 
 Test on real hardware first. Fix what that finds, then follow the release steps in Amber's README, then add Amber to the site.
 
+### Changes from the first run in Live (2026-12-05)
+
+The first run in Live led to five changes before release:
+
+- **Silent until played.** The drones play nothing until a note is held. The noise layers still play. Rest and Root go, because they only set the rest chord.
+- **Glide.** The pitch slide gets its own control. Until now it was 0.3 × Swell, clamped to 0.05–3 s.
+- **Key and next-chord suggestions.** A **Key** control (Auto, or C major to B minor) replaces Root, and Glide replaces Rest, so there are still three banks of 8. Plug-ins can't read Live's Scale, so Auto guesses the key from the recent chords, and you can set it by hand to override. After the chord, the header shows the key and three likely next chords. Clicking one plays it. The key guess and the suggestions go in `tools/music/music.ts`, so Chord Name shows them too. Chord Name uses its own Key and Scale for in-key layouts, and guesses the key when the layout is chromatic.
+- **Presets.** About 10 presets in code. They go in a menu in the header and in the host's program list. They leave Key and Hold alone.
+- **Typing values.** Click a knob's number to type a new value, such as `600`, `1.2k`, `-6` or `250 ms`. Enter sets it, Escape cancels.
+
+### Second round (2026-12-05)
+
+- **Key moves to the header**, as a menu next to Keys: Auto (shows its guess, such as "Auto · C major") or a key. It is state saved with the set, not a parameter, so Push doesn't show it. Plug-ins still can't read Live's Scale, so this is the "choose a key, yes or no" toggle.
+- **Presets:** Amber takes Warm Tape's sound (and becomes the defaults), Warm Tape goes, and Rain on Glass becomes Static. 10 presets.
+- **Low cut and High cut** on the output, after the reverb (12 dB per octave). Color moves to bank 2, and bank 3 is Echo time, Feedback, Low cut, High cut.
+- **Proposed, then built in the third round:** a wider palette (found sounds), a better reverb and more mix tools.
+
+### Third round (2026-12-05): for 1.0
+
+- **Key** is two menus, a root and a scale, as Live's Scale shows them. Auto (the default) hides the scale menu. The key lives in the UI's saved settings, not the plugin. `SCALES` in `tools/music/music.ts` is now Live 12's full list, in its order (the web Chords page and Chord Name get it too), and `suggestNext` works in every scale: seven-note scales as before, others with their own in-scale triads, by root motion.
+- **Silent until played, everything:** noise, hiss, crackle and the found sounds follow the drones (a "bed" envelope over the swell time), so with Hold off Amber fades out when you let go. This reverses "noise is fine" from the first round, at the user's request.
+- **Found sounds** (`Source/Found.h`): Scrape, Steps, Melody (a music box from the chord, at the host's tempo), Glass. Each level sets loudness and rate. Distance sets the wall low-pass and the reverb send; Steps and Melody start farther off.
+- **Reverb** (`Source/Space.h`): an 8-line modulated FDN with early reflections and Size, in place of juce::Reverb.
+- **Mix tools:** Drift (seeded per instance), Width (side below 150 Hz always mono), Sync (echo in notes at the host tempo). The sidechain duck was left out: Live's Compressor does it better, and it would have taken Amber past 31 parameters.
+- **Banks:** four, 30 parameters plus Program, under Live's 32. Wow moved to the Found bank.
+- **Presets:** 13, adding Next Room, Echo Chamber and Bowed Metal.
+- **Header:** the preset, Key │ Scale, Tempo (standalone only), the computer keyboard (an icon, with the octave while on) and Settings share one chip style: hover, a keyboard-only focus ring, no press scale. An edited preset shows an amber asterisk. When Sync is on, Echo time dims and shows the synced time.
+
 ## Tasks
 
+- [x] Silent until played; Glide; Key in place of Root and Rest (engine, parameters, render test, README bank list).
+- [x] Type a value by clicking its number.
+- [x] Presets.
+- [x] Key guess and next-chord suggestions in `music.ts`, with tests; show them in Amber (click to play) and Chord Name.
+- [x] Key in the header as state; Amber and Static presets; Low cut and High cut (render test).
+- [x] Key root and scale menus, Live's scales, suggestions in every scale; found sounds, reverb, Drift, Width, Sync, the bed; 13 presets (render tests).
 - [ ] Listen to the default sound, the swells, Hold and the extreme settings.
 - [ ] Check the three Push banks on hardware.
 - [ ] Check the standalone settings panel: choose an output, turn inputs on and off, and pair a Bluetooth device.

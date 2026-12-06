@@ -1,13 +1,27 @@
-// The plugin's UI: Push's three banks of 8 as knobs, a keyboard, and the chord the drones play. The plugin sends
+// The plugin's UI: Push's four banks of 8 as knobs, a keyboard, and the chord the drones play. The plugin sends
 // "params" with each parameter that changed (from here or from host automation) and "drones" with the notes the
 // drones play. Turning a knob sends "begin", "set" and "end", so hosts record it as one gesture.
 // Keys, the keyboard and the settings panel work like Chord Name's (tools/plugins/chord-name/ui/main.ts), and the
-// chord is named with the same code.
-import { NOTE_NAMES, closestChord, nameHeld, noteWithOctave } from '../../../music/music.ts'
+// chord is named with the same code. After the chord come its key and three chords that could follow, from the
+// same code as Chord Name's suggestions. Clicking one plays it.
+import {
+  SCALES,
+  NOTE_NAMES,
+  type Key,
+  type Suggestion,
+  chordOf,
+  closestChord,
+  guessKey,
+  keyName,
+  nameHeld,
+  noteWithOctave,
+  scaleById,
+  suggestNext,
+} from '../../../music/music.ts'
 
 type Param = { id: string; name: string; value: number; text: string; default: number; steps: number }
 type Juce = {
-  initialisationData?: { settings?: unknown[]; standalone?: unknown[] }
+  initialisationData?: { settings?: unknown[]; standalone?: unknown[]; presets?: unknown[] }
   backend: {
     addEventListener: (id: string, fn: (payload: unknown) => void) => unknown
     emitEvent: (id: string, payload: unknown) => void
@@ -22,9 +36,10 @@ declare global {
 // The banks, in the order Push shows them (see createLayout in Source/Amber.cpp). Names, values and ranges come
 // from the plugin. Empty slots stand for the encoders Push leaves unused.
 const BANKS: { title: string; ids: string[] }[] = [
-  { title: 'Mix', ids: ['droneLevel', 'noiseLevel', 'hiss', 'crackle', 'wow', 'echoMix', 'reverbMix', 'output'] },
-  { title: 'Drones', ids: ['droneRoot', 'hold', 'swell', 'rest', 'harmonics', 'detune', 'droneTone', 'noiseTone'] },
-  { title: 'Character', ids: ['noiseColor', 'echoTime', 'echoFeedback'] },
+  { title: 'Mix', ids: ['droneLevel', 'noiseLevel', 'hiss', 'crackle', 'found', 'echoMix', 'reverbMix', 'output'] },
+  { title: 'Sound', ids: ['hold', 'swell', 'glide', 'harmonics', 'detune', 'droneTone', 'noiseTone', 'noiseColor'] },
+  { title: 'Found', ids: ['scrape', 'steps', 'melody', 'glass', 'distance', 'drift', 'wow', 'width'] },
+  { title: 'Space', ids: ['echoTime', 'echoSync', 'echoFeedback', 'size', 'lowCut', 'highCut'] },
 ]
 // On/off parameters, shown as a button.
 const SWITCHES = new Set(['hold'])
@@ -51,10 +66,22 @@ const panelEl = element('panel', HTMLElement)
 const closeSettingsEl = element('close-settings', HTMLButtonElement)
 const panelBodyEl = element('panel-body', HTMLElement)
 const outputEl = element('output', HTMLSelectElement)
+const tempoEl = element('tempo', HTMLInputElement)
+const tempoPickEl = element('tempo-pick', HTMLElement)
+const STANDALONE = window.__JUCE__?.initialisationData?.standalone?.[0] === true
 const inputsEl = element('inputs', HTMLElement)
 const bluetoothEl = element('bluetooth', HTMLElement)
 const bluetoothSectionEl = element('bluetooth-section', HTMLElement)
 const pairEl = element('pair', HTMLButtonElement)
+const presetEl = element('preset', HTMLSelectElement)
+const presetShownEl = element('preset-shown', HTMLElement)
+const keyRootEl = element('key-root', HTMLSelectElement)
+const keyScaleEl = element('key-scale', HTMLSelectElement)
+const keyRootShownEl = element('key-root-shown', HTMLElement)
+const keyScaleShownEl = element('key-scale-shown', HTMLElement)
+const keyScalePickEl = element('key-scale-pick', HTMLElement)
+const keySplitEl = element('key-split', HTMLElement)
+const nextEl = element('next', HTMLElement)
 
 const SVG = 'http://www.w3.org/2000/svg'
 function svg(name: string, attributes: Record<string, string | number>) {
@@ -138,6 +165,7 @@ function knob(id: string): HTMLElement {
   slider.addEventListener('pointerup', stop)
   slider.addEventListener('pointercancel', stop)
   slider.addEventListener('dblclick', () => k.param && setParam(id, k.param.default))
+  value.addEventListener('click', () => editValue(id, k))
   slider.addEventListener('keydown', (event) => {
     if (!k.param) return
     const step = k.param.steps > 1 && k.param.steps < 1000 ? 1 / (k.param.steps - 1) : 0.01
@@ -153,6 +181,36 @@ function knob(id: string): HTMLElement {
     setParam(id, k.param.value + change)
   })
   return cell
+}
+
+// Continuous parameters take a typed value: click the number, type, and press Enter. The plugin reads it in the
+// parameter's units, so "1.2k" is 1200 Hz and "250 ms" works for seconds. Escape, or clicking away with nothing
+// changed, keeps the old value. Stepped ones (Key, Hold) don't: they have few values to choose from.
+const isContinuous = (param?: Param) => param !== undefined && (param.steps <= 1 || param.steps > 1000)
+
+function editValue(id: string, k: Knob) {
+  if (!isContinuous(k.param) || k.value.querySelector('input')) return
+  const before = k.param?.text ?? ''
+  const input = Object.assign(document.createElement('input'), { type: 'text', value: before, className: 'value-input', spellcheck: false })
+  input.setAttribute('aria-label', `${k.name.textContent ?? id} value`)
+  releaseTyped()
+  k.value.replaceChildren(input)
+  input.select()
+  let done = false
+  const finish = (commit: boolean) => {
+    if (done) return
+    done = true
+    const text = input.value.trim()
+    k.value.textContent = k.param?.text ?? before
+    if (commit && text !== '' && text !== before) send('text', { id, text })
+    k.el.focus()
+  }
+  input.addEventListener('keydown', (event) => {
+    event.stopPropagation()
+    if (event.key === 'Enter') finish(true)
+    else if (event.key === 'Escape') finish(false)
+  })
+  input.addEventListener('blur', () => finish(true))
 }
 
 function paint(k: Knob, value: number) {
@@ -183,7 +241,8 @@ backend?.addEventListener('params', (payload) => {
     if (!k) continue
     k.param = param
     k.name.textContent = param.name
-    k.value.textContent = param.text
+    k.value.classList.toggle('editable', isContinuous(param))
+    if (!k.value.querySelector('input')) k.value.textContent = param.text
     if (SWITCHES.has(param.id)) {
       k.el.setAttribute('aria-pressed', String(param.value >= 0.5))
       continue
@@ -193,11 +252,34 @@ backend?.addEventListener('params', (payload) => {
     // Don't move a knob under the pointer; the value it sent is already the newest.
     if (!k.dragging) paint(k, param.value)
   }
+  showSync()
+  showNext()
+})
+
+// Sync: with a note value chosen, the echo follows the tempo (the host's, or in the standalone app, its Tempo
+// setting), so Echo time dims and shows the time Sync sets. The beats match syncBeats in Source/Engine.h.
+const SYNC_BEATS = [0.25, 0.375, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2]
+let tempo = 120
+
+function showSync() {
+  const time = knobs.get('echoTime')
+  const sync = knobs.get('echoSync')?.param
+  if (!time?.param || !sync) return
+  const beats = SYNC_BEATS[Math.round(sync.value * SYNC_BEATS.length) - 1]
+  time.el.closest('.knob')?.classList.toggle('synced', beats !== undefined)
+  if (time.value.querySelector('input')) return
+  time.value.textContent = beats === undefined ? time.param.text : `${Math.round(Math.min(2000, (beats * 60000) / tempo))} ms`
+  time.value.title = beats === undefined ? '' : `Set by Sync at ${Math.round(tempo)} BPM`
+}
+
+backend?.addEventListener('tempo', (payload) => {
+  if (typeof payload !== 'number' || payload <= 0) return
+  tempo = payload
+  showSync()
 })
 
 // The keyboard: Chord Name's drawing (tools/plugins/chord-name/ui/main.ts), all 128 notes in one group, slid so
-// the part that matters sits in the 396 × 46 view. The drones' notes light: softly while they rest, fully while
-// notes are held. The lowest gets a dot. Clicking a key plays it, like a key on the computer keyboard.
+// the part that matters sits in the 396 × 46 view. The drones' notes light, and the lowest gets a dot. Clicking a key plays it, like a key on the computer keyboard.
 const VIEW_WIDTH = 396
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10])
 const keyWidth = VIEW_WIDTH / 21
@@ -254,7 +336,6 @@ function showPiano() {
   viewX = Math.min(Math.max(viewX, VIEW_WIDTH / 2), fullWidth - VIEW_WIDTH / 2)
   pianoEl.classList.toggle('at-low', viewX <= VIEW_WIDTH / 2)
   pianoEl.classList.toggle('at-high', viewX >= fullWidth - VIEW_WIDTH / 2)
-  pianoEl.classList.toggle('resting', !drones.held)
   pianoGroup.style.transform = `translateX(${VIEW_WIDTH / 2 - viewX}px)`
   const lit = new Set(notes)
   for (const [note, { key, mark }] of pianoKeys) {
@@ -310,10 +391,125 @@ function showName(notes: number[]) {
   }
 }
 
+// The chords the drones have played, oldest first, for guessing the key. A chord joins when it differs from the
+// last one; notes that make no chord don't join.
+const history: number[][] = []
+const pitchClasses = (notes: number[]) => [...new Set(notes.map((m) => m % 12))].sort((a, b) => a - b).join()
+
+function remember(notes: number[]) {
+  if (notes.length < 3 || !chordOf(notes)) return
+  if (history.length > 0 && pitchClasses(history.at(-1) ?? []) === pitchClasses(notes)) return
+  history.push(notes)
+  if (history.length > 8) history.shift()
+}
+
+// The key: the root and scale chosen in the header, as Live's Scale menus list them, or with the root on Auto,
+// a guess from the recent chords. Plug-ins can't read Live's Scale, so Auto is the default, and the scale menu
+// hides while it is on. The choice is saved with the UI's settings.
+const ROOT_NAMES = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B']
+const autoOption = new Option('Auto', 'auto')
+keyRootEl.replaceChildren(autoOption, ...ROOT_NAMES.map((name, pc) => new Option(name, String(pc))))
+keyScaleEl.replaceChildren(...SCALES.map((scale) => new Option(scale.name, scale.id)))
+
+function currentKey(): { key: Key | null; auto: boolean } {
+  if (settings.root === null) return { key: guessKey(history), auto: true }
+  return { key: { tonic: settings.root, scale: scaleById(settings.scale) }, auto: false }
+}
+
+function showKey() {
+  const { key, auto } = currentKey()
+  autoOption.textContent = auto && key ? `Auto · ${keyName(key)}` : 'Auto'
+  keyRootEl.value = settings.root === null ? 'auto' : String(settings.root)
+  keyScaleEl.value = settings.scale
+  keyScalePickEl.hidden = auto
+  keySplitEl.classList.toggle('single', auto)
+  // The faces show the selects' choices (see .pick in index.html).
+  keyRootShownEl.textContent = keyRootEl.selectedOptions[0]?.textContent ?? ''
+  keyScaleShownEl.textContent = keyScaleEl.selectedOptions[0]?.textContent ?? ''
+}
+
+for (const select of [keyRootEl, keyScaleEl]) {
+  select.addEventListener('change', () => {
+    const root = keyRootEl.value === 'auto' ? null : Number(keyRootEl.value)
+    // Leaving Auto keeps the scale it guessed, so Auto · F major then F reads F major.
+    const guessed = settings.root === null && select === keyRootEl ? currentKey().key : null
+    save({ ...settings, root, scale: guessed ? guessed.scale.id : keyScaleEl.value })
+    // Keys go back to playing notes, not to the menu's type-ahead.
+    select.blur()
+    showNext()
+  })
+}
+
+// Chords that could follow: from the chord playing, or with the drones silent, the last one played. Pressing
+// one plays it until you let go, so with Hold on the drones keep it. The buttons stay put while one is pressed,
+// though the chord it plays changes them, so the press ends on the button it started on. A press lasts at least
+// MIN_PRESS ms: the audio thread reads the notes once per block, so a quicker click could come and go unheard.
+const MIN_PRESS = 150
+const suggested = new Set<number>()
+let pressedAt = 0
+let shownNext = ''
+
+function releaseSuggested() {
+  if (suggested.size === 0) return
+  const wait = pressedAt + MIN_PRESS - performance.now()
+  if (wait > 0) {
+    setTimeout(releaseSuggested, wait)
+    return
+  }
+  suggested.clear()
+  sendTyped()
+  showNext()
+}
+window.addEventListener('pointerup', releaseSuggested)
+window.addEventListener('pointercancel', releaseSuggested)
+window.addEventListener('blur', releaseSuggested)
+
+function showNext() {
+  if (suggested.size > 0) return
+  const { key, auto } = currentKey()
+  const from = drones.held && drones.notes.length > 0 ? drones.notes : (history.at(-1) ?? [])
+  const next: Suggestion[] = key ? suggestNext(from, key) : []
+  const shown = JSON.stringify([key && keyName(key), auto, next])
+  if (shown === shownNext) return
+  shownNext = shown
+  nextEl.parentElement?.toggleAttribute('hidden', next.length === 0)
+  showKey()
+  nextEl.replaceChildren(
+    ...next.map((suggestion) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'chord' })
+      button.append(...(chordNameParts(suggestion.name) ?? [suggestion.name]), Object.assign(document.createElement('span'), { className: 'numeral', textContent: suggestion.numeral }))
+      button.title = `Play ${suggestion.name} (${suggestion.notes.map(noteWithOctave).join(' ')})`
+      const press = () => {
+        releaseTyped()
+        suggested.clear()
+        for (const note of suggestion.notes) suggested.add(note)
+        pressedAt = performance.now()
+        sendTyped()
+      }
+      button.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return
+        press()
+      })
+      button.addEventListener('keydown', (event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+          event.preventDefault()
+          event.stopPropagation()
+          press()
+        }
+      })
+      button.addEventListener('keyup', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') releaseSuggested()
+      })
+      return button
+    }),
+  )
+}
+
 // The drones' notes, lowest first, and whether notes are held. The lowest note's chip is marked, as the bass.
 backend?.addEventListener('drones', (payload) => {
   const { notes, held } = payload as { notes: number[]; held: boolean }
   drones = { notes: [...notes].sort((a, b) => a - b), held }
+  if (held) remember(drones.notes)
   document.body.classList.toggle('held', held)
   statusEl.textContent = held ? 'Holding' : 'Resting'
   showName(drones.notes)
@@ -321,6 +517,7 @@ backend?.addEventListener('drones', (payload) => {
     ...drones.notes.map((m, i) => Object.assign(document.createElement('li'), { textContent: noteWithOctave(m), className: i === 0 ? 'bass' : '' })),
   )
   showPiano()
+  showNext()
 })
 
 // Keys: the computer keyboard, as in Live. The middle row plays white keys from C, the row above plays black
@@ -333,8 +530,10 @@ const KEY_NOTES: Record<string, number> = {
 const KEYS_LOW = 60
 const KEYS_TOP = 108
 
-type Settings = { keys: boolean; octave: number }
-const DEFAULTS: Settings = { keys: true, octave: KEYS_LOW }
+// Keys and its octave, the key (a root pitch class, or null for Auto, and a scale's id), and the standalone
+// app's tempo, which a host's tempo replaces.
+type Settings = { keys: boolean; octave: number; root: number | null; scale: string; tempo: number }
+const DEFAULTS: Settings = { keys: true, octave: KEYS_LOW, root: null, scale: 'major', tempo: 120 }
 
 // The plugin sends back the JSON text that the UI last saved, or nothing.
 function readSettings(saved: unknown): Settings {
@@ -352,6 +551,9 @@ function readSettings(saved: unknown): Settings {
       'octave' in parsed && typeof parsed.octave === 'number' && parsed.octave % 12 === 0 && parsed.octave >= 0 && parsed.octave <= KEYS_TOP
         ? parsed.octave
         : DEFAULTS.octave,
+    root: 'root' in parsed && typeof parsed.root === 'number' && Number.isInteger(parsed.root) && parsed.root >= 0 && parsed.root < 12 ? parsed.root : null,
+    scale: 'scale' in parsed && SCALES.some((x) => x.id === parsed.scale) ? String(parsed.scale) : DEFAULTS.scale,
+    tempo: 'tempo' in parsed && typeof parsed.tempo === 'number' && parsed.tempo >= 40 && parsed.tempo <= 240 ? parsed.tempo : DEFAULTS.tempo,
   }
 }
 
@@ -360,16 +562,18 @@ let settings = readSettings(window.__JUCE__?.initialisationData?.settings?.[0])
 const typed = new Map<string, number>()
 
 function sendTyped() {
-  send('keys', [...new Set([...typed.values(), ...clicked])])
+  send('keys', [...new Set([...typed.values(), ...clicked, ...suggested])])
 }
 
 function showSettings() {
+  if (document.activeElement !== tempoEl) tempoEl.value = String(settings.tempo)
   keysEl.setAttribute('aria-pressed', String(settings.keys))
   octaveEl.textContent = noteWithOctave(settings.octave)
+  showKey()
   showPiano()
   hintEl.innerHTML = settings.keys
-    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave &nbsp;·&nbsp; Drag a knob, double-click to reset'
-    : 'Play from any MIDI device, or turn on Keys &nbsp;·&nbsp; Drag a knob, double-click to reset'
+    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave &nbsp;·&nbsp; Drag a knob, or click its value to type'
+    : 'Play from any MIDI device, or the computer keyboard (top right) &nbsp;·&nbsp; Drag a knob, or click its value to type'
 }
 
 function save(next: Settings) {
@@ -395,7 +599,7 @@ window.addEventListener('keydown', (event) => {
   // stay on. Command lets go of them all.
   if (event.metaKey) releaseTyped()
   if (!settings.keys || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
-  if (event.target instanceof HTMLSelectElement || !panelEl.hidden) return
+  if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement || !panelEl.hidden) return
   const offset = KEY_NOTES[event.code]
   if (offset !== undefined) {
     typed.set(event.code, settings.octave + offset)
@@ -463,6 +667,22 @@ function showOutput(output: Output) {
   outputEl.disabled = names.length === 0
 }
 outputEl.addEventListener('change', () => send('output', outputEl.value))
+tempoEl.addEventListener('change', () => {
+  const bpm = Math.round(Number(tempoEl.value))
+  const tempo = Number.isFinite(bpm) ? Math.min(240, Math.max(40, bpm)) : settings.tempo
+  tempoEl.value = String(tempo)
+  save({ ...settings, tempo })
+  send('tempo', tempo)
+})
+tempoEl.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') tempoEl.blur()
+  if (event.key === 'Escape') {
+    tempoEl.value = String(settings.tempo)
+    tempoEl.blur()
+  }
+})
+tempoEl.addEventListener('focus', () => tempoEl.select())
+tempoPickEl.hidden = !STANDALONE
 
 function showInputs(inputs: Input[]) {
   const key = JSON.stringify(inputs)
@@ -530,7 +750,7 @@ const setPanel = (open: boolean) => {
   openSettingsEl.setAttribute('aria-expanded', String(open))
   ;(open ? closeSettingsEl : openSettingsEl).focus()
 }
-openSettingsEl.toggleAttribute('hidden', window.__JUCE__?.initialisationData?.standalone?.[0] !== true)
+openSettingsEl.toggleAttribute('hidden', !STANDALONE)
 openSettingsEl.addEventListener('click', () => setPanel(true))
 closeSettingsEl.addEventListener('click', () => setPanel(false))
 // Settings… in the macOS app menu (Cmd+,).
@@ -539,7 +759,60 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'Escape' && !panelEl.hidden) setPanel(false)
 })
 
+// The presets: a menu in the header, which the host's program list matches. The plugin sends the preset in use
+// and whether the sound has changed since. Then the menu says "edited", and choosing the preset again goes
+// back to it.
+const presetNames = (window.__JUCE__?.initialisationData?.presets?.[0] ?? []) as unknown
+const PRESETS = Array.isArray(presetNames) ? presetNames.filter((n): n is string => typeof n === 'string') : []
+// The "edited" option only labels the menu: it is hidden and disabled, so type-ahead can't choose it either.
+const editedOption = Object.assign(new Option('', 'edited'), { hidden: true, disabled: true })
+presetEl.replaceChildren(...PRESETS.map((name, i) => new Option(name, String(i))), editedOption)
+let preset = { index: 0, edited: false }
+const showPreset = () => {
+  editedOption.textContent = `${PRESETS[preset.index] ?? 'Preset'} (edited)`
+  presetEl.value = preset.edited ? 'edited' : String(preset.index)
+  presetShownEl.replaceChildren(
+    PRESETS[preset.index] ?? 'Preset',
+    // Edited: an amber asterisk after the name, the usual mark for changes. (A dot would read as the status
+    // light.) The hidden menu option still says "(edited)" for screen readers.
+    ...(preset.edited ? [Object.assign(document.createElement('span'), { className: 'edited', title: 'Edited', textContent: '*' })] : []),
+  )
+}
+presetEl.addEventListener('change', () => {
+  if (presetEl.value === 'edited') showPreset()
+  else send('preset', Number(presetEl.value))
+  // Keys go back to playing notes, not to the menu's type-ahead.
+  presetEl.blur()
+})
+backend?.addEventListener('preset', (payload) => {
+  const { index, edited } = payload as { index: number; edited: boolean }
+  preset = { index, edited }
+  showPreset()
+})
+
+// The header's menus (.pick in index.html). Opened with the pointer, they show no focus ring. After a choice,
+// focus goes back to the page, so Keys play notes, and the hover look waits for the pointer to leave: WebKit
+// doesn't update :hover after a native menu closes until the mouse moves on and off.
+for (const pick of document.querySelectorAll<HTMLElement>('.pick')) {
+  const select = pick.querySelector('select')
+  if (!select) continue
+  select.addEventListener('pointerdown', () => pick.classList.add('pointer'))
+  select.addEventListener('keydown', () => pick.classList.remove('pointer'))
+  const done = () => {
+    pick.classList.add('quiet')
+    select.blur()
+  }
+  select.addEventListener('change', done)
+  select.addEventListener('blur', () => pick.classList.remove('pointer'))
+  pick.addEventListener('pointerleave', () => pick.classList.remove('quiet'))
+}
+
+// The standalone app's tempo goes to the plugin when the page loads. In a host it changes nothing.
+if (STANDALONE) send('tempo', settings.tempo)
+
 drawPiano()
 showSettings()
+showNext()
+showPreset()
 
 send('ready', null)
