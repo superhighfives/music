@@ -1,0 +1,21 @@
+---
+title: "Pumping as an effect"
+---
+
+<p>Push the same ducking much harder and it stops hiding and starts breathing. Pads and chords swell back after every kick, and the whole song moves in time. It's the sound of French house and a lot of pop, and in ambient music it can make a still pad feel like it's breathing.</p>
+<Sheet head="Compressor on the pad or music bus" sub="Sidechain from the kick">
+  <Row>
+    <Cell l="Ratio" num tone="lit">∞:1</Cell>
+    <Cell l="Attack" num>0.1 ms</Cell>
+    <Cell l="Release" num>About a quarter: <V k="quarter" /></Cell>
+    <Cell l="Reduction" num>8–15 dB</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Go deeper and slower.</b> Push the reduction past 8 dB and lengthen release towards a quarter note, <V k="quarter" />, so the pad swells all the way back just before the next kick.</div></li>
+  <li><div><b>Use a ghost kick.</b> Make a MIDI track with a kick in Simpler playing four-on-the-floor, and pull its fader all the way down. Key the Compressor from it with Post FX. Now the pump keeps going when the real drums drop out, and you can program it differently from the drums.</div></li>
+  <li><div><b>Draw the shape instead.</b> For an exact, repeatable curve, put Utility on the pad and map the Shaper Max for Live device to its Gain: click Shaper's map button, then Utility's Gain. Switch Rate from Hz to the note icon and choose a quarter. Draw a dip at the start and a slow ramp back. Start Depth low, around 20%, and raise it while watching the meter: Gain reaches +35 dB, so full depth can push the pad far louder, not just duck it.</div></li>
+  <li><div><b>Automate the amount.</b> Less pump in the verse, more in the chorus. It's one of the contrast levers in Contrast, applied to movement.</div></li>
+</Steps>
+<Note label="Pump the reverb, not just the pad:">Put the Compressor on the reverb return instead. The dry pad stays steady and the space around it breathes.</Note>
+<Task>Pump a pad from a ghost kick. Make three versions: a gentle breath at 4 dB, a full pump at 12 dB, and a drawn shape with Shaper. Pick one for the chorus and one for the verse.</Task>

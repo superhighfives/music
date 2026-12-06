@@ -147,15 +147,45 @@ export const THEMES: Theme[] = [
     "keyBox": false
   },
   {
+    "id": "composition",
+    "name": "Composition",
+    "blurb": "What makes a song: one idea at its center, the parts that carry it, the form around it, and how to bend that form on purpose.",
+    "lessons": [
+      {
+        "id": "song",
+        "title": "What makes a song"
+      },
+      {
+        "id": "parts",
+        "title": "The parts: drums, bass, chords, lead"
+      },
+      {
+        "id": "form",
+        "title": "Form: verse, chorus, bridge"
+      },
+      {
+        "id": "contrast",
+        "title": "Contrast: what changes between sections"
+      },
+      {
+        "id": "play",
+        "title": "Bending the form"
+      },
+      {
+        "id": "finish",
+        "title": "Finishing: from loop to song"
+      }
+    ],
+    "planned": [],
+    "keyBox": false
+  },
+  {
     "id": "songs",
     "name": "Songwriting & arrangement",
     "blurb": "Pop structure, contrast between sections, and keeping energy moving over time.",
     "planned": [
-      "Pop song structure: verse, pre, chorus, bridge",
-      "Contrast: what changes between sections",
       "Builds and drops without drums",
       "Writing toplines over loops",
-      "Finishing: from loop to song",
       "Voice leading for pads and vocoders",
       "Pop hooks: rhythm first, then pitch"
     ],
@@ -258,6 +288,35 @@ export const THEMES: Theme[] = [
         "title": "Recipes for Saturn 2 and Timeless 3"
       }
     ],
+    "keyBox": false
+  },
+  {
+    "id": "sidechain",
+    "name": "Sidechaining",
+    "blurb": "Letting one sound move another: ducking the bass under the kick, pumping pads, carving room for the vocal, and keyed gates.",
+    "lessons": [
+      {
+        "id": "what",
+        "title": "What a sidechain is"
+      },
+      {
+        "id": "duck",
+        "title": "Ducking the bass under the kick"
+      },
+      {
+        "id": "pump",
+        "title": "Pumping as an effect"
+      },
+      {
+        "id": "carve",
+        "title": "Carving space for the vocal"
+      },
+      {
+        "id": "gate",
+        "title": "Gates and keyed rhythms"
+      }
+    ],
+    "planned": [],
     "keyBox": false
   }
 ]

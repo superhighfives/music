@@ -1,0 +1,28 @@
+---
+title: "Ducking the bass under the kick"
+---
+
+<p>Kick and bass live in the same octave. When they hit together, they add up into one boomy, blurry note, and the master meter jumps. Ducking the bass for a moment on each kick lets both be heard, and the low end gets tighter without getting quieter.</p>
+<DuckChart />
+<Sheet head="Compressor on the bass" sub="Sidechain from the kick, Post FX">
+  <Row>
+    <Cell l="Ratio" num tone="lit">4:1</Cell>
+    <Cell l="Attack" num>0.1–1 ms</Cell>
+    <Cell l="Release" num>About an eighth: <V k="eighth" /></Cell>
+    <Cell l="Reduction" num>3–6 dB</Cell>
+  </Row>
+  <Row>
+    <Cell l="Sidechain EQ" num span={2}>Low-pass around 150 Hz</Cell>
+    <Cell l="Knee" num>Soft</Cell>
+    <Cell l="Look Ahead" num>1 ms</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Put Compressor last on the bass.</b> After its EQ and saturation, so it's ducking the bass as you'll hear it.</div></li>
+  <li><div><b>Key it from the kick alone.</b> Audio From: the kick's own track or its Drum Rack chain, not the whole drum group, or the snare and hats will duck the bass too.</div></li>
+  <li><div><b>Filter the key.</b> Turn on the sidechain EQ with a low-pass around 150 Hz so only the body of the kick triggers it, not its click.</div></li>
+  <li><div><b>Set attack fast and release to the tempo.</b> Start release near an eighth note at your tempo, <V k="eighth" />. Shorten it until the bass is back at full level before the next kick, as in the chart above.</div></li>
+  <li><div><b>Listen on small speakers.</b> On a phone or laptop the effect is clearest: the kick should poke through the bass without either one disappearing.</div></li>
+</Steps>
+<Note label="Less than you think:">3–6 dB is enough to clear the low end. If you can hear the bass pumping and didn't mean to, raise the threshold or shorten the release.</Note>
+<Task>Loop a bar where kick and bass hit together. Watch the master peak with and without the sidechain at matched loudness. Note how much headroom you got back, in dB.</Task>

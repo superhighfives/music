@@ -33,7 +33,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
           'Put Utility first on every track and gain-stage a whole set before you mix.',
           'Split a reference track into stems, then solo its drums and bass to hear how they share the low end.',
         ],
-        lessons: ['sound.gain', 'sound.listen', 'scapes.map', 'songs.vignette'],
+        lessons: ['sound.gain', 'sound.listen', 'scapes.map', 'composition.form', 'sidechain.what', 'songs.vignette'],
       },
       {
         name: 'Ableton Move',

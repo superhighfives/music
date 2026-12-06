@@ -1,0 +1,25 @@
+---
+title: "Gates and keyed rhythms"
+---
+
+<p>A gate is the opposite of a ducker. It stays shut until the key opens it. Keyed from another track, a gate chops a held pad into the rhythm of a hi-hat, or lets a burst of noise through only when the snare hits. Rhythm borrowed from one part becomes texture in another.</p>
+<Sheet head="Gate on the pad" sub="Sidechain from a hat or rhythm track">
+  <Row>
+    <Cell l="Threshold" num tone="lit">Just below the key's hits</Cell>
+    <Cell l="Attack" num>0.5–2 ms</Cell>
+    <Cell l="Hold" num>10–40 ms</Cell>
+    <Cell l="Release" num>40–120 ms</Cell>
+  </Row>
+  <Row>
+    <Cell l="Floor" num span={2}>−20 dB for a softer chop, −inf for silence</Cell>
+    <Cell l="Return" num span={2}>A few dB, so it doesn't chatter</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Make a key track.</b> A MIDI track with a short click or hat playing the rhythm you want, fader all the way down. Key the Gate from it with Post FX, just like the ghost kick in Pumping.</div></li>
+  <li><div><b>Chop a pad.</b> Put Gate on a held pad and play sixteenths on the key track. Change the pattern and the pad changes with it, without touching a note.</div></li>
+  <li><div><b>Shape each chop.</b> Short hold and release for a stuttering trance gate; longer for something that breathes. Raise Floor so the pad never fully disappears.</div></li>
+  <li><div><b>Glue noise to the snare.</b> Put a bed of noise or a field recording on its own track with Gate keyed from the snare. The texture plays only with each hit, a snare made partly of the room.</div></li>
+</Steps>
+<Note label="Keyed filters:">Auto Filter has a sidechain too. Keyed from the kick, its envelope opens the filter on each hit: a pad that brightens in time instead of ducking.</Note>
+<Task>Gate a pad from a key track and write two different rhythms for it, one for the verse and one for the chorus. Then gate a texture from your snare and sit it under the real one.</Task>

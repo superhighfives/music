@@ -218,3 +218,120 @@ export function Rack() {
     </div>
   );
 }
+
+/** A 64-bar pop form: each section's length, with the energy it carries drawn over the top. */
+export function SongForm() {
+  const X0 = 20;
+  const W = 740;
+  const B = 64;
+  const bx = (b: number) => X0 + (b / B) * W;
+  const sections: [string, number, number, "lit" | "cool" | ""][] = [
+    ["INTRO", 4, 2, ""],
+    ["VERSE", 8, 3, "cool"],
+    ["PRE", 4, 5, "cool"],
+    ["CHORUS", 8, 8, "lit"],
+    ["VERSE", 8, 4, "cool"],
+    ["PRE", 4, 6, "cool"],
+    ["CHORUS", 8, 9, "lit"],
+    ["BRIDGE", 8, 3, ""],
+    ["CHORUS", 8, 10, "lit"],
+    ["OUTRO", 4, 2, ""],
+  ];
+  const ey = (e: number) => 130 - e * 10;
+  let at = 0;
+  const placed = sections.map(([name, len, energy, tone]) => {
+    const start = at;
+    at += len;
+    return { name, start, len, energy, tone };
+  });
+  const line = placed.map((s) => `${bx(s.start)},${ey(s.energy)} ${bx(s.start + s.len)},${ey(s.energy)}`).join(" ");
+  return (
+    <figure>
+      <svg viewBox="0 0 780 230" role="img" aria-labelledby="formT">
+        <title id="formT">A 64-bar song: intro, verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, last chorus and outro, with energy rising into each chorus and dropping at the bridge</title>
+        <text className="t2" x={X0} y={16}>ENERGY</text>
+        <polyline className="sc" points={line} />
+        {placed.map((s) => (
+          <g>
+            <rect className={s.tone ? `node ${s.tone}` : "node"} x={bx(s.start) + 1} y={146} width={bx(s.start + s.len) - bx(s.start) - 2} height={44} rx={4} />
+            <text className="t2" x={bx(s.start) + 6} y={172}>
+              {s.name}
+            </text>
+          </g>
+        ))}
+        {[0, 16, 32, 48, 64].map((b) => (
+          <text className="t2" x={bx(b)} y={214} textAnchor={b === 0 ? "start" : b === 64 ? "end" : "middle"}>
+            BAR {b + (b === 64 ? 0 : 1)}
+          </text>
+        ))}
+      </svg>
+      <figcaption>Each chorus lands a little higher than the last. The bridge is the breath before the final one.</figcaption>
+    </figure>
+  );
+}
+
+/** The kick feeds the bass track's Compressor as its sidechain, so the kick decides when the bass turns down. */
+export function SidechainFlow() {
+  return (
+    <figure>
+      <svg viewBox="0 0 780 200" role="img" aria-labelledby="scT">
+        <title id="scT">The kick plays to the master and also feeds the sidechain input of a Compressor on the bass track; the bass plays through that Compressor to the master</title>
+        <Arrows />
+        <Node x={20} y={20} w={190} h={58} tone="lit" kicker="DRUMS · TRACK" label="Kick" />
+        <Node x={20} y={120} w={190} h={58} tone="cool" kicker="BASS · TRACK" label="Bass synth" />
+        <Node x={300} y={120} w={210} h={58} kicker="ON THE BASS TRACK" label="Compressor · Sidechain on" />
+        <Node x={600} y={70} w={160} h={58} kicker="OUT" label="Master" />
+        <path className="w" d="M210,149H296" markerEnd="url(#a)" />
+        <path className="w" d="M210,49C420,49 520,80 596,92" markerEnd="url(#a)" />
+        <path className="w" d="M510,149C550,149 570,120 596,108" markerEnd="url(#a)" />
+        <path className="sc" d="M140,78C150,104 300,90 360,118" markerEnd="url(#al)" />
+        <text className="t2" x={384} y={104}>SIDECHAIN FROM KICK</text>
+      </svg>
+      <figcaption>The bass is the audio being compressed. The kick only tells the compressor when to act; it never passes through it.</figcaption>
+    </figure>
+  );
+}
+
+/** Two bars of four-on-the-floor kicks and the bass level ducking under each, timed at the current tempo. */
+export function DuckChart({ settings }: { settings: Settings }) {
+  const X0 = 70;
+  const W = 680;
+  const beats = 8;
+  const bx = (b: number) => X0 + (b / beats) * W;
+  const top = 60;
+  const floor = 130;
+  const beatMs = 60000 / settings.bpm;
+  const releaseBeats = Math.min(0.85, 180 / beatMs);
+  const curve = Array.from({ length: beats }, (_, i) => {
+    const a = bx(i);
+    const r = bx(i + releaseBeats);
+    return `L${a + 2},${floor} C${a + (r - a) * 0.35},${floor} ${a + (r - a) * 0.55},${top} ${r},${top} L${bx(i + 1)},${top}`;
+  }).join(" ");
+  return (
+    <figure>
+      <svg viewBox="0 0 780 220" role="img" aria-labelledby="duckT">
+        <title id="duckT">Two bars of kicks on every beat; the bass level drops on each kick and recovers before the next</title>
+        <text className="t1" x={10} y={40}>Kick</text>
+        {Array.from({ length: beats }, (_, i) => (
+          <rect className="lane-drm" x={bx(i) + 1} y={26} width={14} height={18} rx={3} />
+        ))}
+        <text className="t1" x={10} y={100}>Bass</text>
+        <path className="w" d={`M${X0},${top} ${curve}`} style={{ strokeWidth: 2, stroke: "var(--cool)" }} />
+        {Array.from({ length: beats + 1 }, (_, i) => (
+          <g>
+            <line className="gl" x1={bx(i)} y1={150} x2={bx(i)} y2={160} />
+            {i < beats && (
+              <text className="t2" x={bx(i)} y={180}>
+                {i % 4 === 0 ? `BAR ${i / 4 + 1}` : `BEAT ${(i % 4) + 1}`}
+              </text>
+            )}
+          </g>
+        ))}
+        <text className="t2" x={X0} y={206}>
+          ONE BEAT = {Math.round(beatMs)} MS AT {settings.bpm} BPM
+        </text>
+      </svg>
+      <figcaption>The bass dips the moment each kick hits and is back to full level before the next one. That recovery is the release.</figcaption>
+    </figure>
+  );
+}
