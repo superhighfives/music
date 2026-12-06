@@ -237,6 +237,54 @@
         border-color: color-mix(in oklch, var(--lit) 45%, transparent);
       }
 
+      /* The key, then chords that could follow: "C major AUTO next F IV G V Am vi". */
+      #next {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 4px 0 0;
+        font: 500 10.5px/1 var(--mono);
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: clip;
+      }
+      #next .auto {
+        padding: 1px 4px;
+        border-radius: 3px;
+        border: 1px solid var(--line);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      #next .then {
+        margin-inline: 4px 1px;
+        color: var(--faint);
+      }
+      #next .chord {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--cell);
+        font: 600 12px/1 var(--sans);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      #next .chord .quality {
+        color: var(--lit);
+        font-weight: 500;
+      }
+      #next .chord .bass {
+        color: var(--muted);
+      }
+      #next .chord .numeral {
+        font: 500 9.5px/1 var(--mono);
+        color: var(--faint);
+      }
+
       /* One octave. Held pitch classes light up, and the bass note gets a dot. */
       #piano {
         position: relative;
@@ -500,6 +548,7 @@
       <p class="label"><i class="dot"></i>Playing</p>
       <h1 id="name" class="empty">Play a few notes</h1>
       <ul id="notes"></ul>
+      <p id="next" hidden></p>
     </main>
     <svg id="piano" viewBox="0 0 396 46" aria-hidden="true"></svg>
     <footer>

@@ -5,24 +5,44 @@ export const ROWS = 4
 
 export type Scale = { id: string; name: string; intervals: number[] }
 
-// Interval sets from standard theory. Move's manual does not list its scale menu,
-// so this list may not match the device's names or order.
+// Live 12's Scale menu, in its order and with its names, so a key chosen here matches one chosen in Live.
+// Move shares Live's scales.
 export const SCALES: Scale[] = [
   { id: 'major', name: 'Major', intervals: [0, 2, 4, 5, 7, 9, 11] },
   { id: 'minor', name: 'Minor', intervals: [0, 2, 3, 5, 7, 8, 10] },
   { id: 'dorian', name: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10] },
-  { id: 'phrygian', name: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10] },
-  { id: 'lydian', name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11] },
   { id: 'mixolydian', name: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10] },
+  { id: 'lydian', name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11] },
+  { id: 'phrygian', name: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10] },
   { id: 'locrian', name: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10] },
-  { id: 'harmonic-minor', name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11] },
-  { id: 'melodic-minor', name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11] },
-  { id: 'major-pentatonic', name: 'Major Pentatonic', intervals: [0, 2, 4, 7, 9] },
-  { id: 'minor-pentatonic', name: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10] },
-  { id: 'minor-blues', name: 'Minor Blues', intervals: [0, 3, 5, 6, 7, 10] },
   { id: 'whole-tone', name: 'Whole Tone', intervals: [0, 2, 4, 6, 8, 10] },
-  { id: 'half-whole-dim', name: 'Half-Whole Diminished', intervals: [0, 1, 3, 4, 6, 7, 9, 10] },
-  { id: 'whole-half-dim', name: 'Whole-Half Diminished', intervals: [0, 2, 3, 5, 6, 8, 9, 11] },
+  { id: 'half-whole-dim', name: 'Half-whole Dim.', intervals: [0, 1, 3, 4, 6, 7, 9, 10] },
+  { id: 'whole-half-dim', name: 'Whole-half Dim.', intervals: [0, 2, 3, 5, 6, 8, 9, 11] },
+  { id: 'minor-blues', name: 'Minor Blues', intervals: [0, 3, 5, 6, 7, 10] },
+  { id: 'minor-pentatonic', name: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10] },
+  { id: 'major-pentatonic', name: 'Major Pentatonic', intervals: [0, 2, 4, 7, 9] },
+  { id: 'harmonic-minor', name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11] },
+  { id: 'harmonic-major', name: 'Harmonic Major', intervals: [0, 2, 4, 5, 7, 8, 11] },
+  { id: 'dorian-sharp-4', name: 'Dorian #4', intervals: [0, 2, 3, 6, 7, 9, 10] },
+  { id: 'phrygian-dominant', name: 'Phrygian Dominant', intervals: [0, 1, 4, 5, 7, 8, 10] },
+  { id: 'melodic-minor', name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11] },
+  { id: 'lydian-augmented', name: 'Lydian Augmented', intervals: [0, 2, 4, 6, 8, 9, 11] },
+  { id: 'lydian-dominant', name: 'Lydian Dominant', intervals: [0, 2, 4, 6, 7, 9, 10] },
+  { id: 'super-locrian', name: 'Super Locrian', intervals: [0, 1, 3, 4, 6, 8, 10] },
+  { id: 'spanish-8-tone', name: '8-Tone Spanish', intervals: [0, 1, 3, 4, 5, 6, 8, 10] },
+  { id: 'bhairav', name: 'Bhairav', intervals: [0, 1, 4, 5, 7, 8, 11] },
+  { id: 'hungarian-minor', name: 'Hungarian Minor', intervals: [0, 2, 3, 6, 7, 8, 11] },
+  { id: 'hirajoshi', name: 'Hirajoshi', intervals: [0, 2, 3, 7, 8] },
+  { id: 'in-sen', name: 'In-Sen', intervals: [0, 1, 5, 7, 10] },
+  { id: 'iwato', name: 'Iwato', intervals: [0, 1, 5, 6, 10] },
+  { id: 'kumoi', name: 'Kumoi', intervals: [0, 2, 3, 7, 9] },
+  { id: 'pelog-selisir', name: 'Pelog Selisir', intervals: [0, 1, 3, 7, 8] },
+  { id: 'pelog-tembung', name: 'Pelog Tembung', intervals: [0, 1, 5, 7, 8] },
+  { id: 'messiaen-3', name: 'Messiaen 3', intervals: [0, 2, 3, 4, 6, 7, 8, 10, 11] },
+  { id: 'messiaen-4', name: 'Messiaen 4', intervals: [0, 1, 2, 5, 6, 7, 8, 11] },
+  { id: 'messiaen-5', name: 'Messiaen 5', intervals: [0, 1, 5, 6, 7, 11] },
+  { id: 'messiaen-6', name: 'Messiaen 6', intervals: [0, 2, 4, 5, 6, 8, 10, 11] },
+  { id: 'messiaen-7', name: 'Messiaen 7', intervals: [0, 1, 2, 3, 5, 6, 7, 8, 9, 11] },
 ]
 
 export type Layout = 'chromatic' | 'in-key-4ths' | 'in-key-octaves'
@@ -352,3 +372,133 @@ export function closestChord(held: number[]): { name: string; extra: string[] } 
 
 export const noteName = (midi: number) => NOTE_NAMES[mod(midi, 12)]
 export const noteWithOctave = (midi: number) => `${noteName(midi)}${Math.floor(midi / 12) - 2}`
+
+/** A key: its tonic as a pitch class, and its scale. */
+export type Key = { tonic: number; scale: Scale }
+
+export const keyName = (key: Key) => `${NOTE_NAMES[key.tonic]} ${key.scale.name.toLowerCase()}`
+
+/** The 24 major and minor keys, which guessKey chooses from: C major, C minor, C♯ major and so on. */
+export const MAJOR_MINOR_KEYS: Key[] = NOTE_NAMES.flatMap((_, tonic) => [
+  { tonic, scale: scaleById('major') },
+  { tonic, scale: scaleById('minor') },
+])
+
+/** The root and suffix of the chord nameHeld finds, such as { rootPc: 9, suffix: 'm7' }, or null. */
+export function chordOf(held: number[]): { rootPc: number; suffix: string } | null {
+  const parts = /^([A-G]♯?)(.*?)(\/[A-G]♯?)?$/.exec(nameHeld(held))
+  if (!parts) return null
+  const rootPc = NOTE_NAMES.indexOf(parts[1] as (typeof NOTE_NAMES)[number])
+  return rootPc < 0 ? null : { rootPc, suffix: parts[2] ?? '' }
+}
+
+/**
+ * Guesses the major or minor key of a run of chords, oldest first, or null with none. Each key scores the
+ * chords' notes that fit its scale, less twice those that don't, with recent chords counting most. A minor key
+ * also accepts its raised 7th, the leading tone that its V chord uses. A relative major and minor share their
+ * notes, so the tonic chord decides between them: each chord on a key's tonic, with the key's quality, adds
+ * to its score, and the first chord adds more, because music often starts at home.
+ */
+export function guessKey(chords: number[][]): Key | null {
+  const named = chords.filter((c) => c.length > 0)
+  if (named.length === 0) return null
+  let best: { key: Key; score: number } | null = null
+  for (const key of MAJOR_MINOR_KEYS) {
+    const minor = key.scale.id === 'minor'
+    const fits = new Set(key.scale.intervals.map((i) => mod(key.tonic + i, 12)))
+    if (minor) fits.add(mod(key.tonic + 11, 12))
+    let score = 0
+    for (const [index, chord] of named.entries()) {
+      const weight = 0.75 ** (named.length - 1 - index)
+      const pcs = new Set(chord.map((m) => mod(m, 12)))
+      const inKey = [...pcs].filter((p) => fits.has(p)).length
+      score += (weight * (inKey - 2 * (pcs.size - inKey))) / pcs.size
+      const found = chordOf(chord)
+      const minorChord = !!found && found.suffix.startsWith('m') && !found.suffix.startsWith('maj')
+      const stable = !!found && !/^(dim|aug|sus|7♭5)/.test(found.suffix)
+      if (found?.rootPc === key.tonic && stable && minorChord === minor) {
+        score += (index === 0 ? 0.6 : 0.3) * (index === 0 ? 1 : weight)
+      }
+    }
+    if (!best || score > best.score) best = { key, score }
+  }
+  return best?.key ?? null
+}
+
+// Where chords in a key tend to go next, by scale degree (0 is the tonic), most likely first: common moves in
+// pop, folk and film music rather than strict rules.
+const NEXT_IN_MAJOR = [[3, 4, 5], [4, 0, 5], [5, 3, 1], [4, 0, 1], [0, 5, 3], [3, 1, 4], [0, 2, 5]]
+const NEXT_IN_MINOR = [[5, 6, 3], [4, 0, 6], [5, 3, 6], [0, 6, 4], [0, 5, 3], [6, 2, 3], [0, 2, 5]]
+
+export type Suggestion = { name: string; numeral: string; notes: number[] }
+
+// Numerals by semitones above the tonic, for scales without seven notes, where the degrees aren't the usual ones.
+const CHROMATIC_NUMERALS = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII']
+// Root moves, by semitones up, in order of how strongly they lead on: up a 4th, up a step, down a 3rd, up a
+// 5th, down a step, up a 3rd, then the rest.
+const ROOT_MOVES = [5, 2, 9, 7, 10, 3, 4, 8, 1, 11, 6]
+
+type InKey = { rootPc: number; numeral: string; intervals: number[] }
+
+// Triads to look for on each degree of scales without seven notes, most wanted first: major, minor, sus4,
+// sus2, diminished, augmented.
+const TRIADS = [[0, 4, 7], [0, 3, 7], [0, 5, 7], [0, 2, 7], [0, 3, 6], [0, 4, 8]]
+
+// The chords in a key: stacked thirds on each degree of a seven-note scale, named as diatonicChords names them,
+// or for other scales, the first triad on each degree whose notes are all in the scale.
+function chordsInKey(key: Key, sevenths: boolean): (InKey | null)[] {
+  const iv = key.scale.intervals
+  if (iv.length === 7) {
+    const chords = diatonicChords(key.tonic, key.scale, sevenths)
+    return iv.map((_, d) => {
+      const chord = chords.find((c) => c.degree === d)
+      return chord ? { rootPc: chord.rootPc, numeral: chord.numeral, intervals: chord.type.tones.map((t) => t.interval) } : null
+    })
+  }
+  return iv.map((_, d) => {
+    const intervals = TRIADS.find((triad) => triad.every((i) => iv.includes(mod(iv[d] + i, 12))))
+    if (!intervals) return null
+    const numeral = CHROMATIC_NUMERALS[iv[d]]
+    const minorChord = intervals[1] === 3
+    const mark = intervals[2] === 6 ? '°' : intervals[2] === 8 ? '+' : ''
+    return { rootPc: mod(key.tonic + iv[d], 12), numeral: (minorChord ? numeral.toLowerCase() : numeral) + mark, intervals }
+  })
+}
+
+/**
+ * Up to three chords that could follow `current` (MIDI notes) in `key`, most likely first. In a seven-note
+ * scale they are triads, or 7th chords when `current` has four or more notes, and follow the common moves from
+ * each degree; a chord outside the key gets the moves from the tonic. In other scales, such as pentatonics or
+ * whole tone, they are the scale's own chords, by how strongly their root moves on from the current one. Each
+ * is voiced in root position, with its root as close as it gets to the current bass, so a drone glides as
+ * little as it can.
+ */
+export function suggestNext(current: number[], key: Key): Suggestion[] {
+  if (current.length === 0) return []
+  const sorted = [...current].sort((a, b) => a - b)
+  const bass = sorted[0] ?? 60
+  const pcs = new Set(sorted.map((m) => mod(m, 12)))
+  const chords = chordsInKey(key, pcs.size >= 4)
+  const found = chordOf(sorted)
+  const degree = found ? chords.findIndex((c) => c?.rootPc === found.rootPc) : -1
+  const from = found?.rootPc ?? mod(bass, 12)
+  const byMove = chords
+    .map((_, d) => d)
+    .filter((d) => chords[d] && d !== degree)
+    .sort((a, b) => ROOT_MOVES.indexOf(mod((chords[a]?.rootPc ?? 0) - from, 12)) - ROOT_MOVES.indexOf(mod((chords[b]?.rootPc ?? 0) - from, 12)))
+  let order = byMove
+  if (key.scale.intervals.length === 7) {
+    const table = key.scale.intervals[2] === 3 ? NEXT_IN_MINOR : NEXT_IN_MAJOR
+    const common = (table[degree < 0 ? 0 : degree] ?? []).filter((d) => d !== degree && chords[d])
+    order = [...common, ...byMove.filter((d) => !common.includes(d))]
+  }
+  return order.slice(0, 3).flatMap((d) => {
+    const chord = chords[d]
+    if (!chord) return []
+    // The root nearest the bass, ties going down, then the other tones stacked above it.
+    const up = mod(chord.rootPc - bass, 12)
+    const root = up <= 6 ? bass + up : bass + up - 12
+    const notes = chord.intervals.map((i) => root + i).filter((m) => m >= 0 && m < 128)
+    return [{ name: nameHeld(notes), numeral: chord.numeral, notes }]
+  })
+}
