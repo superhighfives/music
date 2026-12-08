@@ -62,6 +62,10 @@ const pianoEl = element('piano', SVGSVGElement)
 const keysEl = element('keys', HTMLButtonElement)
 const octaveEl = element('octave', HTMLElement)
 const hintEl = element('hint', HTMLElement)
+const STANDALONE = window.__JUCE__?.initialisationData?.standalone?.[0] === true
+// Keys plays from the computer keyboard, only in the standalone app: a host such as Live has its own.
+keysEl.hidden = !STANDALONE
+const keysOn = () => STANDALONE && settings.keys
 const openSettingsEl = element('open-settings', HTMLButtonElement)
 const panelEl = element('panel', HTMLElement)
 const closeSettingsEl = element('close-settings', HTMLButtonElement)
@@ -203,10 +207,10 @@ function drawPiano() {
 
 function showPiano(notes: number[]) {
   // Turning Keys on, or changing its octave, looks at the keys' range: from its C to the E above the next C.
-  const keysView = settings.keys ? String(settings.octave) : 'off'
+  const keysView = keysOn() ? String(settings.octave) : 'off'
   if (keysView !== viewFor) {
     viewFor = keysView
-    if (settings.keys) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
+    if (keysOn()) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
   }
 
   const [low, high] = [notes[0], notes.at(-1)]
@@ -313,9 +317,11 @@ function padNotes(pads: number[]) {
 function show() {
   moveEl.toggleAttribute('hidden', !last.move)
   hintEl.toggleAttribute('hidden', last.move)
-  hintEl.innerHTML = settings.keys
+  hintEl.innerHTML = keysOn()
     ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave'
-    : 'Play from any MIDI device, or turn on Keys'
+    : STANDALONE
+      ? 'Play from any MIDI device, or your keyboard'
+      : 'Play notes into this track'
 
   const notes = [...new Set([...last.notes, ...padNotes(last.pads), ...typed.values()])].sort((a, b) => a - b)
   const bass = notes[0]
@@ -360,7 +366,7 @@ window.addEventListener('keydown', (event) => {
   // macOS sends no keyup for other keys while Command is held, as in Cmd+Shift+4, so a note let go then would
   // stay on. Command lets go of them all.
   if (event.metaKey) releaseTyped()
-  if (!settings.keys || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+  if (!keysOn() || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.target instanceof HTMLSelectElement || !panelEl.hidden) return
   const offset = KEY_NOTES[event.code]
   if (offset !== undefined) {
@@ -471,7 +477,7 @@ const setPanel = (open: boolean) => {
   openSettingsEl.setAttribute('aria-expanded', String(open))
   ;(open ? closeSettingsEl : openSettingsEl).focus()
 }
-openSettingsEl.toggleAttribute('hidden', window.__JUCE__?.initialisationData?.standalone?.[0] !== true)
+openSettingsEl.toggleAttribute('hidden', !STANDALONE)
 openSettingsEl.addEventListener('click', () => setPanel(true))
 closeSettingsEl.addEventListener('click', () => setPanel(false))
 // Settings… in the macOS app menu (Cmd+,).

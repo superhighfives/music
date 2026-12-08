@@ -69,6 +69,9 @@ const outputEl = element('output', HTMLSelectElement)
 const tempoEl = element('tempo', HTMLInputElement)
 const tempoPickEl = element('tempo-pick', HTMLElement)
 const STANDALONE = window.__JUCE__?.initialisationData?.standalone?.[0] === true
+// Keys plays from the computer keyboard, only in the standalone app: a host such as Live has its own.
+keysEl.hidden = !STANDALONE
+const keysOn = () => STANDALONE && settings.keys
 const inputsEl = element('inputs', HTMLElement)
 const bluetoothEl = element('bluetooth', HTMLElement)
 const bluetoothSectionEl = element('bluetooth-section', HTMLElement)
@@ -244,7 +247,9 @@ const RANGES: Record<string, Range> = {
   echoTime: { low: 60, high: 1200, centre: 350 },
   echoFeedback: { low: 0, high: 0.95 },
   lowCut: { low: 20, high: 2000, centre: 150 },
-  highCut: { low: 500, high: 20000, centre: 5000 },
+  highCut: { low: 20, high: 20000, centre: 1000 },
+  noiseTone: { low: 200, high: 18000, centre: 2500 },
+  noiseColor: { low: 0, high: 1 },
 }
 const skewOf = (r: Range) => (r.centre === undefined ? 1 : Math.log(0.5) / Math.log((r.centre - r.low) / (r.high - r.low)))
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
@@ -512,11 +517,12 @@ function envelope(): HTMLElement {
       const glide = realFrom('glide', v.glide!)
       const level: Point[] = []
       const pitch: Point[] = []
+      // Edge to edge, so the curves run on into the fade at each side.
       for (let i = 0; i <= 120; i++) {
-        const x = INSET + (i / 120) * across(s)
-        const t = i === 0 ? 0 : tOf(x, s)
+        const x = (i / 120) * s.width
+        const t = x <= INSET ? 0 : tOf(x, s)
         level.push({ x, y: levelY(1 - Math.exp((-3 * t) / swell), s) })
-        pitch.push({ x, y: pitchY(glide < 0.001 ? (i === 0 ? 0 : 1) : 1 - Math.exp((-3 * t) / glide), s) })
+        pitch.push({ x, y: pitchY(glide < 0.001 ? (t === 0 ? 0 : 1) : 1 - Math.exp((-3 * t) / glide), s) })
       }
       const grid = svg('g', { class: 'grid' })
       for (const t of [1, 10]) grid.append(svg('line', { x1: xOf(t, s), x2: xOf(t, s), y1: 0, y2: s.height }))
@@ -618,6 +624,53 @@ function cuts(): HTMLElement {
   })
 }
 
+// The noise's spectrum: Noise tone and Color, frequency across as in the cuts. Color tilts it, from flat (white)
+// through 3 dB per octave (pink) to 6 (brown), and Noise tone is the 12 dB per octave low-pass on top, as in
+// Source/Engine.h. The curve starts at the top left, and the handle rides it at Noise tone: drag it across for
+// Noise tone, and down for darker. The level scale fits brown at the highest tone, about 62 dB.
+function spectrum(): HTMLElement {
+  const xOf = (hz: number, s: Size) => INSET + (across(s) * Math.log(hz / 20)) / Math.log(1000)
+  const hzOf = (x: number, s: Size) => 20 * Math.pow(1000, (x - INSET) / across(s))
+  const TOP = 6
+  const pxPerDb = (s: Size) => (s.height - 4 - TOP) / 62
+  // The drop below the top at hz: the tilt from 20 Hz, and the low-pass.
+  const dropDb = (hz: number, tone: number, color: number) =>
+    6 * color * Math.log2(Math.max(hz, 20) / 20) + 10 * Math.log10(1 + Math.pow(hz / tone, 4))
+  return strip({
+    ids: ['noiseTone', 'noiseColor'],
+    className: 'spectrum',
+    initial: { noiseTone: valueFrom('noiseTone', 3000), noiseColor: 0.75 },
+    handles: [
+      {
+        label: 'Noise tone and Color',
+        at: (v, s) => {
+          const tone = realFrom('noiseTone', v.noiseTone!)
+          return { x: xOf(tone, s), y: TOP + dropDb(tone, tone, v.noiseColor!) * pxPerDb(s) }
+        },
+        x: { id: 'noiseTone', from: (x, _v, s) => valueFrom('noiseTone', hzOf(x, s)) },
+        y: {
+          id: 'noiseColor',
+          from: (y, v, s) => {
+            const tone = realFrom('noiseTone', v.noiseTone!)
+            return clamp01(((y - TOP) / pxPerDb(s) - 10 * Math.log10(2)) / (6 * Math.log2(tone / 20)))
+          },
+        },
+      },
+    ],
+    render: (layer, v, s, fill) => {
+      const tone = realFrom('noiseTone', v.noiseTone!)
+      const points: Point[] = []
+      for (let i = 0; i <= 160; i++) {
+        const x = (i / 160) * s.width
+        points.push({ x, y: TOP + dropDb(hzOf(x, s), tone, v.noiseColor!) * pxPerDb(s) })
+      }
+      const grid = svg('g', { class: 'grid' })
+      for (const hz of [100, 1000, 10000]) grid.append(svg('line', { x1: xOf(hz, s), x2: xOf(hz, s), y1: 0, y2: s.height }))
+      layer.append(grid, svg('path', { d: filled(points, s), fill, class: 'area' }), svg('path', { d: path(points), class: 'curve' }))
+    },
+  })
+}
+
 // Width as a stereo image, in a dial's place: mono is a line straight up, 100% a circle, 200% wide and flat. It
 // turns like a knob.
 function drawWidth(k: Knob, value: number) {
@@ -633,8 +686,8 @@ for (const [index, bank] of BANKS.entries()) {
   heading.append(Object.assign(document.createElement('span'), { textContent: bank.title }), Object.assign(document.createElement('span'), { textContent: `Bank ${index + 1}` }))
   const grid = Object.assign(document.createElement('div'), { className: 'knobs' })
   // A strip takes its first control's place, and spans the rest of its controls' slots.
-  const STRIPS: Record<string, () => HTMLElement> = { swell: envelope, echoTime: echo, lowCut: cuts }
-  const SPANNED = new Set(['glide', 'echoSync', 'echoFeedback', 'highCut'])
+  const STRIPS: Record<string, () => HTMLElement> = { swell: envelope, noiseTone: spectrum, echoTime: echo, lowCut: cuts }
+  const SPANNED = new Set(['glide', 'noiseColor', 'echoSync', 'echoFeedback', 'highCut'])
   grid.append(...bank.ids.filter((id) => !SPANNED.has(id)).map((id) => STRIPS[id]?.() ?? knob(id)))
   for (let i = bank.ids.length; i < 8; i++) {
     const empty = Object.assign(document.createElement('div'), { className: 'knob empty' })
@@ -731,10 +784,10 @@ function drawPiano() {
 function showPiano() {
   const notes = drones.notes
   // Turning Keys on, or changing its octave, looks at the keys' range: from its C to the E above the next C.
-  const keysView = settings.keys ? String(settings.octave) : 'off'
+  const keysView = keysOn() ? String(settings.octave) : 'off'
   if (keysView !== viewFor) {
     viewFor = keysView
-    if (settings.keys) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
+    if (keysOn()) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
   }
   const [low, high] = [notes[0], notes.at(-1)]
   if (low !== undefined && high !== undefined) {
@@ -980,9 +1033,11 @@ function showSettings() {
   octaveEl.textContent = noteWithOctave(settings.octave)
   showKey()
   showPiano()
-  hintEl.innerHTML = settings.keys
-    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave &nbsp;·&nbsp; Drag a knob, or click its value to type'
-    : 'Play from any MIDI device, or the computer keyboard (top right) &nbsp;·&nbsp; Drag a knob, or click its value to type'
+  hintEl.innerHTML = keysOn()
+    ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave'
+    : STANDALONE
+      ? 'Play from any MIDI device, or your keyboard'
+      : 'Play notes into this track'
 }
 
 function save(next: Settings) {
@@ -1007,7 +1062,7 @@ window.addEventListener('keydown', (event) => {
   // macOS sends no keyup for other keys while Command is held, as in Cmd+Shift+4, so a note let go then would
   // stay on. Command lets go of them all.
   if (event.metaKey) releaseTyped()
-  if (!settings.keys || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+  if (!keysOn() || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement || !panelEl.hidden) return
   const offset = KEY_NOTES[event.code]
   if (offset !== undefined) {

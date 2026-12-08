@@ -29,7 +29,7 @@ namespace amber
 // The values the plugin's parameters hold, in their own units.
 struct Params
 {
-    float noiseLevel = 0.25f;    // 0 to 1
+    float noiseLevel = 1.0f;     // 0 to 1
     float noiseColor = 0.75f;    // 0 white, 0.5 pink, 1 brown
     float noiseTone = 3000.0f;  // low-pass cutoff, Hz
     float droneLevel = 0.6f;    // 0 to 1
@@ -39,7 +39,7 @@ struct Params
     float swell = 5.0f;         // seconds for the drones to rise and fall
     float glide = 1.5f;         // seconds for a drone to slide about 95% of the way to a new note
     bool hold = true;           // the drones stay on the last notes played after they are let go
-    float hiss = 0.35f;         // 0 to 1
+    float hiss = 1.0f;          // 0 to 1
     float crackle = 0.1f;       // 0 to 1
     float wow = 0.55f;          // 0 to 1
     float echoTime = 520.0f;    // ms
@@ -171,9 +171,11 @@ public:
             first = false;
         }
 
-        setTarget (noiseGain, p.noiseLevel * p.noiseLevel);
+        // Noise and Hiss sit under the drones and found sounds: their full turn is 5% and 30% of what it was
+        // before 1.0, the range where they were useful.
+        setTarget (noiseGain, squared (p.noiseLevel * noiseRange));
         setTarget (droneGain, p.droneLevel * p.droneLevel);
-        setTarget (hissGain, p.hiss * p.hiss * 0.06f);
+        setTarget (hissGain, squared (p.hiss * hissRange) * 0.06f);
         setTarget (crackleGain, p.crackle);
         setTarget (echoGain, p.echoMix);
         setTarget (outGain, juce::Decibels::decibelsToGain (p.outputDb));
@@ -329,6 +331,10 @@ public:
 private:
     // Slow things (pitch glides, drift, partial and wow LFOs) update once per this many samples.
     static constexpr int controlInterval = 32;
+    // Noise's and Hiss's full turn, as a share of their range before 1.0 (see setTarget for their gains).
+    static constexpr float noiseRange = 0.05f;
+    static constexpr float hissRange = 0.3f;
+    static float squared (float x) { return x * x; }
 
     // xorshift32: fast, allocation-free noise for the audio thread.
     struct Random

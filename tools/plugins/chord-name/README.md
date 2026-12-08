@@ -14,7 +14,7 @@ Download the `.dmg` from [Plugins](https://music.charliegleason.com/plugins) or 
 
 **Key and next chords:** under the name, Chord Name shows the key and three chords that often come next, such as **F IV**, **G V** and **Am vi** after C in C major. When Move is connected with an in-key layout, the key is the pads' **Key** and **Scale**. Otherwise Chord Name guesses it from the last eight chords you played, and marks it **AUTO**. [Amber](../amber/) shows the same suggestions, from the same code.
 
-**Computer keyboard:** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys.
+**Computer keyboard (standalone app only):** with **Keys** on, type as in Live: `A` to `;` play white keys from C, the row above plays black keys, and `Z` and `X` change the octave. Click the window first, so it gets the keys. In a host such as Live, Keys is hidden: use the host's own computer keyboard.
 
 **Move in the standalone app:** with Live closed, Move's pads send pad numbers, not notes. When Move is connected, the app shows **Move layout**, **Key**, **Scale** and **Bottom left** settings, the same as on the [Chords](https://music.charliegleason.com/chords) page, and uses them to turn pads into notes. Match them to the page if you use both. The app can't light the pads. Turn Move's ports on or off in Settings.
 
