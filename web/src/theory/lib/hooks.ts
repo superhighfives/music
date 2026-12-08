@@ -37,17 +37,42 @@ export function usePlayer() {
  */
 export function usePressed<K>() {
   const [down, setDown] = useState<K | null>(null)
-  const release = () => setDown(null)
+  const current = useRef<K | null>(null)
+  const pressedAt = useRef(0)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  // Each part releases only itself: clicking a second part moves focus off the first, and the first's blur
+  // mustn't clear the press that just started. A quick click would light a part for a frame or two, too
+  // short to see, so it stays lit at least MIN_PRESS.
+  const release = (part: K) => {
+    if (current.current !== part) return
+    const clear = () => {
+      current.current = null
+      setDown(null)
+    }
+    window.clearTimeout(timer.current)
+    const left = MIN_PRESS - (performance.now() - pressedAt.current)
+    if (left > 0) timer.current = window.setTimeout(clear, left)
+    else clear()
+  }
   return {
     down,
-    /** Event handlers for one part: it's down from press to release, or until the pointer leaves it. */
+    /** Event handlers for one part: it's down from press to release (and at least MIN_PRESS), or until the pointer leaves it. */
     handlers: (part: K) => ({
-      onPointerUp: release,
-      onPointerLeave: release,
-      onPointerCancel: release,
-      onKeyUp: release,
-      onBlur: release,
-      press: () => setDown(part),
+      onPointerUp: () => release(part),
+      onPointerLeave: () => release(part),
+      onPointerCancel: () => release(part),
+      onKeyUp: () => release(part),
+      onBlur: () => release(part),
+      press: () => {
+        window.clearTimeout(timer.current)
+        pressedAt.current = performance.now()
+        current.current = part
+        setDown(part)
+      },
     }),
   }
 }
+
+/** The shortest time a pressed part stays lit, in ms. */
+const MIN_PRESS = 220

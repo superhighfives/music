@@ -169,6 +169,8 @@ export function Staff({ clef = 'treble', items, keySig = 0, time, current, heads
               {...(sound ? release : {})}
             >
               <rect className="hit" x={cx - COLUMN / 2} y={0} width={COLUMN} height={height} />
+              {/* The visible tint: inset and see-through, so the staff lines stay readable under it. */}
+              <rect className="glow" x={cx - COLUMN / 2 + 3} y={4} width={COLUMN - 6} height={height - 8} rx={8} />
               {notes.map((n, j) => {
                 const c = staffFor(n, item.staff)
                 const step = staffStep(n)

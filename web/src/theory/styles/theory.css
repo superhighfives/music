@@ -164,15 +164,18 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .glyph { font-family: var(--music); fill: var(--ink); }
 .brace { fill: var(--ink); }
 .time text { font: 700 21px var(--sans); fill: var(--ink); }
-.head { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
-.head.open { fill: var(--cell); stroke-width: 2.2; }
-.try .head.open, .explorer .head.open, .quiz .head.open { fill: var(--cell); }
+.head { fill: var(--ink); stroke: var(--ink); stroke-width: 1; transition: fill 90ms ease, stroke 90ms ease; }
+/* Open heads are hollow, as in print: a line through one shows through it. */
+.head.open { fill: transparent; stroke-width: 2.2; }
 .col .hit { fill: transparent; }
 .col[role='button'] { cursor: pointer; }
-.col[role='button']:hover .hit { fill: var(--surface); }
-/* The same for a playable column of the staff: its notes light while held, and focus tints the column. */
+/* A playable column of the staff: a faint wash on hover, a lit wash and lit notes while held or sounding, and a lit outline for keyboard focus. */
+.col .glow { fill: transparent; stroke: transparent; pointer-events: none; transition: fill 120ms ease; }
+@media (hover: hover) { .col[role='button']:hover .glow { fill: color-mix(in oklch, var(--ink), transparent 94%); } }
 .col:focus { outline: none; }
-.col:focus-visible .hit { fill: var(--lit-soft); }
+.col:focus-visible .glow { stroke: var(--lit); stroke-width: 1.5; }
+/* As specific as the hover rule, and after it, so a held or sounding column is lit even under the pointer. */
+.col[role='button'].down .glow, .col.now .glow, .col[role='button'].now .glow { fill: color-mix(in oklch, var(--lit), transparent 82%); transition-duration: 0ms; }
 .col.down .head { stroke: var(--lit); }
 .col.down .head:not(.open), .col.down .acc { fill: var(--lit); }
 .col.lit .head, .col.now .head { stroke: var(--lit); }
@@ -183,7 +186,7 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .col.good .head { stroke: var(--good); }
 .col.bad .head { stroke: var(--bad); }
 .notelabel { font: 600 12px var(--sans); fill: var(--muted); }
-.col.lit .notelabel, .col.now .notelabel { fill: var(--lit-ink); }
+.col.lit .notelabel, .col.now .notelabel, .col.down .notelabel { fill: var(--lit-ink); }
 
 /* Rhythm */
 .rhythm .line { stroke: var(--muted); stroke-width: 1; }

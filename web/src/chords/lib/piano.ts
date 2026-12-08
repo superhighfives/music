@@ -161,6 +161,12 @@ export function createPiano() {
 
   /** Plays notes for a fixed time, for the Play button and screen pads. `strum` spreads the notes out. */
   function play(notes: readonly number[], strum = false) {
+    // Start the audio now, inside the click: some browsers only allow it during the gesture itself, and the
+    // notes below start from timers, so without this the first press can be silent.
+    if (loaded) {
+      const e = (engine ??= createEngine())
+      if (e.ac.state === 'suspended') void e.ac.resume()
+    }
     const sorted = [...notes].sort((a, b) => a - b)
     sorted.forEach((midi, i) => {
       const id = `play-${midi}`
