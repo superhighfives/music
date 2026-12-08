@@ -1,7 +1,9 @@
 import { $authStore } from '@clerk/astro/client'
 import { useEffect, useState } from 'preact/hooks'
 import { CHAPTERS, CONTENTS, findChapter, PARTS } from '~/theory/content/book'
+import { ESSAY_THEMES, findEssay, findTheme } from '~/theory/content/essays'
 import type { EmailStatus, PreviewResult } from '~/theory/email/api'
+import { chapterPath, essayPath } from '~/theory/paths'
 import { useSaved } from './store'
 
 /** Continue where you were, or start; then how far through the book you are. */
@@ -14,16 +16,19 @@ export function Cover() {
     <>
       <div className="coverbtns">
         {resume ? (
-          <a className="btn primary" href={`/theory/${resume.id}`}>
+          <a className="btn primary" href={chapterPath(resume.id)}>
             Continue: {resume.title} →
           </a>
         ) : first ? (
-          <a className="btn primary" href={`/theory/${first.id}`}>
+          <a className="btn primary" href={chapterPath(first.id)}>
             Start reading →
           </a>
         ) : null}
         <a className="btn" href="#contents">
           Contents
+        </a>
+        <a className="btn" href="/theory/essays">
+          Essays
         </a>
       </div>
       {ready && done > 0 ? (
@@ -53,7 +58,7 @@ export function Toc() {
             {CONTENTS.filter((e) => e.part === part).map((e) =>
               'chapter' in e ? (
                 <li key={e.n}>
-                  <a href={`/theory/${e.chapter.id}`} className={ready && read[e.chapter.id] ? 'done' : undefined}>
+                  <a href={chapterPath(e.chapter.id)} className={ready && read[e.chapter.id] ? 'done' : undefined}>
                     <span className="n">{String(e.n).padStart(2, '0')}</span>
                     <span className="t">
                       <b>{e.chapter.title}</b>
@@ -94,6 +99,7 @@ export function DailyEmail() {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   useEffect(() => $authStore.subscribe((a) => setUserId(a.userId)), [])
+  useEffect(() => markEssays(status), [status])
   useEffect(() => {
     if (userId === undefined) return
     if (userId === null) return setStatus({ signedIn: false })
@@ -106,6 +112,17 @@ export function DailyEmail() {
     setNote(null)
     try {
       setStatus(await call<EmailStatus>('/api/theory/email', post({ on })))
+    } catch {
+      setNote("That didn't save. Try again in a moment.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  const chooseTheme = async (theme: string | null) => {
+    setBusy(true)
+    setNote(null)
+    try {
+      setStatus(await call<EmailStatus>('/api/theory/email', post({ theme })))
     } catch {
       setNote("That didn't save. Try again in a moment.")
     } finally {
@@ -131,7 +148,7 @@ export function DailyEmail() {
       </h2>
       <p>
         A long read each morning: one <a href="/theory/essays">essay</a> on one question, with figures to play along with and links into the
-        chapters it draws on. New essays join the queue as they're written.
+        lessons it draws on. Take them all in order, or choose a theme; when a theme runs out, the email moves on to the next.
       </p>
       {!status ? (
         <p className="dim">…</p>
@@ -142,6 +159,7 @@ export function DailyEmail() {
           <p>
             On, to <b>{status.email}</b>.
           </p>
+          <ThemePicker status={status} busy={busy} choose={chooseTheme} />
           <div className="row">
             <button type="button" className="btn" disabled={busy} onClick={() => toggle(false)}>
               Turn off
@@ -166,4 +184,50 @@ export function DailyEmail() {
       ) : null}
     </section>
   )
+}
+
+type Signed = Extract<EmailStatus, { signedIn: true }>
+
+/** Which essays the email sends: every one in order, or one theme, with how far through each theme they are. */
+function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; choose: (theme: string | null) => void }) {
+  const next = findEssay(status.next ?? '')
+  const sent = new Set(status.sent)
+  const chosen = findTheme(status.theme)
+  return (
+    <div className="themepick">
+      <span className="lab">Theme</span>
+      <div className="chips" role="radiogroup" aria-label="Which essays to send">
+        <button type="button" role="radio" aria-checked={!chosen} className="chip" disabled={busy} onClick={() => choose(null)}>
+          Everything, in order
+        </button>
+        {ESSAY_THEMES.map((t) => {
+          const had = t.essays.filter((e) => sent.has(e.id)).length
+          return (
+            <button key={t.id} type="button" role="radio" aria-checked={chosen === t} className="chip" disabled={busy} onClick={() => choose(t.id)}>
+              {t.title}
+              <span className="count">{had === t.essays.length ? '✓' : `${had}/${t.essays.length}`}</span>
+            </button>
+          )
+        })}
+      </div>
+      {next ? (
+        <p className="small">
+          Next: <a href={essayPath(next.id)}>{next.title}</a>
+          {chosen && !chosen.essays.includes(next) ? <span className="dim"> · You've had all of {chosen.title}, so the email moves on.</span> : null}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** Marks essay cards on the page (EssayCard's data-essay) as already emailed, or next. */
+function markEssays(status: EmailStatus | null) {
+  if (typeof document === 'undefined' || !status?.signedIn) return
+  const sent = new Set(status.sent)
+  for (const card of document.querySelectorAll<HTMLElement>('[data-essay]')) {
+    const id = card.dataset.essay ?? ''
+    if (status.subscribed && id === status.next) card.dataset.state = 'next'
+    else if (sent.has(id)) card.dataset.state = 'sent'
+    else delete card.dataset.state
+  }
 }

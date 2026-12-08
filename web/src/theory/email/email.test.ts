@@ -37,13 +37,13 @@ describe('renderEmail', () => {
   })
 
   it('writes links into the book as whole URLs, and as their words in text', () => {
-    expect(email.html).toContain(`<a href="${SITE}/theory/modes#keep-modal"`)
+    expect(email.html).toContain(`<a href="${SITE}/theory/lessons/modes#keep-modal"`)
     expect(email.text).not.toMatch(/\]\(/)
   })
 
   it('lists the chapters to go deeper', () => {
     for (const id of essay.chapters) {
-      expect(email.html).toContain(`${SITE}/theory/${id}"`)
+      expect(email.html).toContain(`${SITE}/theory/lessons/${id}"`)
       expect(email.text).toContain(findChapter(id)!.title)
     }
   })

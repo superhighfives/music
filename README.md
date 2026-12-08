@@ -19,7 +19,7 @@ Or point your agent at this repo and have it make your own version, built around
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://music.charliegleason.com/theory/major-scale"><img src=".github/readme/theory.png" alt="Theory: the major scale chapter, with a playable keyboard"></a>
+      <a href="https://music.charliegleason.com/theory/lessons/major-scale"><img src=".github/readme/theory.png" alt="Theory: the major scale chapter, with a playable keyboard"></a>
       <p><strong>Theory</strong><br>A theory book you can play, with a drawing for every idea.</p>
     </td>
     <td width="50%" valign="top">

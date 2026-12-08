@@ -104,6 +104,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) =>
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-12-08', 'Essays are grouped into themes, and the daily email can send one theme at a time. Chapters move to /theory/lessons.'],
   ['2026-11-30', 'Counterpoint closes Part V, and the book: motion, consonance, species counterpoint and the suspension.'],
   ['2026-11-30', 'Reharmonization: one note under many chords, substitutions, the tritone sub, passing diminished chords and chromatic mediants.'],
   ['2026-11-30', 'Extended and altered chords: 9ths, 11ths and 13ths, voicing big chords, and altered dominants.'],

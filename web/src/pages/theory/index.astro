@@ -1,11 +1,14 @@
 ---
+import EditionLog from '~/components/EditionLog.astro'
+import EssayCard from '~/theory/components/EssayCard.astro'
 import { CardView, Mark } from '~/theory/components/ui'
 import { BOOK_SUBTITLE, BOOK_TITLE, cardOfTheDay, LOG } from '~/theory/content/book'
+import { ESSAY_THEMES, ESSAYS } from '~/theory/content/essays'
 import { Cover, DailyEmail, Toc } from '~/theory/islands/Home'
+import { chapterPath } from '~/theory/paths'
 import TheoryPage from '~/theory/TheoryPage.astro'
 
 const today = cardOfTheDay()
-const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 ---
 
 <TheoryPage
@@ -29,29 +32,27 @@ const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB
           <section class="today" aria-labelledby="today-h">
             <h2 id="today-h" class="lab">Today's idea</h2>
             <CardView card={today} />
-            <a class="more" href={`/theory/${today.chapter.id}#card-${today.id}`}>From {today.chapter.title} →</a>
-            <a class="more" href="/theory/essays">Read the essays →</a>
+            <a class="more" href={`${chapterPath(today.chapter.id)}#card-${today.id}`}>From {today.chapter.title} →</a>
           </section>
         )
       }
       <DailyEmail client:load />
     </div>
+    <section class="block essaystrip" aria-labelledby="essays-h">
+      <h2 id="essays-h">Essays <span class="dim">Long reads on one question each, in {ESSAY_THEMES.length} themes.</span></h2>
+      <div class="ecards">
+        {
+          ESSAYS.slice(0, 6).map((e) => (
+            <EssayCard essay={e} compact />
+          ))
+        }
+      </div>
+      <p><a href="/theory/essays">All {ESSAYS.length} essays, by theme →</a></p>
+    </section>
     <section class="block" id="contents" aria-labelledby="contents-h">
       <h2 id="contents-h">Contents</h2>
       <Toc client:load />
     </section>
-    <section class="block" aria-labelledby="log-h">
-      <h2 id="log-h">Edition log</h2>
-      <div class="log">
-        {
-          LOG.map(([d, text]) => (
-            <div>
-              <time datetime={d}>{date(d)}</time>
-              <span>{text}</span>
-            </div>
-          ))
-        }
-      </div>
-    </section>
+    <EditionLog entries={LOG.map(([date, text]) => ({ date, text }))} />
   </div>
 </TheoryPage>

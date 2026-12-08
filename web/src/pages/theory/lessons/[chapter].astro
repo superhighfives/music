@@ -1,11 +1,13 @@
 ---
 import { chapterBody, chapterSections } from '~/theory/chapters'
 import Blocks from '~/theory/components/Blocks.astro'
+import EssayCard from '~/theory/components/EssayCard.astro'
 import { CardView } from '~/theory/components/ui'
 import { BOOK_TITLE, CARDS, CHAPTERS, chapterNumber, findChapter, PARTS, partOf } from '~/theory/content/book'
 import { essaysFor } from '~/theory/content/essays'
 import Contents from '~/theory/islands/Contents'
 import { ChapterStatus, Check, ReadButton } from '~/theory/islands/Progress'
+import { chapterPath } from '~/theory/paths'
 import TheoryPage from '~/theory/TheoryPage.astro'
 
 const chapter = findChapter(Astro.params.chapter ?? '')
@@ -68,22 +70,19 @@ const essays = essaysFor(chapter.id)
         essays.length > 0 && (
           <section class="sec chessays" aria-labelledby="essays-h">
             <h2 id="essays-h">Essays that use this chapter</h2>
-            <ul class="deeper">
+            <div class="ecards">
               {essays.map((e) => (
-                <li>
-                  <a href={`/theory/essays/${e.id}`}>{e.title}</a>
-                  <span>About {e.minutes} minutes</span>
-                </li>
+                <EssayCard essay={e} compact />
               ))}
-            </ul>
+            </div>
           </section>
         )
       }
       <div class="cfoot">
         <ReadButton client:load chapterId={chapter.id} />
         <div class="navbtns">
-          {prev && <a class="btn" href={`/theory/${prev.id}`}>← {prev.title}</a>}
-          {next ? <a class="btn" href={`/theory/${next.id}`}>{next.title} →</a> : <a class="btn" href="/theory">{PARTS.some((p) => p.planned.length > 0) ? 'More chapters soon · Contents' : 'Back to contents'}</a>}
+          {prev && <a class="btn" href={chapterPath(prev.id)}>← {prev.title}</a>}
+          {next ? <a class="btn" href={chapterPath(next.id)}>{next.title} →</a> : <a class="btn" href="/theory">{PARTS.some((p) => p.planned.length > 0) ? 'More chapters soon · Contents' : 'Back to contents'}</a>}
         </div>
       </div>
     </article>

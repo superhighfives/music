@@ -1,0 +1,67 @@
+---
+import type { Essay, Roll } from '~/theory/content/lesson'
+import { plain, rollLayout } from '~/theory/email/figures'
+import { isBlackKey, midiOf, mod } from '~/theory/lib/theory'
+
+/**
+ * An essay's cover: its first piano roll, drawn small and still, with the chord names under it. Every essay
+ * has a roll, so each gets a picture of its own harmony. Nothing here plays; the essay's figures do.
+ */
+interface Props {
+  essay: Essay
+}
+
+const roll = Astro.props.essay.body.flatMap((b) => ('roll' in b ? [b.roll] : []))[0] as Roll | undefined
+const W = 320
+const GAP = 4
+const layout = roll ? rollLayout(roll) : null
+const lanes = layout ? layout.rows.filter((r) => !('gap' in r)).length : 0
+const gaps = layout ? layout.rows.length - lanes : 0
+const row = layout ? Math.min(14, (120 - gaps * GAP) / lanes) : 0
+const ys: number[] = []
+let h = 0
+for (const r of layout?.rows ?? []) {
+  ys.push(h)
+  h += 'gap' in r ? GAP : row
+}
+const cell = layout ? W / layout.total : 0
+const starts = layout ? layout.spans.map((_, i) => layout.spans.slice(0, i).reduce((a, b) => a + b, 0) * cell) : []
+const yOf = (midi: number) => ys[layout?.rows.findIndex((r) => 'midi' in r && r.midi === midi) ?? 0] ?? 0
+const droneMidi = layout?.drone ? midiOf(layout.drone) : null
+---
+
+{
+  layout && roll && (
+    <div class="cover" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="none">
+        {layout.rows.map((r, i) => ('gap' in r ? null : <rect class={isBlackKey(r.midi) ? 'cv-lane black' : 'cv-lane'} x={0} y={ys[i]} width={W} height={row} />))}
+        {starts.slice(1).map((x) => (
+          <line class="cv-div" x1={x} x2={x} y1={0} y2={h} />
+        ))}
+        {droneMidi !== null && <rect class="cv-drone" x={1} y={yOf(droneMidi) + 1} width={W - 2} height={row - 2} rx={2.5} />}
+        {layout.columns.map((notes, i) =>
+          notes.map((n) => {
+            const m = midiOf(n)
+            return (
+              <rect
+                class={layout.marked.has(mod(m, 12)) ? 'cv-note cool' : 'cv-note'}
+                x={(starts[i] ?? 0) + 2}
+                y={yOf(m) + 1}
+                width={(layout.spans[i] ?? 1) * cell - 4}
+                height={row - 2}
+                rx={2.5}
+              />
+            )
+          }),
+        )}
+      </svg>
+      {roll.names?.some(Boolean) && (
+        <div class="names">
+          {roll.names.map((name, i) => (
+            <span style={`flex: ${layout.spans[i] ?? 1}`}>{plain(name)}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

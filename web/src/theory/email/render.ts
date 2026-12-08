@@ -1,5 +1,6 @@
 import { BOOK_SUBTITLE, BOOK_TITLE, chapterNumber, findChapter } from '~/theory/content/book'
 import type { Block, Essay } from '~/theory/content/lesson'
+import { chapterPath, essayPath } from '~/theory/paths'
 import { COLORS, escape, gridHtml, gridText, inline, keysHtml, keysText, plain, rollHtml, rollText, SITE } from './figures'
 
 export { SITE }
@@ -43,13 +44,13 @@ function blockText(b: Block): string {
 }
 
 /** The essay's page on the site. */
-export const essayUrl = (essay: Essay) => `${SITE}/theory/essays/${essay.id}`
+export const essayUrl = (essay: Essay) => `${SITE}${essayPath(essay.id)}`
 
 /** The chapters an essay draws on, with their numbers, for "Go deeper". */
 const deeper = (essay: Essay) =>
   essay.chapters.flatMap((id) => {
     const chapter = findChapter(id)
-    return chapter ? [{ chapter, n: chapterNumber(chapter), url: `${SITE}/theory/${chapter.id}` }] : []
+    return chapter ? [{ chapter, n: chapterNumber(chapter), url: `${SITE}${chapterPath(chapter.id)}` }] : []
   })
 
 /**
@@ -57,14 +58,25 @@ const deeper = (essay: Essay) =>
  * unsubscribe link. `review` marks an essay coming round a second time; `next` is tomorrow's.
  * Plain tables and inline styles, since that's what email clients render.
  */
-export function renderEmail(essay: Essay, { unsubscribeUrl, review = false, next }: { unsubscribeUrl: string; review?: boolean; next?: Essay | undefined }): Email {
+export function renderEmail(
+  essay: Essay,
+  {
+    unsubscribeUrl,
+    review = false,
+    next,
+    theme,
+    note,
+  }: { unsubscribeUrl: string; review?: boolean; next?: Essay | undefined; theme?: string | undefined; note?: string | undefined },
+): Email {
   const url = essayUrl(essay)
-  const kicker = `${review ? 'Review · ' : ''}Essay · ${essay.minutes} minute read`
+  const kicker = `${review ? 'Review · ' : ''}${theme ?? 'Essay'} · ${essay.minutes} minute read`
+  const themes = `${SITE}/theory/essays`
   const subject = `${essay.title} · ${BOOK_TITLE}`
   const links = deeper(essay)
 
   const text = [
     kicker,
+    ...(note ? ['', `${plain(note)} Choose another theme: ${themes}`] : []),
     '',
     essay.title,
     plain(essay.dek),
@@ -89,6 +101,7 @@ export function renderEmail(essay: Essay, { unsubscribeUrl, review = false, next
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 <tr><td style="padding:0 4px 16px;font:600 13px/1.4 ${UI};letter-spacing:0.08em;text-transform:uppercase;color:#7a6f64;">${escape(BOOK_TITLE)} · daily <a href="${escape(url)}" style="float:right;color:#7a6f64;letter-spacing:0;text-transform:none;font-weight:400;">Read on the web</a></td></tr>
 <tr><td style="background:#fffdf9;border:1px solid #e6ddd0;border-radius:14px;padding:28px 22px 24px;">
+${note ? `<p style="margin:0 0 18px;padding:10px 12px;background:#f6f1e9;border-radius:8px;font:400 14px/1.5 ${UI};color:#3a3129;">${inline(note)} <a href="${themes}" style="color:${COLORS.lit};">Choose another theme</a></p>` : ''}
 <p style="margin:0 0 10px;font:600 12px/1.4 ${UI};letter-spacing:0.08em;text-transform:uppercase;color:#b4532a;">${escape(kicker)}</p>
 <h1 style="margin:0 0 12px;font:600 30px/1.2 ${SERIF};color:#221c17;">${escape(essay.title)}</h1>
 <p style="margin:0 0 24px;padding-bottom:20px;border-bottom:1px solid #e6ddd0;font:400 20px/1.5 ${SERIF};color:#7a6f64;">${inline(essay.dek)}</p>

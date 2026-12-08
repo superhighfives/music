@@ -1,0 +1,37 @@
+---
+import { findChapter } from '~/theory/content/book'
+import { ESSAYS } from '~/theory/content/essays'
+import type { Essay } from '~/theory/content/lesson'
+import { plain } from '~/theory/email/figures'
+import { essayPath } from '~/theory/paths'
+import RollCover from './RollCover.astro'
+
+/** An essay as a card: its harmony drawn as a cover, its number, title, question and the chapters it draws on. */
+interface Props {
+  essay: Essay
+  /** Leaves out the chapters, for tight spaces. */
+  compact?: boolean
+}
+
+const { essay, compact = false } = Astro.props
+const n = String(ESSAYS.indexOf(essay) + 1).padStart(2, '0')
+const chapters = essay.chapters.flatMap((id) => findChapter(id)?.title ?? [])
+---
+
+<a class="ecard" href={essayPath(essay.id)} data-essay={essay.id}>
+  <RollCover essay={essay} />
+  <span class="ebody">
+    <span class="lab"><span class="n">Essay {n}</span> · {essay.minutes} min<span class="esent"></span></span>
+    <b class="et">{essay.title}</b>
+    {!compact && <span class="ed">{plain(essay.dek)}</span>}
+    {
+      !compact && chapters.length > 0 && (
+        <span class="echaps">
+          {chapters.map((c) => (
+            <span>{c}</span>
+          ))}
+        </span>
+      )
+    }
+  </span>
+</a>

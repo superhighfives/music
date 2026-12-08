@@ -1,0 +1,10 @@
+---
+import { findChapter } from '~/theory/content/book'
+import { chapterPath } from '~/theory/paths'
+
+// Chapters moved to /theory/lessons/<id>. Their old addresses, in emails already sent and in bookmarks,
+// redirect there for good.
+const chapter = findChapter(Astro.params.chapter ?? '')
+if (!chapter) return Astro.rewrite('/404')
+return Astro.redirect(chapterPath(chapter.id), 301)
+---

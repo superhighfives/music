@@ -1,8 +1,10 @@
 ---
 import Blocks from '~/theory/components/Blocks.astro'
+import EssayCard from '~/theory/components/EssayCard.astro'
 import { BOOK_TITLE, chapterNumber, findChapter } from '~/theory/content/book'
-import { ESSAYS, findEssay } from '~/theory/content/essays'
+import { ESSAYS, findEssay, themeOf } from '~/theory/content/essays'
 import { inline } from '~/theory/email/figures'
+import { chapterPath, essayPath } from '~/theory/paths'
 import TheoryPage from '~/theory/TheoryPage.astro'
 
 const essay = findEssay(Astro.params.essay ?? '')
@@ -10,6 +12,8 @@ if (!essay) return Astro.rewrite('/404')
 const index = ESSAYS.indexOf(essay)
 const prev = ESSAYS[index - 1]
 const next = ESSAYS[index + 1]
+const theme = themeOf(essay)
+const others = theme?.essays.filter((e) => e !== essay) ?? []
 const chapters = essay.chapters.flatMap((id) => {
   const chapter = findChapter(id)
   return chapter ? [chapter] : []
@@ -20,7 +24,10 @@ const chapters = essay.chapters.flatMap((id) => {
   <div class="readbar" aria-hidden="true"></div>
   <article class="chapter essay">
     <header class="chead">
-      <span class="lab"><a href="/theory/essays">Essays</a> · {index + 1} of {ESSAYS.length}</span>
+      <span class="lab">
+        <a href="/theory/essays">Essays</a>
+        {theme && <> · <a class="etheme" href={`/theory/essays#${theme.id}`}>{theme.title}</a></>} · {index + 1} of {ESSAYS.length}
+      </span>
       <h1>{essay.title}</h1>
       <p class="summary" set:html={inline(essay.dek, '')} />
       <span class="meta">About {essay.minutes} minutes</span>
@@ -32,7 +39,7 @@ const chapters = essay.chapters.flatMap((id) => {
         {
           chapters.map((c) => (
             <li>
-              <a href={`/theory/${c.id}`}>
+              <a href={chapterPath(c.id)}>
                 Chapter {chapterNumber(c)}, {c.title}
               </a>
               <span>{c.summary}</span>
@@ -41,11 +48,23 @@ const chapters = essay.chapters.flatMap((id) => {
         }
       </ul>
     </section>
+    {
+      theme && others.length > 0 && (
+        <section class="sec chessays" aria-labelledby="theme-h">
+          <h2 id="theme-h">More in {theme.title}</h2>
+          <div class="ecards">
+            {others.map((e) => (
+              <EssayCard essay={e} compact />
+            ))}
+          </div>
+        </section>
+      )
+    }
     <div class="cfoot">
       <a class="btn" href="/theory/essays">All essays</a>
       <div class="navbtns">
-        {prev && <a class="btn" href={`/theory/essays/${prev.id}`}>← {prev.title}</a>}
-        {next && <a class="btn" href={`/theory/essays/${next.id}`}>{next.title} →</a>}
+        {prev && <a class="btn" href={essayPath(prev.id)}>← {prev.title}</a>}
+        {next && <a class="btn" href={essayPath(next.id)}>{next.title} →</a>}
       </div>
     </div>
   </article>

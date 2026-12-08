@@ -1,0 +1,52 @@
+---
+/** One line of an edition log: when, an optional bold lead-in, and what changed. */
+export type LogEntry = { date: string; title?: string; text: string }
+
+interface Props {
+  /** Newest first. */
+  entries: LogEntry[]
+  /** How many show before "View all". */
+  show?: number
+}
+
+const { entries, show = 5 } = Astro.props
+const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const more = entries.length - show
+---
+
+<section class="block editionlog" aria-labelledby="log-h">
+  <h2 id="log-h">Edition log</h2>
+  <div class="log">
+    {
+      entries.map((e, i) => (
+        <div hidden={i >= show}>
+          <time datetime={e.date}>{date(e.date)}</time>
+          <span>
+            {e.title && <b>{e.title}</b>} {e.text}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+  {
+    more > 0 && (
+      <button type="button" class="btn logmore" aria-expanded="false" data-more={more}>
+        View all {entries.length}
+      </button>
+    )
+  }
+</section>
+
+<script>
+  // "View all" shows the older entries, and hides them again.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.editionlog .logmore')) {
+    const rows = [...(button.closest('.editionlog')?.querySelectorAll<HTMLElement>('.log > div[hidden]') ?? [])]
+    const total = button.textContent?.trim()
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true'
+      for (const row of rows) row.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+      button.textContent = open ? 'Show fewer' : (total ?? 'View all')
+    })
+  }
+</script>

@@ -33,6 +33,25 @@ describe('emailApi', () => {
     expect(calls).toEqual([])
   })
 
+  it('refuses a theme that doesn’t exist', async () => {
+    const { env: e, calls } = env()
+    expect((await emailApi(request('POST', { theme: 'nope' }), e, '/api/theory/email', 'u1')).status).toBe(400)
+    expect((await emailApi(request('POST', { theme: 3 }), e, '/api/theory/email', 'u1')).status).toBe(400)
+    expect((await emailApi(request('POST', { theme: 'inside-chords' }), e, '/api/theory/email', null)).status).toBe(401)
+    expect(calls).toEqual([])
+  })
+
+  it('chooses a theme, or every essay in order', async () => {
+    const { env: e, calls } = env()
+    await emailApi(request('POST', { theme: 'color-and-mood' }), e, '/api/theory/email', 'u1')
+    await emailApi(request('POST', { theme: null }), e, '/api/theory/email', 'u1')
+    const updates = calls.filter((c) => c.sql.startsWith('UPDATE theory_email SET theme'))
+    expect(updates.map((c) => c.values)).toEqual([
+      ['color-and-mood', 'u1'],
+      [null, 'u1'],
+    ])
+  })
+
   it('only answers GET and POST', async () => {
     const { env: e } = env()
     expect((await emailApi(request('DELETE'), e, '/api/theory/email', 'u1')).status).toBe(405)

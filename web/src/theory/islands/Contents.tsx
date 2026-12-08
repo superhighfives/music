@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { CONTENTS, PARTS, type Entry } from '~/theory/content/book'
+import { chapterPath } from '~/theory/paths'
 import { useSaved } from './store'
 
 type SectionLink = { id: string; title: string }
@@ -46,7 +47,7 @@ function ContentsLine({ entry, current, done, children }: { entry: Entry; curren
     )
   return (
     <>
-      <a className={done ? 'cline done' : 'cline'} href={`/theory/${entry.chapter.id}`} aria-current={entry.chapter.id === current ? 'page' : undefined}>
+      <a className={done ? 'cline done' : 'cline'} href={chapterPath(entry.chapter.id)} aria-current={entry.chapter.id === current ? 'page' : undefined}>
         <span className="n">{done ? '✓' : n}</span>
         <span>{entry.chapter.title}</span>
       </a>

@@ -1,5 +1,6 @@
 import type { Grid, Keys, Roll } from '~/theory/content/lesson'
 import { isBlackKey, midiOf, mod, type Note, parseNote, pitchName, spell } from '~/theory/lib/theory'
+import { targetPath } from '~/theory/paths'
 
 /*
  * The lesson figures, drawn for email. Gmail and Outlook drop SVG, inline or as an image, so every
@@ -31,7 +32,7 @@ export const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt
 export const LINK = /\[([^\]]+)\]\(([a-z0-9/#-]+)\)/g
 
 /** The page a link target opens, under `base`: the site for email, or "" for a link within the site. */
-export const linkHref = (target: string, base = SITE) => `${base}/theory/${target}`
+export const linkHref = (target: string, base = SITE) => `${base}${targetPath(target)}`
 
 /**
  * Text as HTML: `*word*` is bold, and `[words](target)` is a link. Email needs whole URLs, so links use

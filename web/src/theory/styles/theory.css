@@ -256,13 +256,58 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .essay .chead .lab a { color: inherit; }
 .blocks > h2 { margin-block: 36px 14px; }
 .blocks > p, .blocks li { text-wrap: pretty; }
-.deeper, .essaylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.deeper li, .essaylist li { display: grid; gap: 2px; }
-.deeper span, .essaylist .meta { font-size: 15px; color: var(--muted); }
-.essaylist { gap: 26px; }
-.essaylist a { font-size: 22px; font-weight: 600; color: var(--ink); text-decoration-color: var(--line-strong); }
-.essaylist p { margin: 0; color: var(--muted); text-wrap: pretty; }
+.deeper { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.deeper li { display: grid; gap: 2px; }
+.deeper span { font-size: 15px; color: var(--muted); }
 .chessays { margin-block-start: 8px; }
+.chessays .ecards { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .chessays .ecards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.essay .etheme { color: var(--lit-ink); }
+
+/* Essays: themes of cards, each card drawn from its essay's harmony */
+.essayshero .lab a { color: inherit; }
+.essayshero .meta { font-size: 14px; color: var(--muted); }
+.themenav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.themenav a { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; text-decoration: none; }
+.themenav a:hover { border-color: var(--muted); }
+.themenav .n, .ecard .n { font: 500 11.5px var(--mono); letter-spacing: 0.08em; color: var(--lit-ink); }
+.essaysemail { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.themehead { display: grid; gap: 6px; }
+.themehead h2 { margin: 0; }
+.themehead p { color: var(--muted); font-size: 17px; }
+.ecards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.ecard { position: relative; display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--cell); color: inherit; text-decoration: none; transition: border-color 140ms ease, transform 140ms ease; }
+.ecard:hover { border-color: var(--muted); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ecard:hover { transform: translateY(-2px); } }
+.ecard .cover { display: grid; gap: 6px; padding: 16px 16px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ecard .cover svg { display: block; width: 100%; height: 112px; }
+.cover .cv-lane { fill: var(--cell); }
+.cover .cv-lane.black { fill: color-mix(in oklch, var(--surface), var(--cell) 40%); }
+.cover .cv-div { stroke: var(--line); stroke-width: 1; }
+.cover .cv-note { fill: var(--lit); }
+.cover .cv-note.cool { fill: var(--cool); }
+.cover .cv-drone { fill: color-mix(in oklch, var(--muted), transparent 50%); }
+.cover .names { display: flex; font: 500 11px/1.3 var(--mono); color: var(--muted); }
+.cover .names span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.ecard .ebody { display: grid; gap: 8px; align-content: start; padding: 16px 18px 18px; }
+.ecard .et { font-size: 21px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+.ecard .ed { font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.ecard .echaps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ecard .echaps span { padding: 2px 8px; border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--muted); }
+.ecard[data-state='sent'] .esent::after { content: ' · Emailed'; color: var(--good); }
+.ecard[data-state='next'] { border-color: var(--lit); }
+.ecard[data-state='next'] .esent::after { content: ' · Up next'; color: var(--lit-ink); }
+.essaystrip { display: grid; gap: 20px; }
+.essaystrip .ecards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+/* The daily email's theme picker */
+.themepick { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 400 14px var(--sans); cursor: pointer; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-checked='true'] { background: var(--lit-soft); border-color: var(--lit); color: var(--lit-ink); font-weight: 500; }
+.chip:disabled { opacity: 0.6; cursor: default; }
+.chip .count { font: 500 11px var(--mono); color: var(--muted); }
 
 /* A lit black key is darker than a lit white key, so a run such as C, C♯, D doesn't merge into one block. */
 .key.black.lit rect { fill: color-mix(in oklch, var(--lit), black 32%); }

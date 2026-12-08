@@ -1,5 +1,6 @@
-import { ESSAYS } from '~/theory/content/essays'
-import { pickNext, utcDay } from './pick'
+import { ESSAY_THEMES, findTheme } from '~/theory/content/essays'
+import type { Essay } from '~/theory/content/lesson'
+import { pickThemed, utcDay } from './pick'
 import { renderEmail, SITE } from './render'
 
 /** Who the daily email comes from. Its domain must be onboarded to Cloudflare Email Service. */
@@ -10,24 +11,54 @@ export type DailyEnv = { DB: D1Database; EMAIL: SendEmail }
 
 export const unsubscribeUrl = (token: string) => `${SITE}/theory/unsubscribe?t=${encodeURIComponent(token)}`
 
-type Subscriber = { user_id: string; email: string; token: string }
+type Subscriber = { user_id: string; email: string; token: string; theme: string | null }
 
 /**
- * The essays in sending order. Sends are recorded by key in theory_email_sent's `card` column, which
- * also holds the cards sent before essays. "essay." keeps the two apart, since a card key is "<chapter>.<card>".
+ * The essays in sending order, each with its theme. Sends are recorded by key in theory_email_sent's `card`
+ * column, which also holds the cards sent before essays. "essay." keeps the two apart, since a card key is
+ * "<chapter>.<card>".
  */
-const SENDABLE = ESSAYS.map((essay) => ({ key: `essay.${essay.id}`, essay }))
+const SENDABLE = ESSAY_THEMES.flatMap((t) => t.essays.map((essay) => ({ key: `essay.${essay.id}`, essay, theme: t.id })))
+const THEME_IDS = ESSAY_THEMES.map((t) => t.id)
+
+/** When someone was sent each essay or card, by key. */
+export async function sentTimes(db: D1Database, userId: string) {
+  const { results } = await db.prepare('SELECT card, sent_at FROM theory_email_sent WHERE user_id = ?').bind(userId).all<{ card: string; sent_at: number }>()
+  return new Map(results.map((r) => [r.card, r.sent_at]))
+}
+
+/** The essay someone gets next, given their theme and what they've had: also whether it's a review, and the theme it moves them to. */
+export function nextEssay(sent: Map<string, number>, theme: string | null) {
+  const picked = pickThemed(SENDABLE, THEME_IDS, findTheme(theme) ? theme : null, sent)
+  return picked && { essay: picked.item.essay, key: picked.item.key, review: picked.review, theme: picked.theme }
+}
+
+/** Ids of the essays someone has been sent. */
+export const sentEssayIds = (sent: Map<string, number>) => SENDABLE.filter((s) => sent.has(s.key)).map((s) => s.essay.id)
+
+/** The line that tells someone their theme ran out and the email moved on, if it did. */
+function movedOnNote(from: string | null, to: string | null) {
+  const a = findTheme(from)
+  const b = findTheme(to)
+  if (!a || !b || a === b) return undefined
+  return `That’s every essay in *${a.title}*, so today starts *${b.title}*.`
+}
 
 /** Sends one person their next essay, and records it. `record: false` sends a preview without counting it. */
-export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, record = true) {
-  const { results } = await env.DB.prepare('SELECT card, sent_at FROM theory_email_sent WHERE user_id = ?').bind(sub.user_id).all<{ card: string; sent_at: number }>()
-  const sent = new Map(results.map((r) => [r.card, r.sent_at]))
-  const picked = pickNext(SENDABLE, sent)
+export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, record = true): Promise<Essay | null> {
+  const sent = await sentTimes(env.DB, sub.user_id)
+  const picked = nextEssay(sent, sub.theme)
   if (!picked) return null
   const url = unsubscribeUrl(sub.token)
-  // Tomorrow's essay is the one picked once today's counts as sent.
-  const next = pickNext(SENDABLE, sent.set(picked.item.key, now.getTime()))
-  const email = renderEmail(picked.item.essay, { unsubscribeUrl: url, review: picked.review, next: next?.item.essay })
+  // Tomorrow's essay is the one picked once today's counts as sent, in the theme today's moved them to.
+  const next = nextEssay(sent.set(picked.key, now.getTime()), picked.theme)
+  const email = renderEmail(picked.essay, {
+    unsubscribeUrl: url,
+    review: picked.review,
+    next: next?.essay,
+    theme: findTheme(picked.theme)?.title,
+    note: movedOnNote(sub.theme, picked.theme),
+  })
   // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same essay
   // again tomorrow. Recording first would risk the opposite, an essay counted as sent that never arrived.
   await env.EMAIL.send({
@@ -42,11 +73,15 @@ export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, recor
     await env.DB.prepare(
       'INSERT INTO theory_email_sent (user_id, card, sent_at) VALUES (?, ?, ?) ON CONFLICT (user_id, card) DO UPDATE SET sent_at = excluded.sent_at',
     )
-      .bind(sub.user_id, picked.item.key, now.getTime())
+      .bind(sub.user_id, picked.key, now.getTime())
       .run()
     await env.DB.prepare('UPDATE theory_email SET last_sent_on = ? WHERE user_id = ?').bind(utcDay(now), sub.user_id).run()
+    // Their theme ran out, so the next one becomes their choice.
+    if (picked.theme !== sub.theme && findTheme(sub.theme)) {
+      await env.DB.prepare('UPDATE theory_email SET theme = ? WHERE user_id = ?').bind(picked.theme, sub.user_id).run()
+    }
   }
-  return picked.item.essay
+  return picked.essay
 }
 
 /**
@@ -60,7 +95,7 @@ export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, recor
 export async function sendDaily(env: DailyEnv, now = new Date()) {
   const today = utcDay(now)
   const { results } = await env.DB.prepare(
-    'SELECT user_id, email, token FROM theory_email WHERE active = 1 AND (last_sent_on IS NULL OR last_sent_on <> ?)',
+    'SELECT user_id, email, token, theme FROM theory_email WHERE active = 1 AND (last_sent_on IS NULL OR last_sent_on <> ?)',
   )
     .bind(today)
     .all<Subscriber>()

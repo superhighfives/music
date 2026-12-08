@@ -1,4 +1,5 @@
 ---
+import EditionLog from '~/components/EditionLog.astro'
 import PadMark from '~/components/PadMark.astro'
 import KeyBox from '~/production/islands/KeyBox'
 import { Continue, RecipeList, ThemeCards } from '~/production/islands/CourseHome'
@@ -18,7 +19,6 @@ const LOG: [string, string, string][] = [
   ["2026-11-25", "Edition 2.", "A course: six themes and recipes. The Sound quality theme, the “The Peace” vocoder recipe, and the in-this-key panel."],
   ["2026-11-24", "Edition 1.", "Fog & Pulse handbook: map, drums, textures, low end, space, arrangement, live rig."],
 ]
-const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 ---
 
 <ProductionPage title="Production">
@@ -50,20 +50,6 @@ const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB
       <h2>Tools <span class="dim">The plugins and gear these lessons use, with exercises for each.</span></h2>
       <p><a href="/studio">See every tool →</a></p>
     </section>
-    <section class="block">
-      <h2>Edition log</h2>
-      <div class="log">
-        {
-          LOG.map(([d, title, text]) => (
-            <div>
-              <time datetime={d}>{date(d)}</time>
-              <span>
-                <b>{title}</b> {text}
-              </span>
-            </div>
-          ))
-        }
-      </div>
-    </section>
+    <EditionLog entries={LOG.map(([date, title, text]) => ({ date, title, text }))} />
   </div>
 </ProductionPage>
