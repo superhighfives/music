@@ -1,0 +1,16 @@
+#!/bin/sh
+# Links gitignored local files from the main checkout into a new worktree, so it can run straight away.
+# git runs this after `git worktree add`, with a previous HEAD of all zeros. Installed by
+# `git config core.hooksPath .githooks` (see README.md).
+
+[ "$1" = "0000000000000000000000000000000000000000" ] || exit 0
+
+main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
+here="$(git rev-parse --show-toplevel)"
+[ -n "$main" ] && [ "$main" != "$here" ] || exit 0
+
+for file in web/.dev.vars; do
+  if [ -e "$main/$file" ] && [ ! -e "$here/$file" ] && [ ! -L "$here/$file" ]; then
+    ln -s "$main/$file" "$here/$file" && echo "Linked $file from $main"
+  fi
+done

@@ -97,9 +97,14 @@ A music theory book, beginner to advanced, in five parts, in `src/theory/`:
   a chapter, write it, add it to its part's `chapters`, and remove its title from
   `planned`. Add a line to `LOG`.
 - **`content/chapters/<id>.tsx`**: a chapter's `id` (its address,
-  `/theory/<id>`, and the key progress is saved under, so never rename one),
+  `/theory/lessons/<id>`, and the key progress is saved under, so never rename one),
   title, summary, `cards` and `check`, plus any figures only it uses.
 - **`chapters/<id>.mdx`**: the chapter's text.
+- **`content/essays/`**: the essays, long reads on one question each, at
+  `/theory/essays/<id>`. `index.ts` groups them into `ESSAY_THEMES`, in sending
+  order. Never rename an essay's or a theme's `id`: sends and chosen themes are
+  stored by them. Paths into the book are built in `paths.ts`; the old
+  `/theory/<id>` chapter addresses redirect to `/theory/lessons/<id>`.
 - **Cards** are a chapter's key ideas: plain text, each one making sense on its
   own, because the daily email sends them one at a time. `*word*` is bold. Never
   rename a card's `id` either; the email tracks what each person was sent by it.
@@ -119,16 +124,20 @@ Progress (chapters read, checks passed, where you were) syncs to an account as
 
 #### The daily email
 
-Signed in, the book's home page has a switch for one card a day by email
+Signed in, the book's home page and `/theory/essays` have a switch for one essay
+a day by email, and a choice of theme: every essay in order, or one theme
 (`/api/theory/email`, in `src/theory/email/api.ts`). A cron
 (`0 7-23 * * *`, in `alchemy.run.ts`, prod only) runs `sendDaily` in
-`src/theory/email/daily.ts`: each subscriber gets the first card in reading order
-they haven't had, so cards from new chapters join the queue wherever they fall;
-once they've had every card, the one sent longest ago comes round as review.
+`src/theory/email/daily.ts`: each subscriber gets the first essay they haven't had,
+from their theme if they chose one, so new essays join the queue wherever they
+fall. When a chosen theme runs out, the email moves on to the next theme with
+essays they haven't had, stores it as their choice, and says so. Once they've had
+every essay, the one sent longest ago comes round as review.
 The 07:00 UTC run sends; later runs that day only retry anyone a failure skipped,
 since each person's last send day is recorded. "Send one now" sends a preview
 that doesn't count, at most once every ten minutes.
-Subscribers and what they've been sent are in D1 (`migrations/0002_theory_email.sql`).
+Subscribers, their themes and what they've been sent are in D1 (`migrations/0002_theory_email.sql`,
+`0003_theory_email_theme.sql`).
 Each email has a one-click unsubscribe link, `/theory/unsubscribe?t=<token>`
 (`src/pages/theory/unsubscribe.ts`).
 
@@ -202,6 +211,10 @@ Before the first `pnpm dev`, copy `.dev.vars.example` to `.dev.vars` and fill in
 Clerk's development keys. Alchemy needs a profile with Cloudflare connected:
 `pnpm exec alchemy profile edit` in a terminal. The local database is created and
 migrated on start.
+
+New git worktrees get `.dev.vars` as a symlink to the main checkout's, from
+`.githooks/post-checkout`. Turn the hook on once per clone:
+`git config core.hooksPath .githooks`.
 
 Alchemy pins its own `workerd`, which is older than our compatibility date. The
 `pnpm.overrides` entry in `package.json` raises it; remove it once Alchemy's pin
