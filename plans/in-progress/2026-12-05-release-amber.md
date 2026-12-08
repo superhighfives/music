@@ -62,6 +62,7 @@ The first run in Live led to five changes before release:
 - **Banks:** four, 30 parameters plus Program, under Live's 32. Wow moved to the Found bank.
 - **Presets:** 13, adding Next Room, Echo Chamber and Bowed Metal.
 - **Header:** the preset, Key │ Scale, Tempo (standalone only), the computer keyboard (an icon, with the octave while on) and Settings share one chip style: hover, a keyboard-only focus ring, no press scale. An edited preset shows an amber asterisk. When Sync is on, Echo time dims and shows the synced time.
+- **Drawn controls:** some controls draw what they do in place of a dial, in their own Push slots, as tall as a dial with names and values underneath: Swell and Glide (level rise and pitch slide on one time axis), Echo time, Sync and Feedback (the repeats; drag across for time, up and down for feedback; Sync is a menu, and with Sync on only feedback moves), Low cut and High cut (the response, +3 to -24 dB; the handles can't cross in the UI, but automation can), and Width (a stereo image in the dial). Pictures fade out at the sides and fill with a gradient.
 
 ## Tasks
 

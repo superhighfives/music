@@ -92,7 +92,16 @@ function svg(name: string, attributes: Record<string, string | number>) {
 
 // A knob is an ARIA slider: drag up or down, use the arrow keys, or double-click to reset. Its arc covers 270°.
 const ARC = 0.75 * 2 * Math.PI * 15
-type Knob = { el: HTMLElement; dial: Element; value: HTMLElement; name: HTMLElement; param?: Param; dragging: boolean }
+// `draw` stands in for the dial on controls drawn another way, such as the cuts' graph.
+type Knob = {
+  el: HTMLElement
+  dial: Element
+  value: HTMLElement
+  name: HTMLElement
+  param?: Param
+  dragging: boolean
+  draw?: (value: number) => void
+}
 const knobs = new Map<string, Knob>()
 
 function setParam(id: string, value: number) {
@@ -121,9 +130,10 @@ function knob(id: string): HTMLElement {
     return cell
   }
 
-  const dial = svg('svg', { viewBox: '0 0 38 38', class: 'dial', 'aria-hidden': 'true' })
-  const track = svg('circle', { cx: 19, cy: 19, r: 15, class: 'track', 'stroke-dasharray': `${ARC} 1000` })
-  const fill = svg('circle', { cx: 19, cy: 19, r: 15, class: 'fill', 'stroke-dasharray': `0 1000` })
+  const stereo = id === 'width'
+  const dial = svg('svg', { viewBox: '0 0 38 38', class: stereo ? 'dial stereo' : 'dial', 'aria-hidden': 'true' })
+  const track = svg('circle', { cx: 19, cy: 19, r: stereo ? 16 : 15, class: 'track', 'stroke-dasharray': stereo ? '' : `${ARC} 1000` })
+  const fill = stereo ? svg('ellipse', { cx: 19, cy: 19, rx: 16, ry: 10, class: 'image' }) : svg('circle', { cx: 19, cy: 19, r: 15, class: 'fill', 'stroke-dasharray': `0 1000` })
   dial.append(track, fill)
   const slider = document.createElement('div')
   slider.className = 'slider'
@@ -136,6 +146,7 @@ function knob(id: string): HTMLElement {
   slider.append(dial)
   cell.append(slider, name, value)
   const k: Knob = { el: slider, dial: fill, value, name, dragging: false }
+  if (stereo) k.draw = (v) => drawWidth(k, v)
   knobs.set(id, k)
 
   // Dragging 200 px covers the whole range; Shift makes it finer. The value runs on locally while dragging, so
@@ -164,6 +175,7 @@ function knob(id: string): HTMLElement {
   }
   slider.addEventListener('pointerup', stop)
   slider.addEventListener('pointercancel', stop)
+  slider.addEventListener('lostpointercapture', stop)
   slider.addEventListener('dblclick', () => k.param && setParam(id, k.param.default))
   value.addEventListener('click', () => editValue(id, k))
   slider.addEventListener('keydown', (event) => {
@@ -214,7 +226,404 @@ function editValue(id: string, k: Knob) {
 }
 
 function paint(k: Knob, value: number) {
-  k.dial.setAttribute('stroke-dasharray', `${value * ARC} 1000`)
+  if (k.draw) k.draw(value)
+  else k.dial.setAttribute('stroke-dasharray', `${value * ARC} 1000`)
+}
+
+// Some controls draw what they do in place of a dial: a strip as tall as a dial, as wide as its controls' slots,
+// with each control's name and value underneath in its own slot, so it stays on Push's grid. A strip has handles:
+// drag one (Shift for finer), use the arrow keys on it, or double-click to reset it. Pressing anywhere on the
+// strip takes the nearest handle and moves it from where it was, so a press never jumps a value. The values type
+// like a knob's.
+//
+// The skewed ranges match createLayout in Source/Amber.cpp (JUCE's setSkewForCentre).
+type Range = { low: number; high: number; centre?: number }
+const RANGES: Record<string, Range> = {
+  swell: { low: 0.1, high: 20, centre: 3 },
+  glide: { low: 0, high: 10, centre: 1 },
+  echoTime: { low: 60, high: 1200, centre: 350 },
+  echoFeedback: { low: 0, high: 0.95 },
+  lowCut: { low: 20, high: 2000, centre: 150 },
+  highCut: { low: 500, high: 20000, centre: 5000 },
+}
+const skewOf = (r: Range) => (r.centre === undefined ? 1 : Math.log(0.5) / Math.log((r.centre - r.low) / (r.high - r.low)))
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const realFrom = (id: string, value: number) => {
+  const r = RANGES[id]!
+  return r.low + (r.high - r.low) * Math.pow(clamp01(value), 1 / skewOf(r))
+}
+const valueFrom = (id: string, real: number) => {
+  const r = RANGES[id]!
+  return Math.pow(clamp01((real - r.low) / (r.high - r.low)), skewOf(r))
+}
+
+// Sync: with a note value chosen, the echo follows the tempo (the host's, or in the standalone app, its Tempo
+// setting). The beats match syncBeats in Source/Engine.h, and the names syncChoices in Source/Amber.cpp.
+const SYNC_NAMES = ['Off', '1/16', '1/16 D', '1/8 T', '1/8', '1/8 D', '1/4 T', '1/4', '1/4 D', '1/2']
+const SYNC_BEATS = [0.25, 0.375, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2]
+let tempo = 120
+const syncIndex = (value: number) => Math.round(value * (SYNC_NAMES.length - 1))
+const syncedMs = (syncValue: number) => {
+  const beats = SYNC_BEATS[syncIndex(syncValue) - 1]
+  return beats === undefined ? undefined : Math.min(2000, (beats * 60000) / tempo)
+}
+
+type Size = { width: number; height: number }
+type Point = { x: number; y: number }
+// A handle moves one control across, one up and down, or one each. `at` says where it sits (undefined hides it);
+// `x` and `y` turn a position back into the control's value.
+type HandleSpec = {
+  label: string
+  at: (v: Record<string, number>, s: Size) => Point | undefined
+  x?: { id: string; from: (x: number, v: Record<string, number>, s: Size) => number }
+  y?: { id: string; from: (y: number, v: Record<string, number>, s: Size) => number }
+}
+type StripSpec = {
+  ids: string[]
+  className: string
+  initial: Record<string, number>
+  handles: HandleSpec[]
+  // Draws the picture into `layer`, given the values and the size.
+  render: (layer: SVGGElement, v: Record<string, number>, s: Size, fill: string) => void
+  // A slot whose value is a menu, such as Sync: its choices.
+  menus?: Record<string, string[]>
+}
+// Where the pictures start and end: inside the fade at each side.
+const INSET = 13
+let stripCount = 0
+const redraws = new Map<string, () => void>()
+
+function strip(spec: StripSpec): HTMLElement {
+  const cell = document.createElement('div')
+  cell.className = `knob strip ${spec.className}`
+  cell.style.gridColumn = `span ${spec.ids.length}`
+  const area = Object.assign(document.createElement('div'), { className: 'strip-area' })
+  const picture = svg('svg', { class: 'strip-picture', 'aria-hidden': 'true' })
+  // The fill under a curve fades downward.
+  const fillId = `strip-fill-${++stripCount}`
+  const defs = svg('defs', {})
+  const gradient = svg('linearGradient', { id: fillId, x1: 0, y1: 0, x2: 0, y2: 1, gradientUnits: 'userSpaceOnUse' })
+  gradient.append(svg('stop', { offset: 0, class: 'fill-top' }), svg('stop', { offset: 1, class: 'fill-bottom' }))
+  defs.append(gradient)
+  const layer = svg('g', {}) as SVGGElement
+  picture.append(defs, layer)
+  area.append(picture)
+  const slots = Object.assign(document.createElement('div'), { className: 'strip-slots' })
+  cell.append(area, slots)
+
+  const values: Record<string, number> = { ...spec.initial }
+  const size: Size = { width: 0, height: 0 }
+  const handles: { spec: HandleSpec; el: HTMLElement }[] = []
+  const slotsById = new Map<string, HTMLElement>()
+  const draw = () => {
+    if (size.width === 0) return
+    // The fade runs down the strip, not down each shape, so a narrow peak still fades as a wide one does.
+    gradient.setAttribute('y2', String(size.height))
+    layer.replaceChildren()
+    spec.render(layer, values, size, `url(#${fillId})`)
+    for (const h of handles) {
+      const at = h.spec.at(values, size)
+      h.el.hidden = at === undefined
+      if (at) h.el.style.translate = `${at.x}px ${at.y}px`
+    }
+  }
+  for (const id of spec.ids) redraws.set(id, draw)
+  new ResizeObserver(() => {
+    size.width = area.clientWidth
+    size.height = area.clientHeight
+    picture.setAttribute('viewBox', `0 0 ${size.width} ${size.height}`)
+    draw()
+  }).observe(area)
+
+  // Each control's name and value, in its own slot. A control with a handle is focused through it.
+  for (const id of spec.ids) {
+    const slot = Object.assign(document.createElement('span'), { className: 'strip-slot' })
+    const name = Object.assign(document.createElement('span'), { className: 'knob-name', id: `${id}-name` })
+    const value = Object.assign(document.createElement('span'), { className: 'knob-value' })
+    const choices = spec.menus?.[id]
+    let el: HTMLElement = value
+    if (choices) {
+      // A menu, drawn as the value with a chevron, the real select laid over it.
+      const menu = Object.assign(document.createElement('select'), { className: 'value-menu' })
+      menu.setAttribute('aria-labelledby', `${id}-name`)
+      menu.append(...choices.map((choice, i) => new Option(choice, String(i))))
+      menu.addEventListener('change', () => {
+        setParam(id, Number(menu.value) / (choices.length - 1))
+        menu.blur()
+      })
+      const face = Object.assign(document.createElement('span'), { className: 'knob-value menu-face' })
+      face.append(value, svg('svg', { viewBox: '0 0 8 8', class: 'menu-chevron', 'aria-hidden': 'true' }))
+      face.lastElementChild?.append(svg('path', { d: 'M1.5 3l2.5 2.5L6.5 3' }))
+      value.className = ''
+      face.append(menu)
+      slot.append(name, face)
+      el = menu
+    } else slot.append(name, value)
+    slots.append(slot)
+    slotsById.set(id, slot)
+    const k: Knob = {
+      el,
+      dial: el,
+      value,
+      name,
+      dragging: false,
+      draw: (v) => {
+        values[id] = v
+        if (choices && el instanceof HTMLSelectElement) el.value = String(Math.round(v * (choices.length - 1)))
+        draw()
+      },
+    }
+    knobs.set(id, k)
+    if (!choices) value.addEventListener('click', () => editValue(id, k))
+  }
+
+  for (const handleSpec of spec.handles) {
+    const el = Object.assign(document.createElement('div'), { className: 'strip-handle' })
+    el.tabIndex = 0
+    el.setAttribute('role', 'slider')
+    el.setAttribute('aria-label', handleSpec.label)
+    area.append(el)
+    handles.push({ spec: handleSpec, el })
+    // While a handle is selected, the names of the controls it moves light up.
+    const light = (on: boolean) => {
+      for (const axis of [handleSpec.x, handleSpec.y]) if (axis) slotsById.get(axis.id)?.classList.toggle('active', on)
+    }
+    el.addEventListener('focus', () => light(true))
+    el.addEventListener('blur', () => light(false))
+    // The arrows move the handle's controls: left and right, up and down.
+    el.addEventListener('keydown', (event) => {
+      const sideways = { ArrowRight: 0.01, ArrowLeft: -0.01, PageUp: 0.1, PageDown: -0.1, Home: -1, End: 1 }[event.key]
+      const upDown = { ArrowUp: 0.01, ArrowDown: -0.01 }[event.key]
+      const axis = upDown !== undefined ? (handleSpec.y ?? handleSpec.x) : (handleSpec.x ?? handleSpec.y)
+      const change = upDown ?? sideways
+      if (!axis || change === undefined) return
+      event.preventDefault()
+      event.stopPropagation()
+      // Through the position, so the handle's limits (such as the cuts not crossing) hold for keys too.
+      const k = knobs.get(axis.id)
+      if (!k?.param) return
+      const next = clamp01(k.param.value + change)
+      const before = values[axis.id]!
+      values[axis.id] = next
+      const at = handleSpec.at(values, size)
+      values[axis.id] = before
+      if (!at) return
+      setParam(axis.id, axis === handleSpec.x ? axis.from(at.x, values, size) : axis.from(at.y, values, size))
+    })
+  }
+
+  let drag: { handle: (typeof handles)[number]; start: Point; from: Point } | undefined
+  area.addEventListener('pointerdown', (event) => {
+    stop()
+    if (event.button !== 0 || size.width === 0) return
+    const box = area.getBoundingClientRect()
+    const press = { x: event.clientX - box.left, y: event.clientY - box.top }
+    let nearest: { handle: (typeof handles)[number]; at: Point; distance: number } | undefined
+    for (const handle of handles) {
+      const at = handle.spec.at(values, size)
+      if (!at) continue
+      const distance = Math.hypot(at.x - press.x, at.y - press.y)
+      if (!nearest || distance < nearest.distance) nearest = { handle, at, distance }
+    }
+    if (!nearest) return
+    event.preventDefault()
+    area.setPointerCapture(event.pointerId)
+    nearest.handle.el.focus()
+    area.classList.add('dragging')
+    drag = { handle: nearest.handle, start: { x: event.clientX, y: event.clientY }, from: nearest.at }
+    for (const axis of [nearest.handle.spec.x, nearest.handle.spec.y]) {
+      if (!axis) continue
+      const k = knobs.get(axis.id)
+      if (k) k.dragging = true
+      send('begin', axis.id)
+    }
+  })
+  area.addEventListener('pointermove', (event) => {
+    if (!drag) return
+    const fine = event.shiftKey ? 0.1 : 1
+    const x = Math.min(size.width - INSET, Math.max(INSET, drag.from.x + (event.clientX - drag.start.x) * fine))
+    const y = Math.min(size.height - 3, Math.max(3, drag.from.y + (event.clientY - drag.start.y) * fine))
+    const { spec: h } = drag.handle
+    const next: [string, number][] = []
+    if (h.x) next.push([h.x.id, h.x.from(x, values, size)])
+    if (h.y) next.push([h.y.id, h.y.from(y, values, size)])
+    for (const [id, value] of next) {
+      send('set', { id, value })
+      values[id] = value
+    }
+    draw()
+  })
+  const stop = () => {
+    if (!drag) return
+    for (const axis of [drag.handle.spec.x, drag.handle.spec.y]) {
+      if (!axis) continue
+      const k = knobs.get(axis.id)
+      if (k) k.dragging = false
+      send('end', axis.id)
+    }
+    drag = undefined
+    area.classList.remove('dragging')
+  }
+  area.addEventListener('pointerup', stop)
+  area.addEventListener('pointercancel', stop)
+  // A release the web view never saw (outside the window, say) still ends the drag.
+  area.addEventListener('lostpointercapture', stop)
+  // A double-click resets the controls of the handle the first press took.
+  area.addEventListener('dblclick', () => {
+    const handle = handles.find((h) => h.el === document.activeElement)
+    for (const axis of [handle?.spec.x, handle?.spec.y]) {
+      const param = axis && knobs.get(axis.id)?.param
+      if (axis && param) setParam(axis.id, param.default)
+    }
+  })
+  return cell
+}
+
+const path = (points: Point[]) => `M${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')}`
+const filled = (points: Point[], s: Size) => `${path(points)}L${points.at(-1)!.x.toFixed(1)},${s.height}L${points[0]!.x.toFixed(1)},${s.height}Z`
+const across = (s: Size) => s.width - 2 * INSET
+
+// Swell and Glide, against one time axis (Swell's range, 0.1 to 20 s, skewed as its knob is): when a chord
+// plays, the level (the amber fill) rises over Swell, and the pitch (the light line) slides from the last chord's
+// note over Glide. Both get about 95% of the way in their time, as in Source/Engine.h.
+function envelope(): HTMLElement {
+  const xOf = (t: number, s: Size) => INSET + across(s) * valueFrom('swell', Math.max(0.1, t))
+  const tOf = (x: number, s: Size) => realFrom('swell', (x - INSET) / across(s))
+  const levelY = (level: number, s: Size) => s.height - 3 - level * (s.height - 9)
+  const pitchY = (amount: number, s: Size) => s.height * (0.72 - 0.42 * amount)
+  return strip({
+    ids: ['swell', 'glide'],
+    className: 'envelope',
+    initial: { swell: valueFrom('swell', 5), glide: valueFrom('glide', 1.5) },
+    handles: [
+      {
+        label: 'Swell',
+        at: (v, s) => ({ x: xOf(realFrom('swell', v.swell!), s), y: levelY(0.95, s) }),
+        x: { id: 'swell', from: (x, _v, s) => valueFrom('swell', tOf(x, s)) },
+      },
+      {
+        label: 'Glide',
+        at: (v, s) => ({ x: xOf(realFrom('glide', v.glide!), s), y: pitchY(0.95, s) }),
+        x: { id: 'glide', from: (x, _v, s) => valueFrom('glide', x <= INSET + 1 ? 0 : tOf(x, s)) },
+      },
+    ],
+    render: (layer, v, s, fill) => {
+      const swell = realFrom('swell', v.swell!)
+      const glide = realFrom('glide', v.glide!)
+      const level: Point[] = []
+      const pitch: Point[] = []
+      for (let i = 0; i <= 120; i++) {
+        const x = INSET + (i / 120) * across(s)
+        const t = i === 0 ? 0 : tOf(x, s)
+        level.push({ x, y: levelY(1 - Math.exp((-3 * t) / swell), s) })
+        pitch.push({ x, y: pitchY(glide < 0.001 ? (i === 0 ? 0 : 1) : 1 - Math.exp((-3 * t) / glide), s) })
+      }
+      const grid = svg('g', { class: 'grid' })
+      for (const t of [1, 10]) grid.append(svg('line', { x1: xOf(t, s), x2: xOf(t, s), y1: 0, y2: s.height }))
+      layer.append(
+        grid,
+        svg('path', { d: filled(level, s), fill, class: 'area' }),
+        svg('path', { d: path(level), class: 'curve' }),
+        svg('path', { d: path(pitch), class: 'curve second' }),
+      )
+    },
+  })
+}
+
+// The echo: the sound at the left, then each repeat, quieter by Feedback each time, against 0 to 2.5 s. Drag the
+// first repeat across for Echo time and up or down for Feedback. With Sync on, the tempo sets the time, so the
+// repeats sit where Sync puts them and the handle only moves up and down.
+function echo(): HTMLElement {
+  const SPAN = 2500
+  const xOf = (ms: number, s: Size) => INSET + (across(s) * Math.min(ms, SPAN)) / SPAN
+  const yOf = (level: number, s: Size) => s.height - 3 - level * (s.height - 9)
+  const timeMs = (v: Record<string, number>) => syncedMs(v.echoSync!) ?? realFrom('echoTime', v.echoTime!)
+  return strip({
+    ids: ['echoTime', 'echoSync', 'echoFeedback'],
+    className: 'echo',
+    initial: { echoTime: valueFrom('echoTime', 520), echoSync: 0, echoFeedback: valueFrom('echoFeedback', 0.5) },
+    menus: { echoSync: SYNC_NAMES },
+    handles: [
+      {
+        label: 'Echo time and Feedback',
+        at: (v, s) => ({ x: xOf(timeMs(v), s), y: yOf(realFrom('echoFeedback', v.echoFeedback!), s) }),
+        x: {
+          id: 'echoTime',
+          from: (x, v, s) =>
+            syncedMs(v.echoSync!) === undefined ? valueFrom('echoTime', ((x - INSET) / across(s)) * SPAN) : v.echoTime!,
+        },
+        y: { id: 'echoFeedback', from: (y, _v, s) => valueFrom('echoFeedback', (s.height - 3 - y) / (s.height - 9)) },
+      },
+    ],
+    render: (layer, v, s) => {
+      const ms = timeMs(v)
+      const feedback = realFrom('echoFeedback', v.echoFeedback!)
+      const taps = svg('g', { class: 'taps' })
+      taps.append(svg('line', { x1: xOf(0, s), x2: xOf(0, s), y1: s.height, y2: yOf(1, s), class: 'dry' }))
+      let level = feedback
+      for (let n = 1; n * ms <= SPAN && level > 0.02; n++, level *= feedback) {
+        const x = xOf(n * ms, s)
+        taps.append(svg('line', { x1: x, x2: x, y1: s.height, y2: yOf(level, s), style: `opacity: ${0.35 + 0.65 * Math.sqrt(level / feedback)}` }))
+      }
+      layer.append(taps)
+    },
+  })
+}
+
+// Low cut and High cut, as an EQ draws them: frequency across (20 Hz to 20 kHz, log), level up the side from
+// +3 to -24 dB. The curves are the 12 dB per octave Butterworths of Cut in Source/Engine.h. The handles sit at
+// each cut and can't be dragged past each other. Host automation or Push can still cross them, and the graph
+// then shows the narrow band that's left.
+function cuts(): HTMLElement {
+  const xOf = (hz: number, s: Size) => INSET + (across(s) * Math.log(hz / 20)) / Math.log(1000)
+  const hzOf = (x: number, s: Size) => 20 * Math.pow(1000, (x - INSET) / across(s))
+  const yOf = (db: number, s: Size) => 4 + ((3 - Math.max(-60, db)) / 27) * (s.height - 8)
+  const dbAt = (hz: number, v: Record<string, number>) => {
+    const low = Math.pow(hz / realFrom('lowCut', v.lowCut!), 4)
+    const high = Math.pow(hz / realFrom('highCut', v.highCut!), 4)
+    return 10 * Math.log10((low / (1 + low)) * (1 / (1 + high)))
+  }
+  const handle = (id: 'lowCut' | 'highCut', label: string): HandleSpec => ({
+    label,
+    at: (v, s) => {
+      const hz = realFrom(id, v[id]!)
+      return { x: xOf(hz, s), y: yOf(dbAt(hz, v), s) }
+    },
+    x: {
+      id,
+      from: (x, v, s) => {
+        const other = realFrom(id === 'lowCut' ? 'highCut' : 'lowCut', v[id === 'lowCut' ? 'highCut' : 'lowCut']!)
+        const hz = hzOf(x, s)
+        return valueFrom(id, id === 'lowCut' ? Math.min(hz, other) : Math.max(hz, other))
+      },
+    },
+  })
+  return strip({
+    ids: ['lowCut', 'highCut'],
+    className: 'cuts',
+    initial: { lowCut: 0, highCut: 1 },
+    handles: [handle('lowCut', 'Low cut'), handle('highCut', 'High cut')],
+    render: (layer, v, s, fill) => {
+      const points: Point[] = []
+      // Edge to edge, past 20 Hz and 20 kHz, so the slopes run on into the fade.
+      for (let i = 0; i <= 160; i++) {
+        const x = (i / 160) * s.width
+        points.push({ x, y: yOf(dbAt(hzOf(x, s), v), s) })
+      }
+      const grid = svg('g', { class: 'grid' })
+      for (const hz of [100, 1000, 10000]) grid.append(svg('line', { x1: xOf(hz, s), x2: xOf(hz, s), y1: 0, y2: s.height }))
+      grid.append(svg('line', { x1: 0, x2: s.width, y1: yOf(0, s), y2: yOf(0, s), class: 'zero' }))
+      layer.append(grid, svg('path', { d: filled(points, s), fill, class: 'area' }), svg('path', { d: path(points), class: 'curve' }))
+    },
+  })
+}
+
+// Width as a stereo image, in a dial's place: mono is a line straight up, 100% a circle, 200% wide and flat. It
+// turns like a knob.
+function drawWidth(k: Knob, value: number) {
+  const ellipse = k.dial
+  ellipse.setAttribute('rx', String(Math.max(0.75, 13 * Math.pow(2 * value, 0.4))))
+  ellipse.setAttribute('ry', String(16 - 6 * value))
 }
 
 for (const [index, bank] of BANKS.entries()) {
@@ -223,7 +632,10 @@ for (const [index, bank] of BANKS.entries()) {
   const heading = document.createElement('h2')
   heading.append(Object.assign(document.createElement('span'), { textContent: bank.title }), Object.assign(document.createElement('span'), { textContent: `Bank ${index + 1}` }))
   const grid = Object.assign(document.createElement('div'), { className: 'knobs' })
-  grid.append(...bank.ids.map(knob))
+  // A strip takes its first control's place, and spans the rest of its controls' slots.
+  const STRIPS: Record<string, () => HTMLElement> = { swell: envelope, echoTime: echo, lowCut: cuts }
+  const SPANNED = new Set(['glide', 'echoSync', 'echoFeedback', 'highCut'])
+  grid.append(...bank.ids.filter((id) => !SPANNED.has(id)).map((id) => STRIPS[id]?.() ?? knob(id)))
   for (let i = bank.ids.length; i < 8; i++) {
     const empty = Object.assign(document.createElement('div'), { className: 'knob empty' })
     empty.setAttribute('aria-hidden', 'true')
@@ -256,20 +668,17 @@ backend?.addEventListener('params', (payload) => {
   showNext()
 })
 
-// Sync: with a note value chosen, the echo follows the tempo (the host's, or in the standalone app, its Tempo
-// setting), so Echo time dims and shows the time Sync sets. The beats match syncBeats in Source/Engine.h.
-const SYNC_BEATS = [0.25, 0.375, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2]
-let tempo = 120
-
+// With Sync on, Echo time dims and shows the time Sync sets.
 function showSync() {
   const time = knobs.get('echoTime')
   const sync = knobs.get('echoSync')?.param
   if (!time?.param || !sync) return
-  const beats = SYNC_BEATS[Math.round(sync.value * SYNC_BEATS.length) - 1]
-  time.el.closest('.knob')?.classList.toggle('synced', beats !== undefined)
+  const ms = syncedMs(sync.value)
+  time.name.parentElement?.classList.toggle('synced', ms !== undefined)
+  redraws.get('echoTime')?.()
   if (time.value.querySelector('input')) return
-  time.value.textContent = beats === undefined ? time.param.text : `${Math.round(Math.min(2000, (beats * 60000) / tempo))} ms`
-  time.value.title = beats === undefined ? '' : `Set by Sync at ${Math.round(tempo)} BPM`
+  time.value.textContent = ms === undefined ? time.param.text : `${Math.round(ms)} ms`
+  time.value.title = ms === undefined ? '' : `Set by Sync at ${Math.round(tempo)} BPM`
 }
 
 backend?.addEventListener('tempo', (payload) => {
