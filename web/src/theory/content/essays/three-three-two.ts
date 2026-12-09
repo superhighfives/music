@@ -14,11 +14,11 @@ export const threeThreeTwo: Essay = {
       grid: {
         rows: [
           { name: '4 + 4', hits: 'x...x...' },
-          { name: '3 + 3 + 2', hits: 'x..x..x.' },
+          { name: '3 + 3 + 2', hits: 'x..x..x.', muted: true },
           { name: 'Beat', hits: 'o.o.o.o.' },
         ],
         perBeat: 2,
-        caption: 'One bar of eight eighth notes. Clap the first row, then the second, while a foot taps the beat. 4 + 4 lands on beats 1 and 3. 3 + 3 + 2 lands on 1, the “&” of 2, and 4.',
+        caption: 'One bar of eight eighth notes. Hear the first row, then the second, over the beat. 4 + 4 lands on beats 1 and 3. 3 + 3 + 2 lands on 1, the “&” of 2, and 4.',
       },
     },
     {
@@ -43,7 +43,7 @@ export const threeThreeTwo: Essay = {
       grid: {
         rows: [
           { name: '2 + 2 + 2', hits: 'x.x.x.' },
-          { name: '3 + 3', hits: 'x..x..' },
+          { name: '3 + 3', hits: 'x..x..', muted: true },
         ],
         perBeat: 2,
         caption: 'The same six eighth notes, grouped two ways. In twos they make three beats, 3/4. In threes they make two, 6/8.',
@@ -71,7 +71,7 @@ export const threeThreeTwo: Essay = {
         rows: [
           { name: 'Kick', hits: 'x...x...x...x...' },
           { name: 'Tresillo', hits: 'x.....x.....x...' },
-          { name: 'Charleston', hits: 'x.....x.........' },
+          { name: 'Charleston', hits: 'x.....x.........', muted: true },
         ],
         caption: 'One bar of sixteenths. The kick on every beat, the tresillo on 1, the “&” of 2 and 4, and the Charleston on 1 and the “&” of 2 only.',
       },

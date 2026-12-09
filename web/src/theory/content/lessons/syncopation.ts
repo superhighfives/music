@@ -25,7 +25,7 @@ export const syncopation: Lessons = {
           { name: 'Hi-hat', hits: 'x.x.x.x.x.x.x.x.' },
           { name: 'Snare', hits: '....x.......x...' },
           { name: 'Kick, straight', hits: 'x.......x.......' },
-          { name: 'Kick, syncopated', hits: 'x.....x...x.....' },
+          { name: 'Kick, syncopated', hits: 'x.....x...x.....', muted: true },
         ],
         perBeat: 4,
         caption: 'One bar of sixteenths. The straight kick hits 1 and 3. The syncopated one hits 1, the & of 2 and the & of 3, skipping beat 3 entirely.',

@@ -64,7 +64,7 @@ export const meter: Lessons = {
       grid: {
         rows: [
           { name: 'In 4/4', hits: 'xoooxoooxooo' },
-          { name: 'In 3/4', hits: 'xooxooxooxoo' },
+          { name: 'In 3/4', hits: 'xooxooxooxoo', muted: true },
         ],
         perBeat: 1,
         caption: 'Twelve beats, one step each. The bright cells mark the first beat of each bar: three bars of four, or four bars of three.',

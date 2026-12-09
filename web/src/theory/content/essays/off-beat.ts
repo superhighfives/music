@@ -15,14 +15,14 @@ export const offBeat: Essay = {
         rows: [
           { name: 'Kick', hits: 'x.x.x.x.' },
           { name: 'Hi-hat, on', hits: 'x.x.x.x.' },
-          { name: 'Hi-hat, off', hits: '.x.x.x.x' },
+          { name: 'Hi-hat, off', hits: '.x.x.x.x', muted: true },
         ],
         perBeat: 2,
-        caption: 'One bar, two steps to a beat. Tap the kick with one hand and the first hi-hat row with the other: a march. Keep the kick and switch to the second row: the hi-hat moves between the beats.',
+        caption: 'One bar, two steps to a beat. The kick with the first hi-hat row is a march. Keep the kick and swap to the second row, and the hi-hat moves between the beats.',
       },
     },
     {
-      p: 'You can hear the same thing on a piano. Play a low C and a C chord together on every beat, then split them: the low note on the beat and the chord on the “&” between. It’s the oldest trick in dance music, from the oom-pah of a polka to the chop of a ska guitar. To see why such a small move does so much, we need to see what your body is doing while it listens.',
+      p: 'Play the grid to hear it on drums. You can hear the same thing on a piano, too. Play a low C and a C chord together on every beat, then split them: the low note on the beat and the chord on the “&” between. It’s the oldest trick in dance music, from the oom-pah of a polka to the chop of a ska guitar. To see why such a small move does so much, we need to see what your body is doing while it listens.',
     },
     {
       roll: {
@@ -46,13 +46,13 @@ export const offBeat: Essay = {
     {
       grid: {
         rows: [
-          { name: 'Bar', hits: 'x...............' },
-          { name: 'Half bar', hits: 'x.......x.......' },
-          { name: 'Beats', hits: 'x...x...x...x...' },
-          { name: '“&”s', hits: 'x.x.x.x.x.x.x.x.' },
-          { name: 'Sixteenths', hits: 'xxxxxxxxxxxxxxxx' },
+          { name: 'Bar', hits: 'x...............', sound: 'tick' },
+          { name: 'Half bar', hits: 'x.......x.......', sound: 'tick' },
+          { name: 'Beats', hits: 'x...x...x...x...', sound: 'tick' },
+          { name: '“&”s', hits: 'x.x.x.x.x.x.x.x.', sound: 'tick' },
+          { name: 'Sixteenths', hits: 'xxxxxxxxxxxxxxxx', sound: 'tick' },
         ],
-        caption: 'The ranking in a bar of 4/4. The more rows a step is marked in, the stronger it is. Beat 1 is marked in all five. The sixteenths between the “&”s are marked in only one.',
+        caption: 'The ranking in a bar of 4/4. The more rows a step is marked in, the stronger it is. Beat 1 is marked in all five. The sixteenths between the “&”s are marked in only one. Every row is the same click, so the stronger a step, the louder it sounds.',
       },
     },
     {
@@ -107,7 +107,7 @@ export const offBeat: Essay = {
           { name: 'Kick', hits: 'x...x...x...x...' },
           { name: 'Open hat', hits: '..x...x...x...x.' },
         ],
-        caption: 'Four on the floor with an off-beat open hat. Tap both, then cover the kick row with your hand and tap only the hat for a few bars. Listen for when it stops feeling off.',
+        caption: 'Four on the floor with an off-beat open hat. Listen to both, then take the kick away and hear only the hat for a few bars. Listen for when it stops feeling off.',
       },
     },
     {

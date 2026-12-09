@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { piano, sequence, type Step } from './audio'
+import { loop, piano, sequence, type Step, type Track } from './audio'
 
 /** Starts loading the piano's samples once a figure is on screen; later calls do nothing. */
 const useSamples = () => useEffect(() => piano.load(), [])
@@ -24,6 +24,10 @@ export function usePlayer() {
     playing: current !== null,
     start: (steps: Step[], opts: { bpm: number; click?: number }) => {
       cancel.current = sequence(steps, { bpm: opts.bpm, click: opts.click, onStep: setCurrent })
+    },
+    /** Plays a step grid as drums, looping; see `loop`. */
+    loop: (tracks: Track[], opts: { bpm: number; perBeat: number; passes: number }) => {
+      cancel.current = loop(tracks, { ...opts, onStep: setCurrent })
     },
     stop: () => cancel.current?.(),
     play: (notes: number[], strum?: boolean) => piano.play(notes, strum),

@@ -18,6 +18,8 @@ type Voice = { gain: GainNode; source: AudioBufferSourceNode }
 type Engine = {
   ac: AudioContext
   input: GainNode
+  /** Into the limiter without the reverb: for drums and anything else that should stay sharp. */
+  dry: GainNode
   voices: Map<string, Voice>
   /** Voices whose key is up but which ring on because sustain is on. */
   sustained: Set<string>
@@ -58,8 +60,10 @@ function createEngine(): Engine {
   const send = ac.createGain()
   send.gain.value = REVERB_LEVEL
   input.connect(send).connect(reverb).connect(limiter)
+  const dry = ac.createGain()
+  dry.connect(limiter)
 
-  return { ac, input, voices: new Map(), sustained: new Set() }
+  return { ac, input, dry, voices: new Map(), sustained: new Set() }
 }
 
 /** Stereo noise that fades out, a common stand-in for a recorded room. Darker at the end, as in a real room. */
@@ -185,6 +189,16 @@ export function createPiano() {
     return { now: e.ac.currentTime, latency: e.ac.outputLatency || e.ac.baseLatency || 0 }
   }
 
+  /**
+   * The audio context and a dry output into the limiter, for other sounds to share the piano's context
+   * (browsers limit how many a page may open). Call it from a click the first time, as with `clock`.
+   */
+  function context() {
+    const e = (engine ??= createEngine())
+    if (e.ac.state === 'suspended') void e.ac.resume()
+    return { ac: e.ac, out: e.dry }
+  }
+
   /** A metronome click at `at` on the audio clock. It skips the reverb, so the beat stays sharp. */
   function click(at: number, accent: boolean) {
     const e = engine
@@ -200,7 +214,7 @@ export function createPiano() {
     osc.onended = () => gain.disconnect()
   }
 
-  return { load, noteOn, noteOff, setSustain, play, clock, click }
+  return { load, noteOn, noteOff, setSustain, play, clock, click, context }
 }
 
 export type Piano = ReturnType<typeof createPiano>

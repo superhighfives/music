@@ -1,3 +1,5 @@
+import type { Sound } from '~/theory/lib/drums'
+
 /*
  * A card's lesson: the longer, worked version of a card that the daily email sends. Cards stay short,
  * since they close each chapter; a lesson goes further, with figures, examples to play and a thing to try.
@@ -50,12 +52,23 @@ export interface Keys {
   caption: string
 }
 
-/** A step grid, like a drum machine's: one row per sound, one cell per step. */
+/**
+ * A step grid, like a drum machine's: one row per sound, one cell per step. On the site it plays as drums,
+ * looping, and a row's name mutes it; in email it's a picture.
+ */
 export interface Grid {
-  /** `hits` has one character per step: "x" a hit, "o" a softer one, "." nothing. Every row the same length. */
-  rows: { name: string; hits: string }[]
-  /** Steps per beat, for shading and counting. Defaults to 4 (sixteenths). Use 3 for triplets or 6/8, 2 for eighths. */
+  /**
+   * `hits` has one character per step: "x" a hit, "o" a softer one, "." nothing. Every row the same length.
+   * `sound` picks the drum; without it, one is guessed from the name ("Kick", "Open hat", "Beat"), and other
+   * names get a wood block. `muted` starts the row muted, for a row to compare: "Kick, syncopated".
+   */
+  rows: { name: string; hits: string; sound?: Sound; muted?: boolean }[]
+  /** Steps per beat, for shading, counting and tempo. Defaults to 4 (sixteenths). Use 3 for triplets or 6/8, 2 for eighths. */
   perBeat?: number
+  /** Beats a minute. Defaults to 96. */
+  bpm?: number
+  /** Set for a grid that isn't a rhythm, such as one cell per bar of a song: it doesn't play. */
+  still?: boolean
   caption: string
 }
 

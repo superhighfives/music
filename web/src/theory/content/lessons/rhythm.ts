@@ -148,8 +148,8 @@ export const rhythm: Lessons = {
       grid: {
         rows: [
           { name: 'Kick', hits: 'x.......x.......' },
-          { name: 'Busy', hits: 'x.x.x.x.x.x.x.x.' },
-          { name: 'Sparse', hits: 'x.....x.x.....x.' },
+          { name: 'Busy', hits: 'x.x.x.x.x.x.x.x.', sound: 'bass' },
+          { name: 'Sparse', hits: 'x.....x.x.....x.', sound: 'bass', muted: true },
         ],
         caption: 'Two bass parts over the same kick. The second plays half as many notes and grooves twice as hard.',
       },
@@ -205,7 +205,7 @@ export const rhythm: Lessons = {
       grid: {
         rows: [
           { name: 'Straight', hits: 'x.x.x.x.' },
-          { name: '3+3+2', hits: 'x..x..x.' },
+          { name: '3+3+2', hits: 'x..x..x.', muted: true },
         ],
         perBeat: 2,
         caption: 'One bar in eighths. Top: four quarters. Bottom: dotted quarter, dotted quarter, quarter. The middle hit lands on the “&” of 2, off the beat.',

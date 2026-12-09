@@ -348,6 +348,16 @@ p.big { margin: 26px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--li
 .stepgrid .hit.soft { fill: color-mix(in oklch, var(--lit), var(--cell) 55%); }
 .stepgrid .count { font: 600 10px var(--sans); fill: var(--line-strong); }
 .stepgrid .count.beat { fill: var(--ink); }
+.figbar .fighint { font-size: 13px; color: var(--muted); }
+.stepgrid .playhead { fill: color-mix(in oklch, var(--ink), transparent 88%); pointer-events: none; }
+.stepgrid .mute { cursor: pointer; outline: none; }
+.stepgrid .mutehit { fill: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .stepgrid .mute:hover .mutehit { fill: color-mix(in oklch, var(--ink), transparent 93%); }
+}
+.stepgrid .mute:focus-visible .mutehit { stroke: var(--lit); stroke-width: 1.5; }
+.stepgrid .track.muted .sound { fill: var(--muted); text-decoration: line-through; }
+.stepgrid .track.muted .hit { fill: color-mix(in oklch, var(--muted), var(--cell) 60%); }
 .stepgrid .sound { font: 600 12px var(--sans); fill: var(--ink); }
 
 /* Lessons on a chapter page: the longer version of each key idea, closed until opened. Each title is the

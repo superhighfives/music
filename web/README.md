@@ -118,6 +118,12 @@ contents beside a chapter list its `Section`s. The theory itself (spelling,
 intervals, scales, key signatures, triads, rhythm) is in `lib/theory.ts`, with
 tests. Sound is chords' sampled piano, one for the whole page (`lib/audio.ts`,
 with hooks in `lib/hooks.ts`); only one figure plays at a time.
+Step grids play as drums, looping, on a small kit synthesized from oscillators
+and noise (`lib/drums.ts`, nothing to download), through the piano's audio
+context. A row's sound comes from its name ("Kick", "Open hat", "Beat") or its
+`sound`, and other names get a wood block. Tapping a row's name mutes it, and
+`muted` starts a row muted, for rows meant to be compared. A grid that isn't a
+rhythm, such as one cell per bar of a song, is marked `still` and only draws.
 
 Progress (chapters read, checks passed, where you were) syncs to an account as
 `theory.book`.

@@ -29,6 +29,7 @@ export function blockProblems(b: Block): string[] {
     const lengths = new Set(b.grid.rows.map((r) => r.hits.length))
     if (lengths.size !== 1) out.push('grid rows differ in length')
     if (b.grid.rows.some((r) => /[^xo.]/.test(r.hits))) out.push('grid hits use only x, o and .')
+    if (!b.grid.still && b.grid.rows.every((r) => r.muted)) out.push('grid mutes every row, so Play is silent')
   }
   return out
 }

@@ -54,7 +54,7 @@ export const swing: Essay = {
       grid: {
         rows: [
           { name: 'Beat', hits: 'x..x..x..x..' },
-          { name: 'Triplets', hits: 'xxxxxxxxxxxx' },
+          { name: 'Triplets', hits: 'xxxxxxxxxxxx', muted: true },
           { name: 'Swing', hits: 'x.xx.xx.xx.x' },
         ],
         perBeat: 3,
