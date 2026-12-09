@@ -1,8 +1,11 @@
-import type { Essay } from '~/theory/content/lesson'
+import type { Essay, EssayBrief } from '~/theory/content/lesson'
 import { borrowedChordsEssay } from './borrowed-chords'
 import { chordColor } from './chord-color'
 import { fourChords } from './four-chords'
 import { modesAndMood } from './modes-and-mood'
+import { offBeat } from './off-beat'
+import { swing } from './swing'
+import { threeThreeTwo } from './three-three-two'
 import { theThird } from './the-third'
 import { vGoesHome } from './v-goes-home'
 
@@ -17,15 +20,18 @@ export interface EssayTheme {
   /** One sentence: what the essays in it have in common. */
   blurb: string
   essays: Essay[]
+  /** Essays still to write, as briefs, in the order to write them. */
+  planned?: EssayBrief[]
 }
 
 /*
  * The themes, and the essays in each, in the order the daily email sends them. They follow the book's arc,
  * from how chords are built to modes. To add an essay: write it in its own file, and put it in the theme
- * where it fits (or start a theme). Someone who has had the essays after it gets it next. Write in American
- * English.
+ * where it fits (or start a theme), and remove its brief from `planned`. Someone who has had the essays after
+ * it gets it next. Write in American English. A theme with only briefs isn't shown or sent until its first
+ * essay is written. See "Writing an essay" in web/README.md.
  */
-export const ESSAY_THEMES: EssayTheme[] = [
+const THEMES: EssayTheme[] = [
   {
     id: 'inside-chords',
     title: 'Inside a chord',
@@ -44,7 +50,19 @@ export const ESSAY_THEMES: EssayTheme[] = [
     blurb: 'Notes from outside the key, and the modes: how songs get their light and shade.',
     essays: [borrowedChordsEssay, modesAndMood],
   },
+  {
+    id: 'rhythm-and-feel',
+    title: 'Rhythm and feel',
+    blurb: 'Off-beats, swing and uneven groups: why some rhythms march and others make you move.',
+    essays: [offBeat, swing, threeThreeTwo],
+  },
 ]
+
+/** The themes that have essays, in sending order: the ones shown, offered and sent. */
+export const ESSAY_THEMES: EssayTheme[] = THEMES.filter((t) => t.essays.length > 0)
+
+/** Every essay still to write, with its theme, in the order to write them. */
+export const PLANNED: (EssayBrief & { theme: EssayTheme })[] = THEMES.flatMap((t) => (t.planned ?? []).map((b) => ({ ...b, theme: t })))
 
 /** Every essay, in sending order. */
 export const ESSAYS: Essay[] = ESSAY_THEMES.flatMap((t) => t.essays)

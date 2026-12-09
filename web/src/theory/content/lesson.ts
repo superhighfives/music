@@ -78,3 +78,24 @@ export interface Essay {
   chapters: string[]
   body: Block[]
 }
+
+/**
+ * An essay before it's written: what it will do, agreed before the draft. Write the brief first, and
+ * if it's weak, drop it here rather than in a draft. When the essay is written, it replaces its brief.
+ */
+export interface EssayBrief {
+  /** The essay's address once written. */
+  id: string
+  /** The question it answers, as a reader would ask it. Becomes the title. */
+  title: string
+  /** The first thing the reader hears or plays, in the opening paragraph. */
+  experiment: string
+  /** The one idea the essay builds, step by step, from what the reader already knows. */
+  idea: string
+  /** How the ending answers the question. */
+  payoff: string
+  /** The figures it plans: a roll, keys or grid, and what each shows. */
+  figures: string[]
+  /** The chapters it draws on and links into, at least three. */
+  chapters: string[]
+}

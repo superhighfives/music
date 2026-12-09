@@ -122,6 +122,31 @@ with hooks in `lib/hooks.ts`); only one figure plays at a time.
 Progress (chapters read, checks passed, where you were) syncs to an account as
 `theory.book`.
 
+#### Writing an essay
+
+The first essays set the bar, so each new one follows the same shape:
+
+- **A question a reader would ask**, as the title: "Why V wants to go home", not
+  "Dominant function".
+- **Something to hear first.** The opening paragraph is an experiment: change one
+  thing in a figure and listen to what happens.
+- **One idea, built step by step** from what the reader already knows, with a
+  figure to play at each step.
+- **An ending that answers the question**, and links into at least three chapters,
+  so the essay is a new way through the book rather than a summary of one chapter.
+- **About 10 to 13 minutes**: 1,200 to 2,200 words.
+
+Write the brief before the draft. A brief (`EssayBrief` in `content/lesson.ts`)
+goes in its theme's `planned` list in `content/essays/index.ts`, with the
+question, the opening experiment, the idea, the payoff, the figures and the
+chapters. It's the cheap place to drop a weak idea. When the essay is written, it
+replaces its brief, in its own file under `content/essays/`. A theme with only
+briefs isn't shown or sent until its first essay lands. `essays.test.ts` checks
+briefs (a question for a title, at least three real chapters, every part filled
+in) and essays (length, links into three chapters, a figure for every 300 or so
+words, links and figures that work). Add a line to the edition `LOG` when an essay
+lands.
+
 #### The daily email
 
 Signed in, the book's home page and `/theory/essays` have a switch for one essay

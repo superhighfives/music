@@ -5,7 +5,7 @@ import { blockProblems } from '~/theory/content/check'
 import type { Block, Essay } from '~/theory/content/lesson'
 import { LINK } from '~/theory/email/figures'
 import { renderEmail } from '~/theory/email/render'
-import { ESSAYS, findEssay } from '.'
+import { ESSAYS, findEssay, PLANNED } from '.'
 
 /** Every piece of text in an essay that may hold a link. */
 function texts(e: Essay): string[] {
@@ -63,9 +63,24 @@ describe('essays', () => {
     expect(bad).toEqual([])
   })
 
-  it('are long reads, not cards', () => {
-    const short = ESSAYS.filter((e) => words(e) < 1200).map((e) => `${e.id}: ${words(e)} words`)
-    expect(short).toEqual([])
+  it('are long reads, not cards, nor chapters', () => {
+    const off = ESSAYS.filter((e) => words(e) < 1200 || words(e) > 2200).map((e) => `${e.id}: ${words(e)} words`)
+    expect(off).toEqual([])
+  })
+
+  it('link into at least three chapters', () => {
+    // An essay is a new way through the book, so it should send the reader into more than one place.
+    const linked = (e: Essay) =>
+      new Set(texts(e).flatMap((t) => [...t.matchAll(LINK)].map(([, , target = '']) => target.split('#')[0]).filter((c) => !c?.startsWith('essays/'))))
+    const few = ESSAYS.filter((e) => linked(e).size < 3).map((e) => `${e.id}: ${[...linked(e)].join(', ')}`)
+    expect(few).toEqual([])
+  })
+
+  it('have figures to play along with', () => {
+    // The essays are played, not just read: at least one figure for every 300 or so words.
+    const figures = (e: Essay) => e.body.filter((b) => 'roll' in b || 'keys' in b || 'grid' in b).length
+    const few = ESSAYS.filter((e) => figures(e) < Math.floor(words(e) / 300)).map((e) => `${e.id}: ${figures(e)} figures, ${words(e)} words`)
+    expect(few).toEqual([])
   })
 
   it('fit in an email that Gmail shows whole', () => {
@@ -74,5 +89,30 @@ describe('essays', () => {
       .filter((e) => e.kb > 90)
       .map((e) => `${e.id}: ${Math.round(e.kb)} KB`)
     expect(big).toEqual([])
+  })
+})
+
+describe('essay briefs', () => {
+  it('have ids no essay or other brief uses', () => {
+    const ids = [...ESSAYS.map((e) => e.id), ...PLANNED.map((b) => b.id)]
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+  })
+
+  it('ask a question a reader would ask', () => {
+    const flat = PLANNED.filter((b) => !/^(Why|How|What|When|Where|Which)\b/.test(b.title)).map((b) => b.id)
+    expect(flat).toEqual([])
+  })
+
+  it('draw on at least three chapters that exist', () => {
+    const bad = PLANNED.flatMap((b) => [
+      ...(b.chapters.length < 3 ? [`${b.id}: only ${b.chapters.length} chapters`] : []),
+      ...b.chapters.filter((c) => !findChapter(c)).map((c) => `${b.id}: no chapter ${c}`),
+    ])
+    expect(bad).toEqual([])
+  })
+
+  it('plan the opening, the idea, the ending and the figures', () => {
+    const thin = PLANNED.filter((b) => !b.experiment.trim() || !b.idea.trim() || !b.payoff.trim() || b.figures.length < 2).map((b) => b.id)
+    expect(thin).toEqual([])
   })
 })
