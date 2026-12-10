@@ -1,5 +1,6 @@
 // The screenshot viewer: a click on any a.shot opens the whole image in a dialog, with a caption and a
-// magnifier, and ← → move between the page's screenshots. Used by production steps and /plugins cards.
+// magnifier, and ← → move between the page's screenshots (unless the link is data-single). Used by
+// production steps and /plugins cards.
 // One viewer for the whole page, built on first use.
 let viewer: HTMLDialogElement | undefined
 let shots: HTMLAnchorElement[] = []
@@ -83,8 +84,11 @@ document.addEventListener('click', (event) => {
   const link = event.target instanceof Element && event.target.closest('a.shot')
   if (!(link instanceof HTMLAnchorElement) || event.metaKey || event.ctrlKey || event.shiftKey) return
   event.preventDefault()
-  shots = [...document.querySelectorAll<HTMLAnchorElement>('a.shot')]
+  // A link marked data-single, such as a /plugins card's, opens on its own: no arrows or count.
+  const single = link.hasAttribute('data-single')
+  shots = single ? [link] : [...document.querySelectorAll<HTMLAnchorElement>('a.shot')]
   viewer ??= build()
   show(shots.indexOf(link))
+  viewer.classList.toggle('single', single)
   viewer.showModal()
 })
