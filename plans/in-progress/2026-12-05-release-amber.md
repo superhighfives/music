@@ -2,7 +2,7 @@
 title: Release Amber
 status: In Progress
 created: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 
 # Release Amber
@@ -73,14 +73,14 @@ The first run in Live led to five changes before release:
 - [x] Key guess and next-chord suggestions in `music.ts`, with tests; show them in Amber (click to play) and Chord Name.
 - [x] Key in the header as state; Amber and Static presets; Low cut and High cut (render test).
 - [x] Key root and scale menus, Live's scales, suggestions in every scale; found sounds, reverb, Drift, Width, Sync, the bed; 13 presets (render tests).
-- [ ] Listen to the default sound, the swells, Hold and the extreme settings.
-- [ ] Check the three Push banks on hardware.
-- [ ] Check the standalone settings panel: choose an output, turn inputs on and off, and pair a Bluetooth device.
-- [ ] Drag the knobs in the plugin and the standalone app (with and without Shift, and double-click to reset).
+- [x] Listen to the default sound, the swells, Hold and the extreme settings.
+- [x] Check the four Push banks on hardware.
+- [x] Check the standalone settings panel: choose an output, turn inputs on and off, and pair a Bluetooth device.
+- [x] Drag the knobs in the plugin and the standalone app (with and without Shift, and double-click to reset).
 - [ ] Merge `amber-plugin` into `main`.
-- [ ] Set `project(AMBER VERSION 1.0.0)` in `tools/plugins/amber/CMakeLists.txt`.
+- [x] Set `project(AMBER VERSION 1.0.0)` in `tools/plugins/amber/CMakeLists.txt`.
 - [ ] Run `pnpm release` and publish `amber-1.0.0` with `gh release create`.
-- [ ] Take a screenshot, and add Amber to `web/src/extensions.ts` and the root README.
+- [ ] Take a screenshot in Live, and add Amber to `web/src/extensions.ts` and the root README.
 
 ## Open questions
 

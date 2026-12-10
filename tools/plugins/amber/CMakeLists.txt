@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 # The oldest macOS that Amber runs on. Without it, the build runs only on the macOS that built it.
 # It must come before project(). It is not a cache variable, so it also applies to an existing build folder.
 set(CMAKE_OSX_DEPLOYMENT_TARGET 12.0)
-project(AMBER VERSION 0.1.0)
+project(AMBER VERSION 1.0.0)
 
 # Copy the plugins into ~/Library/Audio/Plug-Ins after each build. release.sh turns it off.
 option(AMBER_INSTALL "Copy the plugins into ~/Library/Audio/Plug-Ins after a build" ON)
