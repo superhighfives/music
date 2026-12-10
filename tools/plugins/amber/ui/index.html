@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Amber</title>
+    <style>
+      /* fonts */
+
+      /* The site's dark theme (web/src/site.css), with an amber accent. */
+      :root {
+        color-scheme: dark;
+        --bg: oklch(0.175 0.007 260);
+        --cell: oklch(0.2 0.008 260);
+        --surface: oklch(0.235 0.009 260);
+        --ink: oklch(0.94 0.005 90);
+        --muted: oklch(0.64 0.01 260);
+        --faint: oklch(0.46 0.01 260);
+        --line: oklch(0.29 0.008 260);
+        --lit: oklch(0.8 0.15 70);
+        --lit-soft: oklch(0.3 0.06 70);
+        --on-lit: oklch(0.22 0.04 70);
+        --lit-rest: oklch(0.56 0.1 70);
+        --sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        block-size: 100%;
+        overflow: clip;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto auto;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 13px/1.4 var(--sans);
+        -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: default;
+      }
+      /* A soft amber glow that rises while notes are held. */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(70% 60% at 25% 15%, var(--lit-soft), transparent 70%);
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      body.held::before {
+        opacity: 0.8;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body::before {
+          transition: opacity 1200ms var(--ease-out);
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px 4px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+      }
+      .brand svg {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+      .preset {
+        margin-inline-end: auto;
+        min-inline-size: 0;
+      }
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* What the drones play, and what could come next. */
+      .now {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-block-size: 30px;
+        padding: 6px 18px 2px;
+      }
+      /* As Chord Name shows it but smaller: a label with a dot that glows while notes are held, the chord (root
+         in ink, quality in amber, bass muted), and a chip per note, the bass outlined. */
+      .playing {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-inline-size: 0;
+        overflow: clip;
+        white-space: nowrap;
+      }
+      .label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font: 500 9.5px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .dot {
+        inline-size: 5px;
+        block-size: 5px;
+        border-radius: 50%;
+        background: var(--lit-rest);
+      }
+      body.held .dot {
+        background: var(--lit);
+        box-shadow: 0 0 6px var(--lit);
+      }
+      #name {
+        display: flex;
+        align-items: baseline;
+        font-weight: 600;
+        font-size: 17px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      #name:empty {
+        display: none;
+      }
+      #name .quality {
+        color: var(--lit);
+        font-weight: 500;
+      }
+      #name .bass {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.75em;
+        margin-inline-start: 0.08em;
+      }
+      /* The notes left over when the closest chord is shown, such as "+ B". */
+      #name .extra {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.7em;
+        letter-spacing: 0;
+        margin-inline-start: 0.4em;
+      }
+      #name.interval .quality {
+        margin-inline-start: 0.3em;
+      }
+      #notes {
+        display: flex;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        min-inline-size: 0;
+        overflow: clip;
+      }
+      #notes li {
+        font: 500 10px/18px var(--mono);
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      #notes li.bass {
+        border-color: color-mix(in oklch, var(--lit) 55%, transparent);
+      }
+      /* The chords that could follow, in the key by Keys, as buttons that play them. */
+      .suggest {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        white-space: nowrap;
+      }
+      #next {
+        display: flex;
+        gap: 4px;
+      }
+      button.chord {
+        gap: 5px;
+        padding: 5px 9px;
+        font: 600 12px/1 var(--sans);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      button.chord .quality {
+        color: var(--lit);
+        font-weight: 500;
+      }
+      button.chord .bass {
+        color: var(--muted);
+      }
+      button.chord .numeral {
+        font: 500 9.5px/1 var(--mono);
+        color: var(--faint);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        button.chord:hover {
+          border-color: color-mix(in oklch, var(--lit) 40%, transparent);
+        }
+      }
+
+      button {
+        font: 500 11px/1 var(--mono);
+        color: var(--muted);
+        background: var(--cell);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            color 160ms var(--ease-out);
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        button:hover {
+          color: var(--ink);
+        }
+      }
+      button[aria-pressed='true'] {
+        color: var(--lit);
+        border-color: color-mix(in oklch, var(--lit) 40%, transparent);
+        background: color-mix(in oklch, var(--lit) 10%, var(--cell));
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      /* The header's controls (the preset, the scale's root and scale, the computer keyboard and Settings) share
+         one face: a 28 px pill in mono, labels and icons muted, values in ink. Hover lightens it and brightens
+         the muted parts, and keyboard focus rings it in amber. Only the computer keyboard
+         has an on state, in amber. A menu is a face with its select laid over it, invisible: the face can color
+         parts of its text, and the select still opens the system menu. */
+      header .actions button,
+      .pick .face {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        block-size: 28px;
+        padding: 0 11px;
+        font: 500 11px/1 var(--mono);
+        white-space: nowrap;
+        color: var(--muted);
+        background: var(--cell);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
+      header .actions button.icon,
+      header .actions button#keys[aria-pressed='false'] {
+        inline-size: 28px;
+        padding: 0;
+        justify-content: center;
+      }
+      .pick {
+        position: relative;
+        display: flex;
+        min-inline-size: 0;
+      }
+      .pick select {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .pick .face {
+        min-inline-size: 0;
+      }
+      .face .value,
+      button .octave {
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .face .edited {
+        margin-inline-start: 4px;
+        color: var(--lit);
+      }
+      .face .chevron {
+        flex: none;
+        inline-size: 9px;
+        block-size: 6px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        header .actions button,
+        .pick .face {
+          transition:
+            color 160ms var(--ease-out),
+            border-color 160ms var(--ease-out),
+            background-color 160ms var(--ease-out);
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        header .actions button:hover,
+        .pick:not(.quiet):hover .face {
+          color: var(--ink);
+          border-color: color-mix(in oklch, var(--ink) 22%, var(--line));
+          background-color: color-mix(in oklch, var(--ink) 9%, var(--cell));
+        }
+      }
+      .pick:not(.pointer) select:focus-visible + .face {
+        outline: 2px solid var(--lit);
+        outline-offset: 2px;
+      }
+      /* The key and scale: one pill, two menus split by a hairline, each its own clickable half. On Auto the
+         scale's half hides. */
+      .split {
+        display: flex;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--cell);
+      }
+      .split .pick .face {
+        block-size: 26px;
+        border: 0;
+        background-color: transparent;
+        border-radius: 999px 0 0 999px;
+      }
+      .split .pick + .pick .face {
+        border-inline-start: 1px solid var(--line);
+        border-radius: 0 999px 999px 0;
+      }
+      .split.single .pick .face {
+        border-radius: 999px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .split {
+          transition:
+            border-color 160ms var(--ease-out);
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .split:hover {
+          border-color: color-mix(in oklch, var(--ink) 22%, var(--line));
+        }
+        .split .pick:not(.quiet):hover .face {
+          border-color: var(--line);
+        }
+      }
+      header .actions button[aria-pressed='true'] {
+        color: var(--lit);
+        border-color: color-mix(in oklch, var(--lit) 40%, transparent);
+        background-color: color-mix(in oklch, var(--lit) 10%, var(--cell));
+      }
+      /* The computer keyboard off: its icon alone, no octave. */
+      button[aria-pressed='false'] .octave {
+        display: none;
+      }
+      button svg {
+        inline-size: 14px;
+        block-size: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+      }
+      :focus-visible {
+        outline: 2px solid var(--lit);
+        outline-offset: 2px;
+      }
+
+      /* Push's four banks of 8. */
+      main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 6px 18px 0;
+      }
+      .bank {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: color-mix(in oklch, var(--cell) 60%, transparent);
+      }
+      .bank h2 {
+        display: flex;
+        justify-content: space-between;
+        margin: 0;
+        font: 500 10px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .knobs {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .knob {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-inline-size: 0;
+      }
+      .knob-name {
+        font-size: 11.5px;
+        color: oklch(0.8 0.01 260);
+        white-space: nowrap;
+      }
+      .knob-value {
+        font: 500 10.5px/1 var(--mono);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+      /* A value you can click to type: it shows a box on hover, and the box becomes a text field. */
+      .knob-value.editable {
+        cursor: text;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .knob-value.editable:hover {
+          box-shadow: inset 0 0 0 1px var(--line);
+        }
+      }
+      /* Exactly the value's box, padding included, so the row doesn't move while you type. */
+      .value-input {
+        display: block;
+        box-sizing: border-box;
+        inline-size: 64px;
+        block-size: calc(10.5px + 4px);
+        margin: -2px -4px;
+        padding: 0 3px;
+        font: inherit;
+        line-height: 1;
+        text-align: center;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid color-mix(in oklch, var(--lit) 55%, transparent);
+        border-radius: 4px;
+        outline: none;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* The dial: a 270° arc from the lower left, lit up to the value. */
+      .slider {
+        display: flex;
+        border-radius: 50%;
+        cursor: ns-resize;
+        touch-action: none;
+      }
+      .dial {
+        inline-size: 38px;
+        block-size: 38px;
+        transform: rotate(135deg);
+      }
+      .dial circle {
+        fill: none;
+        stroke-width: 4;
+        stroke-linecap: round;
+      }
+      .dial .track {
+        stroke: oklch(0.32 0.008 260);
+      }
+      .dial .fill {
+        stroke: var(--lit);
+      }
+      /* Hold: a dot in a ring, lit when on. */
+      button.toggle {
+        inline-size: 38px;
+        block-size: 38px;
+        padding: 0;
+        border: 2px solid oklch(0.32 0.008 260);
+        border-radius: 50%;
+        background: radial-gradient(circle, oklch(0.32 0.008 260) 0 30%, transparent 32%);
+      }
+      button.toggle[aria-pressed='true'] {
+        border-color: var(--lit);
+        background: radial-gradient(circle, var(--lit) 0 30%, transparent 32%);
+      }
+      /* A strip: a control drawn as what it does, as tall as a dial and as wide as its controls' slots, with
+         each one's name and value underneath, in line with the knobs'. Its picture fades out at the sides. */
+      .knob.strip {
+        align-items: stretch;
+      }
+      .strip-area {
+        position: relative;
+        block-size: 38px;
+        margin-inline: 4px;
+        border-radius: 8px;
+        background: linear-gradient(to right, transparent, color-mix(in oklch, var(--surface) 80%, transparent) 24px, color-mix(in oklch, var(--surface) 80%, transparent) calc(100% - 24px), transparent);
+        cursor: grab;
+        touch-action: none;
+      }
+      .strip-area.dragging {
+        cursor: grabbing;
+      }
+      .strip-picture {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: hidden;
+        mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+      }
+      .strip-picture .grid line {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .strip-picture .grid .zero {
+        stroke-dasharray: 2 3;
+      }
+      .strip-picture .fill-top {
+        stop-color: var(--lit);
+        stop-opacity: 0.32;
+      }
+      .strip-picture .fill-bottom {
+        stop-color: var(--lit);
+        stop-opacity: 0;
+      }
+      .strip-picture .curve {
+        fill: none;
+        stroke: var(--lit);
+        stroke-width: 1.75;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .strip-picture .curve.second {
+        stroke: var(--ink);
+        stroke-opacity: 0.75;
+        stroke-width: 1.25;
+      }
+      .strip-picture .taps line {
+        stroke: var(--lit);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+      }
+      .strip-picture .taps .dry {
+        stroke: var(--faint);
+      }
+      .strip-handle {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 9px;
+        block-size: 9px;
+        margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%;
+        background: var(--ink);
+        box-shadow: 0 0 0 2px var(--cell);
+        outline: none;
+      }
+      .strip-area.dragging .strip-handle:focus,
+      .strip-handle:focus-visible {
+        background: var(--lit);
+        box-shadow:
+          0 0 0 2px var(--cell),
+          0 0 0 4px var(--lit);
+      }
+      .strip-slots {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 4px;
+      }
+      .strip-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-inline-size: 0;
+      }
+      .strip-slot.active .knob-name {
+        color: var(--lit);
+      }
+      /* Echo time while Sync sets the echo: dimmed, showing the synced time. */
+      .strip-slot.synced .knob-name,
+      .strip-slot.synced .knob-value {
+        opacity: 0.45;
+      }
+      /* A value that is a menu (Sync): the value and a chevron, with the select laid over them, invisible. */
+      .menu-face {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .menu-face:hover {
+          box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 22%, var(--line));
+        }
+      }
+      .menu-face:focus-within {
+        outline: 2px solid var(--lit);
+        outline-offset: 1px;
+      }
+      .menu-chevron {
+        inline-size: 8px;
+        block-size: 8px;
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.3;
+      }
+      .value-menu {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      /* Width: a stereo image in a dial's place, a ring around an ellipse as wide as the sound. */
+      .dial.stereo {
+        transform: none;
+      }
+      .dial.stereo .track {
+        stroke-width: 1;
+        stroke-dasharray: 2 3;
+        stroke: var(--faint);
+      }
+      .dial .image {
+        fill: color-mix(in oklch, var(--lit) 12%, transparent);
+        stroke: var(--lit);
+        stroke-width: 2;
+      }
+
+      .knob.empty {
+        opacity: 0.35;
+      }
+      .empty-dial {
+        box-sizing: border-box;
+        inline-size: 38px;
+        block-size: 38px;
+        border: 1px dashed var(--faint);
+        border-radius: 50%;
+      }
+      .knob-value:empty::before {
+        content: '\00a0';
+      }
+
+      /* The keyboard, as in Chord Name. The drones' notes light. */
+      #piano {
+        display: block;
+        inline-size: calc(100% - 44px);
+        block-size: 46px;
+        margin: 10px 22px 12px;
+        overflow: visible;
+        mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+      }
+      #piano.at-low {
+        mask-image: linear-gradient(to right, black 97%, transparent);
+      }
+      #piano.at-high {
+        mask-image: linear-gradient(to right, transparent, black 3%);
+      }
+      #piano rect {
+        cursor: pointer;
+      }
+      #piano .white {
+        fill: var(--cell);
+        stroke: var(--line);
+      }
+      #piano .black {
+        fill: oklch(0.12 0.005 260);
+        stroke: var(--line);
+      }
+      #piano .on {
+        fill: var(--lit);
+        stroke: var(--lit);
+      }
+      #piano .mark {
+        fill: var(--on-lit);
+        pointer-events: none;
+      }
+      #piano .octave-label {
+        font: 500 6.5px var(--mono);
+        fill: var(--faint);
+        text-anchor: middle;
+        pointer-events: none;
+      }
+      #piano .octave-label.middle {
+        fill: var(--muted);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #piano rect {
+          transition: fill 120ms var(--ease-out);
+        }
+        #piano .keys {
+          transition: transform 420ms var(--ease-out);
+        }
+      }
+
+      footer {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-block-size: 40px;
+        padding: 8px 18px;
+        border-block-start: 1px solid var(--line);
+        background: color-mix(in oklch, var(--cell) 70%, transparent);
+      }
+      .hint {
+        margin: 0;
+        font: 400 11px/1.4 var(--mono);
+        color: var(--muted);
+      }
+      kbd {
+        font: 500 10px/1 var(--mono);
+        color: var(--ink);
+        padding: 2px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--line);
+        border-block-end-width: 2px;
+        background: var(--surface);
+      }
+
+      /* The settings panel covers the window. The same as Chord Name's, with the audio output added. */
+      .label {
+        margin: 6px 0 0;
+        font: 500 10.5px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      #panel {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        background: var(--bg);
+        z-index: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #panel:not([hidden]) {
+          animation: panel-in 220ms var(--ease-out);
+        }
+        @keyframes panel-in {
+          from {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+        }
+      }
+      #panel h2 {
+        margin: 0;
+        font: 600 13px/1.4 var(--sans);
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--ink);
+      }
+      /* A line under the header, so the list scrolls under a clear edge. */
+      #panel > header {
+        justify-content: space-between;
+        padding-block: 14px 12px;
+        border-block-end: 1px solid var(--line);
+      }
+      .panel-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 18px 18px;
+        overflow-y: auto;
+      }
+      .panel-body section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--cell);
+        overflow: clip;
+      }
+      .input {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+      }
+      .list > * + * {
+        border-block-start: 1px solid var(--line);
+      }
+      .input > span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-inline-size: 0;
+      }
+      .input-name {
+        font-weight: 500;
+        overflow: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .input-note {
+        font: 400 10.5px/1.3 var(--mono);
+        color: var(--muted);
+      }
+      .none {
+        margin: 0;
+        padding: 12px;
+        color: var(--muted);
+      }
+      .switch {
+        appearance: none;
+        flex: none;
+        position: relative;
+        inline-size: 30px;
+        block-size: 18px;
+        margin: 0;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 2px;
+        inset-inline-start: 2px;
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .switch:checked {
+        background: var(--lit);
+        border-color: var(--lit);
+      }
+      .switch:checked::after {
+        transform: translateX(12px);
+        background: var(--on-lit);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .switch,
+        .switch::after {
+          transition:
+            transform 180ms var(--ease-out),
+            background-color 180ms var(--ease-out);
+        }
+      }
+      .input button {
+        flex: none;
+      }
+      .row-button {
+        justify-content: center;
+        inline-size: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font: 500 12px/1 var(--sans);
+      }
+      select {
+        appearance: none;
+        inline-size: 100%;
+        font: 500 13px/1 var(--sans);
+        color: var(--ink);
+        background: var(--cell)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa0a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          no-repeat right 12px center / 9px 6px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 30px 9px 12px;
+      }
+      /* The standalone app's tempo, by the key, in the same face: the number is a field. A host sets its own
+         tempo, so plugins don't show it. */
+      .tempo input {
+        inline-size: 3.2ch;
+        padding: 0;
+        font: inherit;
+        color: var(--ink);
+        text-align: end;
+        background: transparent;
+        border: 0;
+        outline: none;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .tempo:focus-within .face {
+        outline: 2px solid var(--lit);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"><!-- logo -->Amber</span>
+      <span class="pick preset"><select id="preset" aria-label="Preset"></select><span class="face" aria-hidden="true"><span class="value" id="preset-shown"></span><svg class="chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></span></span>
+      <span class="actions">
+        <span class="split single" id="key-split" title="The key and scale for the next chords. Auto guesses them from the chords you play.">
+          <span class="pick"><select id="key-root" aria-label="Key"></select><span class="face" aria-hidden="true">Key <span class="value" id="key-root-shown"></span><svg class="chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></span></span>
+          <span class="pick" id="key-scale-pick"><select id="key-scale" aria-label="Scale"></select><span class="face" aria-hidden="true">Scale <span class="value" id="key-scale-shown"></span><svg class="chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg></span></span>
+        </span>
+        <label class="pick tempo" id="tempo-pick" title="The tempo, for Sync, Steps and Melody" hidden><span class="face">Tempo <input id="tempo" type="text" inputmode="numeric" maxlength="3" aria-label="Tempo in BPM" /></span></label>
+        <button id="keys" type="button" aria-pressed="true" aria-label="Computer keyboard" title="Play with your computer keyboard">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" />
+            <path d="M4 6.5h.01M6.67 6.5h.01M9.33 6.5h.01M12 6.5h.01M4 9.5h8" />
+          </svg>
+          <span class="octave" id="octave">C3</span>
+        </button>
+        <button id="open-settings" class="icon" type="button" aria-label="Settings" aria-expanded="false" aria-controls="panel" title="Settings" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7" />
+            <circle cx="11" cy="4.5" r="2" />
+            <circle cx="5" cy="11.5" r="2" />
+          </svg>
+        </button>
+      </span>
+    </header>
+    <div class="now">
+      <span class="playing" aria-live="polite"><span class="label"><i class="dot"></i><span id="status"></span></span><span id="name"></span><ul id="notes"></ul></span>
+      <span class="suggest"><span id="next" aria-label="Next chords"></span></span>
+    </div>
+    <main id="controls"></main>
+    <svg id="piano" viewBox="0 0 396 46" aria-hidden="true"></svg>
+    <footer>
+      <p class="hint" id="hint"></p>
+    </footer>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+      <header>
+        <h2 id="panel-title">Settings</h2>
+        <button id="close-settings" type="button">Done</button>
+      </header>
+      <div class="panel-body" id="panel-body">
+        <p class="label"><label for="output">Audio output</label></p>
+        <select id="output"></select>
+        <p class="label">MIDI inputs</p>
+        <div id="inputs" class="list"></div>
+        <section id="bluetooth-section" hidden>
+          <p class="label">Bluetooth MIDI</p>
+          <div id="bluetooth" class="list"></div>
+          <button id="pair" class="row-button" type="button">Pair a Bluetooth MIDI device…</button>
+        </section>
+      </div>
+    </section>
+    <!-- script -->
+  </body>
+</html>

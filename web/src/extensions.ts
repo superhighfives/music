@@ -22,6 +22,15 @@ export const PLUGINS: ReadonlyArray<Item> = [
     tags: ['VST3', 'AU', 'Logic MIDI FX (experimental)', 'App', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7/E chord that a clip on its track plays', width: 880, height: 638 },
   },
+  {
+    id: 'amber',
+    name: 'Amber',
+    about:
+      'An ambient noise maker. Play a chord and drones swell up on it, with colored noise, tape hiss, crackle and found sounds around them, through tape wow, an echo and a reverb. Every sound is made in code, and its controls sit in four banks for Push.',
+    how: 'Open the .dmg and drag the app or a plug-in to its folder. In Live, put it on a MIDI track and play.',
+    tags: ['VST3', 'AU', 'App', '13 presets', 'macOS 12+', 'Apple silicon and Intel'],
+    shot: { src: '/plugins/amber-plugin.webp', alt: "The Amber VST3 window in Live: its controls in four banks, with Swell, the noise, the echo and the cuts drawn as what they do", width: 1280, height: 1438 },
+  },
 ]
 
 /** Max for Live devices, as /plugins lists them. Each download is an .amxd. */

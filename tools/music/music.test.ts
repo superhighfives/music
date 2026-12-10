@@ -8,6 +8,9 @@ import {
   chordType,
   closestChord,
   diatonicChords,
+  guessKey,
+  keyName,
+  suggestNext,
   nameHeld,
   padGrid,
   scaleById,
@@ -171,5 +174,77 @@ describe('nameHeld', () => {
     expect(nameHeld([])).toBe('')
     expect(nameHeld([60, 72])).toBe('')
     expect(nameHeld([60, 61, 62])).toBe('')
+  })
+})
+
+describe('guessKey', () => {
+  const C = [48, 52, 55], F = [53, 57, 60], G = [55, 59, 62], Am = [57, 60, 64], Dm = [50, 53, 57], E = [52, 56, 59]
+  const name = (chords: number[][]) => {
+    const key = guessKey(chords)
+    return key ? keyName(key) : null
+  }
+
+  it('finds nothing without chords', () => {
+    expect(name([])).toBeNull()
+  })
+  it('hears C major in C, F, G', () => {
+    expect(name([C, F, G])).toBe('C major')
+  })
+  it('hears A minor when the chords start on Am, with its leading tone in E major', () => {
+    expect(name([Am, Dm, E])).toBe('A minor')
+    expect(name([Am, F, C, G])).toBe('A minor')
+  })
+  it('hears C major when the same notes start on C', () => {
+    expect(name([C, Am, F, G])).toBe('C major')
+  })
+  it('counts a major 7th chord on the tonic as major', () => {
+    expect(name([[48, 52, 55, 59], [53, 57, 60, 64]])).toBe('C major')
+  })
+  it('follows a change of key, because recent chords count most', () => {
+    const D = [50, 54, 57], A = [57, 61, 64], Bm = [59, 62, 66]
+    expect(name([C, F, G, C, D, A, Bm, G, D, A])).toBe('D major')
+  })
+})
+
+describe('suggestNext', () => {
+  const cMajor = { tonic: 0, scale: major }
+  const aMinor = { tonic: 9, scale: scaleById('minor') }
+
+  it('suggests IV, V and vi after I', () => {
+    expect(suggestNext([48, 52, 55], cMajor).map((s) => s.name)).toEqual(['F', 'G', 'Am'])
+  })
+  it('suggests I after V, first', () => {
+    expect(suggestNext([55, 59, 62], cMajor)[0]?.name).toBe('C')
+  })
+  it('suggests 7th chords after a 7th chord', () => {
+    expect(suggestNext([48, 52, 55, 59], cMajor).map((s) => s.name)).toEqual(['Fmaj7', 'G7', 'Am7'])
+  })
+  it('suggests VI, VII and iv after i in a minor key', () => {
+    expect(suggestNext([57, 60, 64], aMinor).map((s) => s.name)).toEqual(['F', 'G', 'Dm'])
+  })
+  it('voices each in root position with its root near the bass', () => {
+    const [f, g, am] = suggestNext([48, 52, 55], cMajor)
+    expect(f?.notes).toEqual([53, 57, 60])
+    expect(g?.notes).toEqual([43, 47, 50])
+    expect(am?.notes).toEqual([45, 48, 52])
+  })
+  it('starts from the tonic for a chord outside the key', () => {
+    expect(suggestNext([51, 55, 58], cMajor).map((s) => s.numeral)).toEqual(['IV', 'V', 'vi'])
+  })
+  it('suggests nothing for nothing held', () => {
+    expect(suggestNext([], cMajor)).toEqual([])
+  })
+  it("suggests a pentatonic scale's own chords, by root motion", () => {
+    // C major pentatonic: C, Dsus4, Gsus4 and Am. From C, up a 4th has no chord, so up a step comes first.
+    const next = suggestNext([48, 52, 55], { tonic: 0, scale: scaleById('major-pentatonic') })
+    expect(next.map((s) => s.name)).toEqual(['Dsus4', 'Am', 'Gsus4'])
+    expect(next.map((s) => s.numeral)).toEqual(['II', 'vi', 'V'])
+  })
+  it('suggests chords in modes, such as Dorian', () => {
+    // D Dorian has a minor third, so it follows the minor table.
+    expect(suggestNext([50, 53, 57], { tonic: 2, scale: scaleById('dorian') }).length).toBe(3)
+  })
+  it('suggests chords in every one of Live\'s scales', () => {
+    for (const scale of SCALES) expect(suggestNext([60, 64, 67], { tonic: 0, scale }).length, scale.name).toBeGreaterThan(0)
   })
 })

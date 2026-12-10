@@ -1,18 +1,24 @@
 // The plugin's UI. The plugin sends a "held" event with the held MIDI notes and, in the standalone app, the held
 // Move pads. This turns the pads into notes with the same layouts as the Chords page, adds notes played on the
-// computer keyboard, and names everything held with the same code.
+// computer keyboard, and names everything held with the same code. Under the name it shows the key and three
+// chords that could follow, with the same code as Amber's suggestions.
 import {
   COLS,
   LAYOUTS,
+  type Key,
   type Layout,
   NOTE_NAMES,
   ROWS,
   SCALES,
+  chordOf,
   closestChord,
+  guessKey,
+  keyName,
   nameHeld,
   noteWithOctave,
   padGrid,
   scaleById,
+  suggestNext,
 } from '../../../music/music.ts'
 
 type Juce = {
@@ -56,6 +62,10 @@ const pianoEl = element('piano', SVGSVGElement)
 const keysEl = element('keys', HTMLButtonElement)
 const octaveEl = element('octave', HTMLElement)
 const hintEl = element('hint', HTMLElement)
+const STANDALONE = window.__JUCE__?.initialisationData?.standalone?.[0] === true
+// Keys plays from the computer keyboard, only in the standalone app: a host such as Live has its own.
+keysEl.hidden = !STANDALONE
+const keysOn = () => STANDALONE && settings.keys
 const openSettingsEl = element('open-settings', HTMLButtonElement)
 const panelEl = element('panel', HTMLElement)
 const closeSettingsEl = element('close-settings', HTMLButtonElement)
@@ -66,6 +76,7 @@ const bluetoothSectionEl = element('bluetooth-section', HTMLElement)
 const pairEl = element('pair', HTMLButtonElement)
 pairEl.addEventListener('click', () => window.__JUCE__?.backend.emitEvent('bluetoothPair', null))
 const nameEl = element('name', HTMLElement)
+const nextEl = element('next', HTMLElement)
 const moveEl = element('move', HTMLElement)
 const keyEl = element('key', HTMLSelectElement)
 const scaleEl = element('scale', HTMLSelectElement)
@@ -196,10 +207,10 @@ function drawPiano() {
 
 function showPiano(notes: number[]) {
   // Turning Keys on, or changing its octave, looks at the keys' range: from its C to the E above the next C.
-  const keysView = settings.keys ? String(settings.octave) : 'off'
+  const keysView = keysOn() ? String(settings.octave) : 'off'
   if (keysView !== viewFor) {
     viewFor = keysView
-    if (settings.keys) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
+    if (keysOn()) viewX = (keyX(settings.octave) + keyX(settings.octave + 16)) / 2
   }
 
   const [low, high] = [notes[0], notes.at(-1)]
@@ -256,6 +267,43 @@ function showName(name: string, held: number[]) {
   }
 }
 
+// The chords played, oldest first, for guessing the key. A chord joins when it differs from the last one; notes
+// that make no chord don't join.
+const history: number[][] = []
+const pitchClasses = (notes: number[]) => [...new Set(notes.map((m) => m % 12))].sort((a, b) => a - b).join()
+
+function remember(notes: number[]) {
+  if (notes.length < 3 || !chordOf(notes)) return
+  if (history.length > 0 && pitchClasses(history.at(-1) ?? []) === pitchClasses(notes)) return
+  history.push(notes)
+  if (history.length > 8) history.shift()
+}
+
+// With Move connected and an in-key layout, the pads' key and scale. Otherwise a guess from the recent chords.
+function currentKey(): { key: Key | null; auto: boolean } {
+  if (last.move && settings.layout !== 'chromatic') return { key: { tonic: settings.key, scale: scaleById(settings.scale) }, auto: false }
+  return { key: guessKey(history), auto: true }
+}
+
+// The key, then chords that could follow the one held, or with nothing held, the last one played.
+function showNext(held: number[]) {
+  const { key, auto } = currentKey()
+  const next = key ? suggestNext(held.length > 0 ? held : (history.at(-1) ?? []), key) : []
+  nextEl.toggleAttribute('hidden', next.length === 0)
+  if (!key || next.length === 0) return nextEl.replaceChildren()
+  const span = (textContent: string, className: string) => Object.assign(document.createElement('span'), { textContent, className })
+  nextEl.replaceChildren(
+    span(keyName(key), 'key'),
+    ...(auto ? [span('auto', 'auto')] : []),
+    span('next', 'then'),
+    ...next.map((s) => {
+      const chip = span('', 'chord')
+      chip.append(...(chordNameParts(s.name) ?? [s.name]), span(s.numeral, 'numeral'))
+      return chip
+    }),
+  )
+}
+
 function padNotes(pads: number[]) {
   const grid = padGrid(settings.layout, settings.key, scaleById(settings.scale), settings.base)
   return pads.flatMap((pad) => {
@@ -269,9 +317,11 @@ function padNotes(pads: number[]) {
 function show() {
   moveEl.toggleAttribute('hidden', !last.move)
   hintEl.toggleAttribute('hidden', last.move)
-  hintEl.innerHTML = settings.keys
+  hintEl.innerHTML = keysOn()
     ? 'Type <kbd>A</kbd>–<kbd>;</kbd> to play &nbsp;·&nbsp; <kbd>Z</kbd> <kbd>X</kbd> octave'
-    : 'Play from any MIDI device, or turn on Keys'
+    : STANDALONE
+      ? 'Play from any MIDI device, or your keyboard'
+      : 'Play notes into this track'
 
   const notes = [...new Set([...last.notes, ...padNotes(last.pads), ...typed.values()])].sort((a, b) => a - b)
   const bass = notes[0]
@@ -285,6 +335,8 @@ function show() {
   const name = nameHeld(notes)
   document.body.classList.toggle('chord', name !== '')
   showName(name, notes)
+  remember(notes)
+  showNext(notes)
 }
 
 function change() {
@@ -314,7 +366,7 @@ window.addEventListener('keydown', (event) => {
   // macOS sends no keyup for other keys while Command is held, as in Cmd+Shift+4, so a note let go then would
   // stay on. Command lets go of them all.
   if (event.metaKey) releaseTyped()
-  if (!settings.keys || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+  if (!keysOn() || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.target instanceof HTMLSelectElement || !panelEl.hidden) return
   const offset = KEY_NOTES[event.code]
   if (offset !== undefined) {
@@ -425,7 +477,7 @@ const setPanel = (open: boolean) => {
   openSettingsEl.setAttribute('aria-expanded', String(open))
   ;(open ? closeSettingsEl : openSettingsEl).focus()
 }
-openSettingsEl.toggleAttribute('hidden', window.__JUCE__?.initialisationData?.standalone?.[0] !== true)
+openSettingsEl.toggleAttribute('hidden', !STANDALONE)
 openSettingsEl.addEventListener('click', () => setPanel(true))
 closeSettingsEl.addEventListener('click', () => setPanel(false))
 // Settings… in the macOS app menu (Cmd+,).

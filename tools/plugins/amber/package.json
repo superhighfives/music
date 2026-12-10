@@ -1,0 +1,15 @@
+{
+  "name": "amber-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:ui": "node ui/build.mjs",
+    "build": "pnpm build:ui && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release",
+    "release": "./release.sh",
+    "test": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release --target AmberRender && build/AmberRender_artefacts/Release/AmberRender"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -219,7 +219,7 @@ public:
         makeWebViewTransparent (web);
        #endif
         web.goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
-        setSize (440, 300);
+        setSize (440, 328);
         startTimerHz (30);
         openSettingsPanel = [this] { web.emitEventIfBrowserIsVisible ("openSettings", {}); };
     }
