@@ -57,10 +57,15 @@ function show(to: number) {
   const source = link.querySelector('img')
   const image = viewer.querySelector('figure img')
   if (image instanceof HTMLImageElement && source) {
+    // Every screenshot is captured at 2×, so half its pixel size is 100%: shown no larger than that, it
+    // stays sharp and life-size, and only shrinks to fit a smaller window.
+    const fit = () => (image.style.maxWidth = `min(100%, ${image.naturalWidth / 2}px)`)
+    image.onload = fit
     image.src = link.href
     image.alt = source.alt
     image.width = Number(source.getAttribute('width'))
     image.height = Number(source.getAttribute('height'))
+    if (image.complete && image.naturalWidth) fit()
   }
   // The caption is the step's own text; outside a step, such as on a /plugins card, the image's alt text.
   const step = link.closest('li:not(.card)')?.querySelector(':scope > div')
