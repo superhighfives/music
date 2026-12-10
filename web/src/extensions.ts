@@ -29,7 +29,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
       'An ambient noise maker. Play a chord and drones swell up on it, with colored noise, tape hiss, crackle and found sounds around them, through tape wow, an echo and a reverb. Every sound is made in code, and its controls sit in four banks for Push.',
     how: 'Open the .dmg and drag the app or a plug-in to its folder. In Live, put it on a MIDI track and play.',
     tags: ['VST3', 'AU', 'App', '13 presets', 'macOS 12+', 'Apple silicon and Intel'],
-    shot: { src: '/plugins/amber-plugin.webp', alt: "The Amber VST3 window in Live: its controls in four banks, with Swell, the noise, the echo and the cuts drawn as what they do", width: 1280, height: 1438 },
+    shot: { src: '/plugins/amber-plugin.webp', alt: "The Amber VST3 window in Live, playing Fmaj7 and suggesting G7, Cmaj7 and Dm7 next, with its controls in four banks", width: 1280, height: 1438 },
   },
 ]
 

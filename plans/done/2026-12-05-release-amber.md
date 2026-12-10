@@ -1,8 +1,8 @@
 ---
 title: Release Amber
-status: In Progress
+status: Complete
 created: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Release Amber
@@ -77,11 +77,27 @@ The first run in Live led to five changes before release:
 - [x] Check the four Push banks on hardware.
 - [x] Check the standalone settings panel: choose an output, turn inputs on and off, and pair a Bluetooth device.
 - [x] Drag the knobs in the plugin and the standalone app (with and without Shift, and double-click to reset).
-- [ ] Merge `amber-plugin` into `main`.
+- [x] Merge `amber-plugin` into `main`.
 - [x] Set `project(AMBER VERSION 1.0.0)` in `tools/plugins/amber/CMakeLists.txt`.
-- [ ] Run `pnpm release` and publish `amber-1.0.0` with `gh release create`.
-- [ ] Take a screenshot in Live, and add Amber to `web/src/extensions.ts` and the root README.
+- [x] Run `pnpm release` and publish `amber-1.0.0` with `gh release create`.
+- [x] Take a screenshot in Live, and add Amber to `web/src/extensions.ts` and the root README.
 
-## Open questions
+## Overview
 
-None.
+Amber 1.0.0 shipped on 2026-12-10 as a signed and notarized `.dmg` (the app, VST3 and AU, for Apple silicon and Intel), tagged `amber-1.0.0`. The site's `/plugins` page lists it next to Chord Name, and `/plugins/amber.dmg` redirects to the release. It is an ambient noise maker: drones that swell up on the chord you play, with noise, tape hiss, crackle and found sounds, through wow, a tape echo and a reverb. It has 30 controls in four Push banks and 13 presets, and some controls are drawn as what they do.
+
+## Architecture
+
+- `tools/plugins/amber/Source/`: `Engine.h` (drones, noise, the bed envelope, mix), `Found.h` (found sounds), `Space.h` (the FDN reverb), `Amber.cpp` (parameters, presets, the processor). `tests/render.cpp` renders presets and checks levels and limits; `release.sh` runs it before signing.
+- `tools/plugins/amber/ui/`: the WebBrowserComponent UI. `main.ts` builds the banks from the same order as `createLayout()`, and `strip()` draws the drawn controls (envelope, spectrum, echo, cuts) from a generic handle spec.
+- `tools/music/music.ts`: the key guess and next-chord suggestions, shared with Chord Name and the Chords page.
+
+Deviations from the first approach:
+
+- Amber started as a noise maker that played as soon as it loaded. The first run in Live made it silent until played, and later everything, noise included, follows the played chord.
+- Key moved from a parameter to UI state, because plug-ins can't read Live's Scale and Push didn't need it.
+- No sidechain duck: Live's Compressor does it better, and Live only builds Push banks for fewer than 32 parameters. That limit also ruled out a cut-slope control.
+- Noise and Hiss were rescaled late (to 5% and 30% of their old range), because only the bottom of their range was useful.
+- The default preset became "Default", not "Amber", so the header doesn't read "Amber Amber". That commit landed after the main PR (#25) merged, so it went in through #26, and the release was tagged after both.
+- The notary profile was missing from the keychain at release time; it was stored again from an App Store Connect API key.
+
