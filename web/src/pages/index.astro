@@ -129,8 +129,8 @@ const CARDS = [
     getShaderColorFromString,
   } from '@paper-design/shaders'
 
-  // Each card's art: Paper's dithered warp shader, in the section's accent (--lit-ink) on the card's background (--cell),
-  // so it suits light and dark. It stays still while the visitor asks for reduced motion, and follows both settings as they change.
+  // Each card's art: Paper's dithered warp shader, in the section's accent (--lit-ink) on a clear background,
+  // so the card's own background (and its hover color) shows through. It suits light and dark. It stays still while the visitor asks for reduced motion, and follows both settings as they change.
   type Art = { type: keyof typeof DitheringTypes; size: number; scale: number; rotation: number; speed: number }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const system = matchMedia('(prefers-color-scheme: dark)')
@@ -153,7 +153,7 @@ const CARDS = [
     probe.remove()
     return getShaderColorFromString(toRgb(color))
   }
-  const colors = (card: HTMLElement) => ({ u_colorBack: resolve(card, '--cell'), u_colorFront: resolve(card, '--lit-ink') })
+  const colors = (card: HTMLElement) => ({ u_colorBack: [0, 0, 0, 0], u_colorFront: resolve(card, '--lit-ink') })
 
   const shaders: { card: HTMLElement; shader: ShaderMount }[] = []
   for (const node of document.querySelectorAll<HTMLElement>('.art[data-art]')) {

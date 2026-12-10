@@ -232,9 +232,10 @@ dialog.viewer .close { right: 16px; top: 12px; }
 
 .empty { padding-block: 80px; display: grid; gap: 14px; }
 
-/* Home: each section's card leads with shader art in that section's colors, the same in light and dark. */
+/* Home: each section's card leads with shader art in that section's colors, the same in light and dark.
+   The art bleeds past the card's padding to its top and sides, and fades out under the title, so it reads as the card's surface. */
 .cards > li { display: grid; }
-.card .art { aspect-ratio: 2; margin-bottom: 4px; border-radius: 4px; overflow: hidden; }
+.card .art { aspect-ratio: 1.75; margin: -18px -18px -28px; mask-image: linear-gradient(to bottom, #000 45%, transparent); }
 
 /* Database: a search form over cards, and an entry page. */
 .dbsearch { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; margin-bottom: 14px; }
