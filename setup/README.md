@@ -136,6 +136,14 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 - **Soundtoys license missing in iLok.** Check your Soundtoys account's iLok ID
   matches the one you're signed in with. Upgrades replace the old license.
 
+## Music drive backup
+
+[`scripts/backup-music.sh`](scripts/backup-music.sh) copies the `Music` drive
+one way to a second drive named `Music Backup`. Files deleted or changed on
+`Music` move to `.deleted/<date>` on the backup, so a mistake doesn't erase the
+only copy. Run it with `--dry-run` first to see what will change. If `Music`
+fails, rename `Music Backup` to `Music` and keep working.
+
 ## Generated textures
 
 [`tools/textures/gen_textures.py`](../tools/textures/) generates Stable
