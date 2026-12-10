@@ -59,9 +59,9 @@ cp LICENSE "$stage/LICENSE.txt"
 cat > "$stage/Read me.txt" <<TEXT
 Amber $version
 
-An ambient noise maker: colored noise, tuned drones, tape hiss and crackle, through
-a tape echo and reverb. It plays as soon as it loads. Held notes tune the drones.
-It needs macOS 12 or later, on Apple silicon or Intel.
+An ambient noise maker: tuned drones, colored noise, tape hiss, crackle and found
+sounds, through tape wow, an echo and a reverb. It is silent until you play: play a
+chord and the drones swell up on it. It needs macOS 12 or later, on Apple silicon or Intel.
 
 Install
 - The app: drag Amber.app to Applications.

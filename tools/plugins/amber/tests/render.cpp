@@ -129,7 +129,7 @@ int main (int argc, char* argv[])
     if (folder != juce::File())
         folder.createDirectory();
 
-    // The defaults (the Amber preset) with a chord held: Am7, as in a first session.
+    // The defaults (the Default preset) with a chord held: Am7, as in a first session.
     const auto defaults = render ({}, 20.0, [] (amber::Engine& e, double t) {
         if (t < 0.001) for (const auto n : { 57, 60, 64, 67 }) e.noteOn (n);
     });
