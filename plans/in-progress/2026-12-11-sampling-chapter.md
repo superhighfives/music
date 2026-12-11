@@ -58,10 +58,13 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
 - [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
 - [x] Lesson 1, Find the good part (`find`): two 30-second FLAC excerpts, set, zip, two screenshots.
+- [x] Lesson 2, Simpler’s three modes (`simpler`): piano chord, snare hit and two drum bars; set, zip, five screenshots.
 
 ## Notes from lesson 1
 
 - Cut excerpts with ffmpeg to stereo 24-bit FLAC (L and R files joined). Keep them in `~/Documents/Music/Ableton/Lessons/Sampling/Excerpts`; Collect All and Save copies them into each project.
 - The saved `.als` stores each sample's absolute path, with the home folder. The shipped copy rewrites that prefix to `/Users/you/Music/`; Live finds the files through their relative path. Leave out `.asd` files and `Backup/`.
 - Capture Live on the Retina display, so `Shot` gets true 2x files. On the 1920 × 1080 display, captures are 1x.
+- AbletonMCP cannot load a sample into Simpler, and `edit_simpler` and `clear_notes_from_clip` refused. Put the sound in an audio clip, select an empty MIDI track, and drag the clip into its device chain. Set modes with the mouse.
+- New clips get the default set's groove (Swing 16ths 66). Set each lesson clip's Groove to None. In Live's pop-up menus, move the mouse onto an item before clicking it.
 - `sips -c` with `--cropOffset 0 0` crops from the center. Crop with ffmpeg (`crop=w:h:x:y`), and check that the status bar, which shows file paths, is not in the image.

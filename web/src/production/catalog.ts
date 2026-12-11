@@ -267,7 +267,6 @@ export const THEMES: Theme[] = [
     "name": "Sampling",
     "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, found sounds and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
     "planned": [
-      "Simpler’s three modes",
       "Chop a live drum take",
       "A kit from one session",
       "Found sounds as drums",
@@ -282,6 +281,16 @@ export const THEMES: Theme[] = [
           "tempo": 130,
           "live": "12.4",
           "note": "Two 30-second takes from Blank Tape Sessions, with their audio: drum overheads from “tell” and piano from “wait”."
+        }
+      },
+      {
+        "id": "simpler",
+        "title": "Simpler’s three modes",
+        "set": {
+          "key": "B major (piano)",
+          "tempo": 130,
+          "live": "12.4",
+          "note": "Three Simplers, each with a sound from Blank Tape Sessions: a piano chord and a snare hit from “wait”, and two drum bars from “tell”."
         }
       }
     ],

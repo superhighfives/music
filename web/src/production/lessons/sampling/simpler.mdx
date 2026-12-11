@@ -1,0 +1,29 @@
+---
+title: "Simpler’s three modes"
+---
+
+<p>Simpler plays one sample from MIDI notes. It has three modes, and each mode suits a different kind of sound. This set has one track for each mode, with a sound from Blank Tape Sessions: a held piano chord from “wait” in Classic, a snare hit from “wait” in One-Shot, and the two drum bars from <a href="/production/themes/sampling/find">Find the good part</a> in Slice.</p>
+<Sheet head="Three modes" sub="Simpler · mode buttons on the left">
+  <Row>
+    <Cell l="Classic" tone="lit">Plays the sample at the note’s pitch</Cell>
+    <Cell l="Use for">Chords, pads, single notes</Cell>
+  </Row>
+  <Row>
+    <Cell l="One-Shot" tone="lit">Plays the whole sample once</Cell>
+    <Cell l="Use for">Drum hits and effects</Cell>
+  </Row>
+  <Row>
+    <Cell l="Slice" tone="lit">Cuts the sample, one slice per note</Cell>
+    <Cell l="Use for">Drum loops and phrases</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Load a sample into Simpler.</b> Select an empty MIDI track, then drag an audio file or an audio clip into its device chain. Live makes a Simpler with the sample in it, in Classic mode.</div></li>
+  <li><div><b>Classic: play the chord on other notes.</b> C3 plays the sample at its recorded pitch, and every other note transposes it. Each chord moves with its whole shape, so one major chord gives you every major chord. Keep the notes shorter than the sample, or turn on Loop to hold them.</div><Shot src="/lessons/sampling/simpler/classic.webp" alt="Simpler in Classic mode with the piano chord: Loop off, 6 voices, Attack 0 ms, Sustain 0 dB, Release 50 ms" width={1470} height={893} focus={[16, 1334, 1450, 380]} /></li>
+  <li><div><b>Tune the root to the key.</b> The chord is B major, so C3 plays a B chord. Open the Controls tab and set Transp to +1 st: now B2 plays B. The clip plays B, E, F# and B, and its scale can be B Major without marking every note as out of key.</div><Shot src="/lessons/sampling/simpler/controls.webp" alt="Simpler's Controls tab for the piano chord, with Transp set to +1 st" width={1470} height={893} focus={[16, 1334, 1450, 380]} /></li>
+  <li><div><b>One-Shot: play the whole hit.</b> In Trigger mode, the sample plays to the end however short the note is, which is what a drum needs. Gate stops it when the note ends. Use Fade Out to shorten a long ring, and Transp to tune the snare to the song.</div><Shot src="/lessons/sampling/simpler/oneshot.webp" alt="Simpler in One-Shot mode with the snare hit: Trigger on, Fade In and Fade Out 0.10 ms, Transp 0 st" width={1470} height={893} focus={[16, 1334, 1450, 380]} /></li>
+  <li><div><b>Slice: cut the loop by its hits.</b> Set Slice By to Transient. Simpler puts a marker at each hit, and gives each slice its own note, from C1 up. These two bars give 16 slices. Lower Sensitivity for fewer slices. To place slices by hand, set Slice By to Manual and double-click the waveform.</div><Shot src="/lessons/sampling/simpler/slice.webp" alt="Simpler in Slice mode with the two drum bars: 16 transient markers, Slice By Transient, Sensitivity 100%, Playback Mono" width={1470} height={893} focus={[16, 1334, 1450, 380]} /></li>
+  <li><div><b>Play the slices in a new order.</b> Each note plays one hit of the drummer. The clip starts with the first slices in order, then repeats and skips some, and near the end plays one slice twice, quickly. Leave Playback on Mono, so each slice stops the one before it, like a real drum part.</div><Shot src="/lessons/sampling/simpler/clip.webp" alt="The Slices clip in the piano roll, folded to the slice notes from C1 to D sharp 2, in a new order over two bars" width={1470} height={893} focus={[16, 790, 2908, 920]} /></li>
+</Steps>
+<Note label="Warp stays off.">Live can warp a sample inside Simpler, but these three play best without it. A slice triggered by a note does not need to follow the tempo. Warp matters in Classic mode, when you loop a long sound that must stay in time.</Note>
+<Task>Load the snare into a new Simpler in Classic mode and play it up and down the keyboard. Then load the piano chord in One-Shot mode. Hear what each mode does to a sound it was not made for, and keep anything you like.</Task>
