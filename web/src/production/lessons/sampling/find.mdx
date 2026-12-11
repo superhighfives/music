@@ -1,0 +1,41 @@
+---
+title: "Find the good part"
+---
+
+<p>A long recording has a good part somewhere in it. Before you slice it, put it in Simpler or build a kit from it, find that part and mark it. This set has two 30-second takes from Blank Tape Sessions. One is a drum overhead pair from “tell”, which is sparse at first and then settles into a groove. The other is a piano part from “wait”, which starts after almost four seconds of room noise.</p>
+<Sheet head="Two takes" sub="Session View · one clip each">
+  <Row>
+    <Cell l="Drums">Overheads, about 129.6 BPM</Cell>
+    <Cell l="Good part" num tone="lit">From 14.59 s, 4 bars</Cell>
+    <Cell l="Warp">On · Beats</Cell>
+  </Row>
+  <Row>
+    <Cell l="Piano">Held B major chords, free time</Cell>
+    <Cell l="Good part" num tone="lit">From 3.78 s</Cell>
+    <Cell l="Warp">Off</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Listen to the whole take first.</b> Preview it in the browser, or play the clip from start to end. Do not cut anything yet. Look at the waveform as it plays: a busy, even section is usually a groove, and a flat line at the start is room noise or a count-in.</div></li>
+  <li><div><b>Put 1.1.1 on a downbeat.</b> In Clip View, right-click the first hit of the groove and choose Set 1.1.1 Here. Live moves the start marker there and adds a warp marker on it. Then type the drummer's tempo into the clip's BPM field. Here it is 129.56: a played take is rarely exactly on a round number.</div><Shot src="/lessons/sampling/find/drums.webp" alt="The drum clip in Clip View: Warp on in Beats mode, BPM 129.56, a warp marker on bar 1 where the groove starts, and a four-bar loop from 1.1.1" width={1470} height={922} focus={[16, 1388, 2908, 454]} /></li>
+  <li><div><b>Loop the bars you want.</b> Turn Loop on, then set Position to 1.1.1 and Length to 4 bars. Play the loop and listen to the join: if the last hit cuts off or the first is late, move the loop by a sixteenth. Four bars of a real drummer is enough for every lesson that follows.</div><Shot src="/lessons/sampling/find/drums.webp" alt="The clip's Start, End, Loop, Position and Length fields: Start 1.1.1, Loop on, Position 1.1.1, Length 4 bars" width={1470} height={922} focus={[16, 1388, 684, 454]} /></li>
+  <li><div><b>Decide whether to warp.</b> Warp makes a clip follow the set's tempo. A take with no steady beat, like this piano, sounds better with Warp off: it plays at its own speed and pitch. With Warp off, Start and End show minutes and seconds, so move Start to 0:03.780, just before the first chord.</div><Shot src="/lessons/sampling/find/piano.webp" alt="The piano clip in Clip View with Warp off, Start at 0:03.780 just before the first chord, and the clip's scale set to B Major" width={1470} height={922} focus={[16, 1388, 2908, 454]} /></li>
+</Steps>
+<Sheet head="Warp modes" sub="Clip View · Warp section">
+  <Row>
+    <Cell l="Beats" tone="lit">Drums and percussion</Cell>
+    <Cell l="Tones">One voice or bass line</Cell>
+    <Cell l="Texture">Pads, noise, rooms</Cell>
+  </Row>
+  <Row>
+    <Cell l="Re-Pitch">Tape: speed changes pitch</Cell>
+    <Cell l="Complex">Full mixes</Cell>
+    <Cell l="Complex Pro">Chords and piano</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Pick a mode for each kind of sound.</b> Use Beats for drums, with Preserve set to Transients so every hit stays sharp. If you must warp the piano, use Complex Pro. Use Re-Pitch when you want the take to sound slowed down or sped up, like tape.</div></li>
+  <li><div><b>Keep only the good part.</b> Right-click the clip and choose Crop Clip Sample. Live writes a new file with only the audio inside the markers. The original take stays in the project, so you can go back to it later.</div></li>
+</Steps>
+<Note label="Turn off Auto-Warp for long takes.">When Auto-Warp Long Samples is on (Settings → Record, Warp & Launch), Live guesses a tempo for every long file you drop in. It guessed 128 BPM for these drums. Check each guess and correct it, or turn the setting off and warp by hand.</Note>
+<Task>Choose a different four bars of the drum take, from the busier section near the end. Set 1.1.1 on its first downbeat, loop it, and crop it. Then compare the two loops: which one would you rather slice in the next lesson?</Task>

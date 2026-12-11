@@ -267,14 +267,24 @@ export const THEMES: Theme[] = [
     "name": "Sampling",
     "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, found sounds and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
     "planned": [
-      "Find the good part",
       "Simpler’s three modes",
       "Chop a live drum take",
       "A kit from one session",
       "Found sounds as drums",
       "Resample and chop again"
     ],
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "find",
+        "title": "Find the good part",
+        "set": {
+          "key": "B major (piano)",
+          "tempo": 130,
+          "live": "12.4",
+          "note": "Two 30-second takes from Blank Tape Sessions, with their audio: drum overheads from “tell” and piano from “wait”."
+        }
+      }
+    ],
     "keyBox": false
   },
   {

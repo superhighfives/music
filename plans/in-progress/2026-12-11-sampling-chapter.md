@@ -57,3 +57,11 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - [x] Add downloads to lessons: `Lesson.set` in `catalog.ts`, shown by `web/src/production/LiveSet.astro`, which recipes now use too.
 - [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
 - [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
+- [x] Lesson 1, Find the good part (`find`): two 30-second FLAC excerpts, set, zip, two screenshots.
+
+## Notes from lesson 1
+
+- Cut excerpts with ffmpeg to stereo 24-bit FLAC (L and R files joined). Keep them in `~/Documents/Music/Ableton/Lessons/Sampling/Excerpts`; Collect All and Save copies them into each project.
+- The saved `.als` stores each sample's absolute path, with the home folder. The shipped copy rewrites that prefix to `/Users/you/Music/`; Live finds the files through their relative path. Leave out `.asd` files and `Backup/`.
+- This display is 1x (1920 × 1080). Double the window captures with nearest-neighbor scaling, so `Shot` gets its 2x files.
+- `sips -c` with `--cropOffset 0 0` crops from the center. Crop with ffmpeg (`crop=w:h:x:y`), and check that the status bar, which shows file paths, is not in the image.
