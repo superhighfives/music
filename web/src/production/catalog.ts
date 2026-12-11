@@ -280,7 +280,7 @@ export const THEMES: Theme[] = [
           "key": "B major (piano)",
           "tempo": 130,
           "live": "12.4",
-          "note": "Two 30-second takes from Blank Tape Sessions, with their audio: drum overheads from “tell” and piano from “wait”."
+          "note": "Two 30-second takes from Blank Tape Sessions, with their audio: drum overheads from “Tell Me Everything Now” and piano from “Wait”."
         }
       },
       {
@@ -290,7 +290,7 @@ export const THEMES: Theme[] = [
           "key": "B major (piano)",
           "tempo": 130,
           "live": "12.4",
-          "note": "Three Simplers, each with a sound from Blank Tape Sessions: a piano chord and a snare hit from “wait”, and two drum bars from “tell”."
+          "note": "Three Simplers, each with a sound from Blank Tape Sessions: a piano chord and a snare hit from “Wait”, and two drum bars from “Tell Me Everything Now”."
         }
       }
     ],

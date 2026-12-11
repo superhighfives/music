@@ -14,7 +14,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 ## Context
 
 - **Decided (2026-12-11):** Sampling is its own theme, not part of Drums & groove. Lessons get Live sets and step screenshots, the same as recipes. Each set downloads as a zip.
-- **Source audio:** Blank Tape Sessions, the user's own multitrack recordings, which they are happy to share freely. They are in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono 24-bit 44.1 kHz AIFF files, 1.5 GB, from three songs (`beginnings`, `tell`, `wait`).
+- **Source audio:** Blank Tape Sessions, the user's own multitrack recordings, which they are happy to share freely. They are in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono 24-bit 44.1 kHz AIFF files, 1.5 GB, from three songs (`Beginnings`, `Tell Me Everything Now`, `Wait`).
   - **Drums:** kick, kick ribbon, snare top and snare bottom, hats, toms, and room and overhead pairs (`ohl`/`ohr`, `ovl`/`ovr`). Takes are about 5 to 55 seconds long.
   - **Piano:** left and right pairs, ribbon, left-hand parts and overdubs. Takes are up to about 4.5 minutes long.
   - **Other:** guitar, one vocal take, and guide tracks.
@@ -33,7 +33,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 1. **Find the good part.** Audition a piano take and a drum take in the browser. Set the start and end, decide whether to warp, and choose a warp mode for each type of material.
 2. **Simpler's three modes.** Classic, One-Shot and Slice, each shown on one Blank Tape sound.
-3. **Chop a live drum take.** Slice a `tell` or `wait` drum take by transient, then play the slices in a new order from Push. This lesson follows on from `drums/loops`.
+3. **Chop a live drum take.** Slice a drum take from `Tell Me Everything Now` or `Wait` by transient, then play the slices in a new order from Push. This lesson follows on from `drums/loops`.
 4. **Build a kit from one session.** Make a Drum Rack from one song's close mics: kick and kick ribbon layered, snare top and bottom, and the room mics as a separate pad. Use Choke groups, tune each pad, and map Velocity to filter and volume.
 5. **Found sounds as drums.** The session audio is enough for this lesson. Make hits from material that isn't a drum: piano hammer and pedal noise, snare-bottom rattle, and room tails. Shape them with EQ, a transient shaper, saturation and pitch.
 6. **Resample and chop again.** Print the processed kit with Resampling input, then slice it again. Finish with a texture.
