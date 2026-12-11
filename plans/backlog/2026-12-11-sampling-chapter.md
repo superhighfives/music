@@ -13,7 +13,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 ## Context
 
-- **Decided (2026-12-11):** Sampling is its own theme, not part of Drums & groove. Lessons get Live sets and step screenshots, the same as recipes.
+- **Decided (2026-12-11):** Sampling is its own theme, not part of Drums & groove. Lessons get Live sets and step screenshots, the same as recipes. Each set downloads as a zip.
 - **Source audio:** Blank Tape Sessions, the user's own multitrack recordings, which they are happy to share freely. They are in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono 24-bit 44.1 kHz AIFF files, 1.5 GB, from three songs (`beginnings`, `tell`, `wait`).
   - **Drums:** kick, kick ribbon, snare top and snare bottom, hats, toms, and room and overhead pairs (`ohl`/`ohr`, `ovl`/`ovr`). Takes are about 5 to 55 seconds long.
   - **Piano:** left and right pairs, ribbon, left-hand parts and overdubs. Takes are up to about 4.5 minutes long.
@@ -40,9 +40,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 ### Sets that carry audio
 
 - Build each set with the recipe skill's steps. Then use File → Collect All and Save, so that the set's audio files are in the project folder.
-- Ship each set with its audio. Two options; see Open questions:
-  - a zipped Live Project folder: `web/public/lessons/sampling/<lesson>/<lesson>.zip`
-  - a Live Pack (`.alp`), made with File → Export Live Pack… (check that this command exists in Live 12)
+- Ship each set with its audio as a zipped Live Project folder: `web/public/lessons/sampling/<lesson>/<lesson>.zip`. A Live Pack of the sessions comes later, in `2026-12-11-blank-tape-live-pack.md`.
 - Keep each download small. Use excerpts, not whole takes, and check the size of each set before committing it.
 
 ### Site changes
@@ -62,6 +60,5 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 ## Open questions
 
-- Should the download be a zipped project folder or a Live Pack (`.alp`)? A Live Pack installs into Places; a zip opens anywhere.
 - Is the audio from the session good enough for lesson 5, or should the user record a few everyday sounds as well, such as a door, keys or a kettle?
 - Are the guide tracks and the vocal take fine to share, or only the instruments?
