@@ -63,5 +63,5 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 - Cut excerpts with ffmpeg to stereo 24-bit FLAC (L and R files joined). Keep them in `~/Documents/Music/Ableton/Lessons/Sampling/Excerpts`; Collect All and Save copies them into each project.
 - The saved `.als` stores each sample's absolute path, with the home folder. The shipped copy rewrites that prefix to `/Users/you/Music/`; Live finds the files through their relative path. Leave out `.asd` files and `Backup/`.
-- This display is 1x (1920 × 1080). Double the window captures with nearest-neighbor scaling, so `Shot` gets its 2x files.
+- Capture Live on the Retina display, so `Shot` gets true 2x files. On the 1920 × 1080 display, captures are 1x.
 - `sips -c` with `--cropOffset 0 0` crops from the center. Crop with ffmpeg (`crop=w:h:x:y`), and check that the status bar, which shows file paths, is not in the image.
