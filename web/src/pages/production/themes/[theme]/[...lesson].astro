@@ -7,6 +7,7 @@ import KeyBox from '~/production/islands/KeyBox'
 import LessonRail from '~/production/islands/LessonRail'
 import ThemeProgress from '~/production/islands/ThemeProgress'
 import Visit from '~/production/islands/Visit'
+import LiveSet from '~/production/LiveSet.astro'
 import { components } from '~/production/mdx'
 import ProductionPage from '~/production/ProductionPage.astro'
 
@@ -32,7 +33,10 @@ const title = lessonId && lesson ? `${lesson.title} · ${theme.name} · Producti
     <ThemeProgress client:load themeId={theme.id} />
   </header>
   <div class="reader">
-    <LessonRail client:load themeId={theme.id} index={index} />
+    <aside class="side">
+      <LessonRail client:load themeId={theme.id} index={index} />
+      {lesson?.set && <LiveSet set={lesson.set} href={`/lessons/${theme.id}/${lesson.id}/${lesson.id}.zip`} download={`${lesson.title}.zip`} />}
+    </aside>
     {
       lesson && key && Content ? (
         <article class="lesson">

@@ -1,0 +1,20 @@
+---
+// The Live set box beside a recipe or lesson: its key, tempo and Live version, a note, and the download.
+import type { LiveSet } from '~/production/catalog'
+
+type Props = { set: LiveSet; href: string; download: string }
+const { set, href, download } = Astro.props
+---
+
+<section class="gf liveset" aria-label="Live set">
+  <div class="gf-h">Live set</div>
+  <dl>
+    <div><dt class="lab">Key</dt><dd>{set.key}</dd></div>
+    <div><dt class="lab">Tempo</dt><dd>{set.tempo} BPM</dd></div>
+    <div><dt class="lab">Saved in</dt><dd>Live {set.live}</dd></div>
+  </dl>
+  <div class="f">
+    <p class="dim">{set.note}</p>
+    <a class="btn" href={href} download={download}>Download the Live set</a>
+  </div>
+</section>

@@ -1,6 +1,6 @@
 ---
 title: Sampling chapter
-status: Ready
+status: In Progress
 created: 2026-12-11
 updated: 2026-12-11
 ---
@@ -53,7 +53,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 ## Tasks
 
 - [ ] Check every Simpler, Drum Rack and Resampling control against the Live 12 manual before writing about it.
-- [ ] Add the Sampling theme and its `planned` titles to `catalog.ts`.
-- [ ] Add downloads to lessons.
+- [x] Add the Sampling theme and its `planned` titles to `catalog.ts`.
+- [x] Add downloads to lessons: `Lesson.set` in `catalog.ts`, shown by `web/src/production/LiveSet.astro`, which recipes now use too.
 - [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
 - [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.

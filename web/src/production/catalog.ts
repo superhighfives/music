@@ -6,9 +6,19 @@
  * Write in American English: color, center, neighbor.
  */
 
+/** A Live set to download beside a lesson or recipe. */
+export interface LiveSet {
+  key: string
+  tempo: number
+  live: string
+  note: string
+}
+
 export interface Lesson {
   id: string
   title: string
+  /** A zipped Live project, with its audio, at /lessons/<theme>/<lesson>/<lesson>.zip. */
+  set?: LiveSet
 }
 
 export interface Theme {
@@ -30,12 +40,7 @@ export interface Recipe {
   album: string
   summary: string
   /** A downloadable Live set at /recipes/<id>/<id>.als, shown beside the recipe. */
-  set?: {
-    key: string
-    tempo: number
-    live: string
-    note: string
-  }
+  set?: LiveSet
 }
 
 export const THEMES: Theme[] = [
@@ -255,6 +260,21 @@ export const THEMES: Theme[] = [
         "title": "Glue the kit"
       }
     ],
+    "keyBox": false
+  },
+  {
+    "id": "sampling",
+    "name": "Sampling",
+    "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, found sounds and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
+    "planned": [
+      "Find the good part",
+      "Simpler’s three modes",
+      "Chop a live drum take",
+      "A kit from one session",
+      "Found sounds as drums",
+      "Resample and chop again"
+    ],
+    "lessons": [],
     "keyBox": false
   },
   {
