@@ -59,6 +59,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
 - [x] Lesson 1, Find the good part (`find`): two 30-second FLAC excerpts, set, zip, two screenshots.
 - [x] Lesson 2, Simpler’s three modes (`simpler`): piano chord, snare hit and two drum bars; set, zip, five screenshots.
+- [x] Lesson 3, Chop a live drum take (`chop`): four bars of the Wait overheads, Extract Groove, Slice to New MIDI Track, choke, groove on a new pattern; set, zip, four screenshots.
 
 ## Notes from lesson 1
 
@@ -67,4 +68,6 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - Capture Live on the Retina display, so `Shot` gets true 2x files. On the 1920 × 1080 display, captures are 1x.
 - AbletonMCP cannot load a sample into Simpler, and `edit_simpler` and `clear_notes_from_clip` refused. Put the sound in an audio clip, select an empty MIDI track, and drag the clip into its device chain. Set modes with the mouse.
 - New clips get the default set's groove (Swing 16ths 66). Set each lesson clip's Groove to None. In Live's pop-up menus, move the mouse onto an item before clicking it.
+- The default set's Groove Pool has Global Amount at 0%, which turns every groove off. Set it to 100% in any lesson that uses a groove.
+- The Default slicing preset puts every Drum Rack pad in choke group 1.
 - `sips -c` with `--cropOffset 0 0` crops from the center. Crop with ffmpeg (`crop=w:h:x:y`), and check that the status bar, which shows file paths, is not in the image.

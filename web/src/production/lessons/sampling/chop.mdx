@@ -1,0 +1,27 @@
+---
+title: "Chop a live drum take"
+---
+
+<p>A drummer's timing is part of the sound. When you chop a live take, you can keep that timing, move it to new patterns, or throw it away. This set has four bars of the overhead mics from “Wait”, from Blank Tape Sessions: mostly cymbals, with accents on the beat and quieter hits between. <a href="/production/themes/drums/loops">Three ways to make a loop</a> covers Slice to New MIDI Track on a loop; this lesson uses it on a played take.</p>
+<Sheet head="The take" sub="Take track · Clip View">
+  <Row>
+    <Cell l="Length" num>4 bars</Cell>
+    <Cell l="Tempo" num tone="lit">125.11 BPM</Cell>
+    <Cell l="Warp">Beats · Transients</Cell>
+  </Row>
+  <Row>
+    <Cell l="Slices" num>33, by transient</Cell>
+    <Cell l="Notes" num>C1 to G#3</Cell>
+    <Cell l="Groove">Extracted from the take</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Warp the take first.</b> The excerpt starts on a downbeat and is exactly four bars long, so Live warps it to 4 bars at 125.11 BPM. For your own take, do this with <a href="/production/themes/sampling/find">Find the good part</a> first.</div><Shot src="/lessons/sampling/chop/take.webp" alt="The Take clip in Clip View: four bars, Warp on in Beats mode, BPM 125.11, with an even row of cymbal hits on the grid" width={1470} height={893} focus={[16, 790, 2908, 900]} /></li>
+  <li><div><b>Keep the drummer's timing.</b> Right-click the waveform and choose Extract Groove(s). Live adds a groove made from the take's timing to the Groove Pool. You will use it in step 5.</div></li>
+  <li><div><b>Slice to a Drum Rack.</b> Right-click the waveform again and choose Slice to New MIDI Track. Set Create one slice per to Transient, keep the Default slicing preset, and leave Preserve warped timing on. Live makes a new track with a Drum Rack, one pad per slice from C1, and a clip that plays the slices in their original order.</div><Shot src="/lessons/sampling/chop/dialog.webp" alt="The Slice to New MIDI track dialog: one slice per Transient, 33 slices, Default slicing preset, Preserve warped timing on" width={1470} height={893} focus={[1200, 680, 540, 400]} /></li>
+  <li><div><b>Choose which slices ring.</b> Open the Drum Rack's chain list and show the I-O section. The Default preset puts every pad in Choke group 1, so each slice stops the one before it, as on a real drum. Set Slice 1, the first accent, to None: it now rings on under the hits that follow it.</div><Shot src="/lessons/sampling/chop/choke.webp" alt="The Drum Rack with its chain list open: Slice 1 has Choke set to None, and Slices 2 to 8 are in choke group 1" width={1470} height={893} focus={[16, 1334, 2200, 380]} /></li>
+  <li><div><b>Write a new pattern, then put the feel back.</b> The second clip uses the slices in a new order on a straight eighth-note grid, with quieter notes between the beats. A straight grid sounds stiff after a real drummer. Set the clip's Groove to the groove you extracted, and set Global Amount in the Groove Pool to 100%. The notes now follow the drummer's timing.</div><Shot src="/lessons/sampling/chop/groove.webp" alt="The Groove Pool with the Wait, overheads 4 bars groove at 100% timing and Global Amount 100%, and the New pattern clip with that groove selected" width={1470} height={893} focus={[16, 476, 660, 680]} /></li>
+  <li><div><b>Play the slices from Push.</b> Select the Slices track. The 16 drum pads play 16 slices at a time; use the octave buttons to move to the others. Record a few bars over the clip, keep the best hits, and delete the rest.</div></li>
+</Steps>
+<Note label="One pad, one sound.">Each pad holds its own Simpler. Select a pad to show its chain, then drop an effect after the Simpler, or change its Transp, and only that slice changes. Pitch one accent down a few semitones and it becomes a new cymbal.</Note>
+<Task>Make a third clip from only the quiet slices, the even-numbered ones. Apply the groove, then turn the clip's velocities up and down until it sounds like a different drummer playing the same kit.</Task>
