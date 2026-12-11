@@ -170,11 +170,12 @@ span.mini.bars { grid-template-columns: 1fr; }
 .card .release a { color: inherit; text-underline-offset: 3px; }
 /* Four extensions sit two by two, not three and one. */
 .cards.pairs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
-/* A section with one card fills the row: a wide screenshot, with the text beside it, level with its bottom. */
-.cards:has(> .card:only-child) { grid-template-columns: minmax(0, 1fr); }
+/* A section with one card, or a .rows list, gives each card the full row: a wide screenshot, with the text
+   beside it, level with its bottom. */
+.cards:has(> .card:only-child), .cards.rows { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 761px) {
-  .card:only-child:has(> .shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; align-items: end; column-gap: 32px; }
-  .card:only-child > .shot { aspect-ratio: 16 / 10; }
+  :is(.card:only-child, .cards.rows > .card):has(> .shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; align-items: end; column-gap: 32px; }
+  :is(.card:only-child, .cards.rows > .card) > .shot { aspect-ratio: 16 / 10; }
 }
 .card .meta > .btn { justify-self: start; }
 .cards.template { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }

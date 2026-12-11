@@ -32,7 +32,7 @@ const download = (file: string) => {
         <h2>
           Plugins <span class="dim">VST3 and AU, plus an app. For Live or any other host.</span>
         </h2>
-        <ul class="cards">
+        <ul class="cards rows">
           {PLUGINS.map((x) => (
             <PluginCard item={x} file={`${x.id}.dmg`} download={download(`${x.id}.dmg`)} />
           ))}
