@@ -24,7 +24,7 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
    Vocoder carrier source), sends, the Scale menus or delete tracks. Use
    `cliclick` after a full-screen capture to find coordinates (see below).
 5. **Save the set before any screenshot.** File → Save Live Set As… to
-   `~/Documents/Ableton/Recipes/<Title>`. An unsaved set shows "Untitled" in the
+   `~/Documents/Music/Ableton/Recipes/<Title>`. An unsaved set shows "Untitled" in the
    window title, and every screenshot taken before saving must be retaken.
 6. **Take the screenshots** (below), one per step, in step order.
 7. **Check the .als.** It is gzipped XML. Unzip it and search for `/Users/`,
