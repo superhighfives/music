@@ -9,39 +9,59 @@ updated: 2026-12-11
 
 ## Goal
 
-Add a Production theme that teaches sampling in Live: find the good part of a sample, cut it up, build Drum Racks from it, turn found sounds into drums, and resample the result. The lessons show how to make drums and textures from samples, not how to use whole loops as they are.
+Add a Sampling theme to Production. It teaches sampling in Live: find the good part of a sample, cut it up, build Drum Racks from it, turn found sounds into drums, and resample the result. Each lesson has a Live set to download and a screenshot for each step. The lessons show how to make drums and textures from samples, not how to use whole loops as they are.
 
 ## Context
 
+- **Decided (2026-12-11):** Sampling is its own theme, not part of Drums & groove. Lessons get Live sets and step screenshots, the same as recipes.
+- **Source audio:** Blank Tape Sessions, the user's own multitrack recordings, which they are happy to share freely. They are in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono 24-bit 44.1 kHz AIFF files, 1.5 GB, from three songs (`beginnings`, `tell`, `wait`).
+  - **Drums:** kick, kick ribbon, snare top and snare bottom, hats, toms, and room and overhead pairs (`ohl`/`ohr`, `ovl`/`ovr`). Takes are about 5 to 55 seconds long.
+  - **Piano:** left and right pairs, ribbon, left-hand parts and overdubs. Takes are up to about 4.5 minutes long.
+  - **Other:** guitar, one vocal take, and guide tracks.
+  - Each lesson uses short excerpts, not whole takes.
 - The Drums theme already has part of this. Link to it; do not repeat it.
-  - `web/src/production/lessons/drums/loops.mdx` teaches Slice to New MIDI Track: warp, slice, and rearrange the notes. Its Note separates chopping from resampling.
-  - `web/src/production/lessons/drums/rack.mdx` gives the standard Drum Rack layout. Its blue pads are blank Simplers for slices of your own textures.
+  - `web/src/production/lessons/drums/loops.mdx` teaches Slice to New MIDI Track.
+  - `web/src/production/lessons/drums/rack.mdx` gives the standard Drum Rack layout, with blank Simplers for your own slices.
   - `web/src/production/lessons/scapes/textures.mdx` treats textures as instruments.
-- Add a theme in `web/src/production/catalog.ts` (`id`, `name`, `blurb`, `lessons`, `planned`). The lesson text goes in `lessons/<theme>/<lesson>.mdx`. Lessons use the existing components: `Sheet`, `Cell`, `Note`, `Task` and step lists.
-- Never name a sample pack, a label or a pack artist. Describe sounds in general terms, such as "a field-recorded hi-hat loop" or "a taiko one-shot". Examples use the Core Library or the reader's own recordings.
-- The `recipe-live-set` skill can build Live sets and screenshots for each step, if lessons need them.
+- See `CLAUDE.md` in the repo root: do not name third-party sample packs. Blank Tape Sessions is the user's own material, so name it and credit it.
+- `.claude/skills/recipe-live-set/SKILL.md` covers building sets and screenshots with AbletonMCP and the mouse. That skill is for recipes, so lessons need the additions under Approach.
 
-## Approach (rough)
+## Approach
 
-Draft lesson list. Start with `planned` titles in the catalog, then write lessons one at a time.
+### Lessons
 
-1. **Find the good part.** Audition samples in the browser, set the start and end, decide whether to warp, and choose a warp mode for each type of material.
-2. **Simpler's three modes.** Classic, One-Shot and Slice: what each mode is for, and the controls that matter in each.
-3. **Chop a loop past the grid.** Slice in Simpler by transient, beat or region. Use Slice to Drum Rack. Play the slices in a new order from Push. This lesson follows on from `drums/loops`.
-4. **Build a kit from scraps.** Layer one-shots in a Drum Rack. Use Choke groups, tune each pad, and map Velocity to filter and volume. Fill the blue pads from `drums/rack`.
-5. **Found sounds as drums.** Record something, such as a door, keys or a kettle. Turn it into a hat, a snare and a kick with EQ, a transient shaper, saturation and pitch.
-6. **Resample and chop again.** Print the processed result with Resampling input, then slice it again. Finish with a texture, not a loop.
+1. **Find the good part.** Audition a piano take and a drum take in the browser. Set the start and end, decide whether to warp, and choose a warp mode for each type of material.
+2. **Simpler's three modes.** Classic, One-Shot and Slice, each shown on one Blank Tape sound.
+3. **Chop a live drum take.** Slice a `tell` or `wait` drum take by transient, then play the slices in a new order from Push. This lesson follows on from `drums/loops`.
+4. **Build a kit from one session.** Make a Drum Rack from one song's close mics: kick and kick ribbon layered, snare top and bottom, and the room mics as a separate pad. Use Choke groups, tune each pad, and map Velocity to filter and volume.
+5. **Found sounds as drums.** Make hits from material that isn't a drum: piano hammer and pedal noise, snare-bottom rattle, and room tails. Shape them with EQ, a transient shaper, saturation and pitch.
+6. **Resample and chop again.** Print the processed kit with Resampling input, then slice it again. Finish with a texture.
+
+### Sets that carry audio
+
+- Build each set with the recipe skill's steps. Then use File → Collect All and Save, so that the set's audio files are in the project folder.
+- Ship each set with its audio. Two options; see Open questions:
+  - a zipped Live Project folder: `web/public/lessons/sampling/<lesson>/<lesson>.zip`
+  - a Live Pack (`.alp`), made with File → Export Live Pack… (check that this command exists in Live 12)
+- Keep each download small. Use excerpts, not whole takes, and check the size of each set before committing it.
+
+### Site changes
+
+- Add the theme and its `planned` titles to `web/src/production/catalog.ts`.
+- Lessons cannot offer downloads yet; only recipes have a `set` entry. Add the same thing to lessons, using the existing recipe download as the model.
+- Credit Blank Tape Sessions on each lesson that uses it, with one line beside the download.
 
 ## Tasks
 
 - [ ] Settle the open questions.
-- [ ] Check every Simpler and Drum Rack control against the Live 12 manual before writing about it.
-- [ ] Add the theme and `planned` titles to `catalog.ts`.
-- [ ] Write the lessons and move each one from `planned` to `lessons`.
-- [ ] Before committing, check each lesson for pack names.
+- [ ] Check every Simpler, Drum Rack and Resampling control against the Live 12 manual before writing about it.
+- [ ] Add the Sampling theme and its `planned` titles to `catalog.ts`.
+- [ ] Add downloads to lessons.
+- [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
+- [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
 
 ## Open questions
 
-- Should this be its own theme, or new lessons in Drums & groove? A separate theme fits the found-sound and resampling lessons. Drums fits lessons 3 and 4.
-- Do lessons need Live sets and step screenshots, as the recipes have, or is text with `Sheet` diagrams enough?
-- Should lesson 5 use a recording the reader makes, or a found-sound sample from the Core Library? A recording the reader makes avoids licensing questions.
+- Should the download be a zipped project folder or a Live Pack (`.alp`)? A Live Pack installs into Places; a zip opens anywhere.
+- Is the audio from the session good enough for lesson 5, or should the user record a few everyday sounds as well, such as a door, keys or a kettle?
+- Are the guide tracks and the vocal take fine to share, or only the instruments?
