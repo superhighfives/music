@@ -18,6 +18,7 @@ const details = download ? [`v${download.version}`, date(download.published), si
 
 <li class="card">
   <a class="shot" href={item.shot.src} target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
+    {item.cover && <span class="cover" data-cover={JSON.stringify(item.cover)} />}
     <img src={item.shot.src} alt={item.shot.alt} width={item.shot.width} height={item.shot.height} loading="lazy" decoding="async" />
   </a>
   <div class="body">
@@ -54,4 +55,75 @@ const details = download ? [`v${download.version}`, date(download.published), si
 
 <script>
   import '~/components/shot-viewer'
+  import {
+    DitheringShapes,
+    DitheringTypes,
+    GrainGradientShapes,
+    ShaderFitOptions,
+    ShaderMount,
+    defaultObjectSizing,
+    defaultPatternSizing,
+    ditheringFragmentShader,
+    getShaderColorFromString,
+    getShaderNoiseTexture,
+    grainGradientFragmentShader,
+  } from '@paper-design/shaders'
+  import type { Cover } from '~/extensions'
+
+  // Each cover's art moves slowly. It stays still while the visitor asks for reduced motion, and follows that
+  // setting as it changes.
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const sized = (sizing: typeof defaultObjectSizing) => ({
+    u_fit: ShaderFitOptions.cover,
+    u_scale: sizing.scale,
+    u_rotation: sizing.rotation,
+    u_offsetX: sizing.offsetX,
+    u_offsetY: sizing.offsetY,
+    u_originX: sizing.originX,
+    u_originY: sizing.originY,
+    u_worldWidth: sizing.worldWidth,
+    u_worldHeight: sizing.worldHeight,
+  })
+
+  // The grain shader reads a noise image, and Paper refuses to start until that image has loaded.
+  const noise = getShaderNoiseTexture()
+  await noise?.decode()
+
+  for (const node of document.querySelectorAll<HTMLElement>('.cover[data-cover]')) {
+    const cover: Cover = JSON.parse(node.dataset.cover ?? '{}')
+    const back = getShaderColorFromString(cover.back)
+    const colors = cover.colors.map((c) => getShaderColorFromString(c))
+    const [shader, uniforms, speed] =
+      cover.shader === 'grain'
+        ? [
+            grainGradientFragmentShader,
+            {
+              ...sized(defaultObjectSizing),
+              u_colorBack: back,
+              u_colors: colors,
+              u_colorsCount: colors.length,
+              u_softness: 0.7,
+              u_intensity: 0.35,
+              u_noise: 0.3,
+              u_shape: GrainGradientShapes.blob,
+              u_noiseTexture: noise,
+            },
+            0.25,
+          ]
+        : [
+            ditheringFragmentShader,
+            {
+              ...sized(defaultPatternSizing),
+              u_scale: 1.4,
+              u_colorBack: back,
+              u_colorFront: colors[0],
+              u_shape: DitheringShapes.warp,
+              u_type: DitheringTypes['4x4'],
+              u_pxSize: 2,
+            },
+            0.3,
+          ]
+    const mount = new ShaderMount(node, shader, uniforms, undefined, motion.matches ? 0 : speed)
+    motion.addEventListener('change', () => mount.setSpeed(motion.matches ? 0 : speed))
+  }
 </script>

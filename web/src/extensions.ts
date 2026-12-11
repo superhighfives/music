@@ -6,10 +6,17 @@
 type Shot = { src: string; alt: string; width: number; height: number }
 
 /**
+ * The live art behind a plug-in's window: Paper's grain gradient (`grain`) or dithered warp (`dither`), drawn
+ * in `colors` on `back`. A dither cover draws only its first color. The colors are fixed, not the theme's, so
+ * the art looks the same in light and dark.
+ */
+export type Cover = { shader: 'grain' | 'dither'; back: string; colors: string[] }
+
+/**
  * One card on /plugins. `how` is how to use it. A `how` with "→" in it is a path through Live's menus, and the
  * card shows each step as a menu item. `tags` are short facts: formats, needs, or what it writes.
  */
-export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot }
+export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot; cover?: Cover }
 
 /** Plug-ins for any host, as /plugins lists them. Each download is a .dmg. */
 export const PLUGINS: ReadonlyArray<Item> = [
@@ -21,6 +28,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
     how: 'Open the .dmg and drag the app or a plug-in to its folder.',
     tags: ['VST3', 'AU', 'Logic MIDI FX (experimental)', 'App', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7 chord a clip plays, in A minor, with F maj7, G7 and D m7 to try next', width: 880, height: 694 },
+    cover: { shader: 'dither', back: '#0b1a1e', colors: ['#7fdbe6'] },
   },
   {
     id: 'amber',
@@ -30,6 +38,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
     how: 'Open the .dmg and drag the app or a plug-in to its folder. In Live, put it on a MIDI track and play.',
     tags: ['VST3', 'AU', 'App', '13 presets', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/amber-plugin.webp', alt: "The Amber VST3 window in Live, playing Fmaj7 and suggesting G7, Cmaj7 and Dm7 next, with its controls in four banks", width: 1280, height: 1438 },
+    cover: { shader: 'grain', back: '#120a04', colors: ['#3d1c06', '#b5560f', '#f2a33a', '#ffd88a'] },
   },
 ]
 

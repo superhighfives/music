@@ -156,6 +156,11 @@ span.mini.bars { grid-template-columns: 1fr; }
 .card .shot:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
 .card .shot:active { border-color: var(--lit); }
 @media (hover: hover) and (pointer: fine) { .card .shot:hover { border-color: var(--muted); } }
+/* A plug-in with a cover: its live art fills the top left, and the window sits over the art's bottom-right
+   corner. The window is a PNG-style capture with clear corners, so its shadow follows its shape. */
+.card .shot:has(> .cover) { position: relative; padding: 0; background: none; border: 0; }
+.card .shot > .cover { position: absolute; inset: 0 20% 16% 0; border-radius: 6px; overflow: hidden; }
+.card .shot:has(> .cover) img { position: absolute; inset: auto 0 0 auto; inline-size: 68%; block-size: 82%; object-position: right bottom; filter: drop-shadow(0 18px 32px rgb(0 0 0 / 0.55)); }
 /* The text of a /plugins card (components/PluginCard.astro). The download sits at the bottom, so the buttons
    in a row of cards line up. */
 .card:has(> .body) { grid-template-rows: auto 1fr; align-content: stretch; gap: 16px; }
