@@ -1,9 +1,11 @@
 /* Theory, the book. Layout: a reading column with the book's contents in a rail beside it. The shared look
    (tokens, masthead, cards, lists) is in site.css; the accent is terracotta. Noto Music draws clefs, accidentals
-   and rests, in text and in figures. Cool (blue) marks a second thing to compare. */
+   and rests in figures. In text, the system font draws ♭ ♯ ♮ first, because Noto Music's are small and
+   thin beside Instrument Sans; Noto Music draws them elsewhere, and draws the rest. Cool (blue) marks a second
+   thing to compare. */
 @import '../../site.css';
 
-:root { --sans: 'Instrument Sans', 'Noto Music', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+:root { --sans: 'Instrument Sans', system-ui, -apple-system, 'Noto Music', 'Helvetica Neue', Arial, sans-serif; }
 [data-section='theory'] {
   --music: 'Noto Music', 'Bravura Text', 'Apple Symbols', 'Segoe UI Symbol', serif;
   --key-white: light-dark(oklch(0.995 0.002 90), oklch(0.9 0.005 90));
