@@ -29,7 +29,8 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
 6. **Take the screenshots** (below), one per step, in step order.
 7. **Check the .als.** It is gzipped XML. Unzip it and search for `/Users/`,
    the user's name and email. Paths from Ableton's own template (for example
-   `/Users/nsh/...`) are expected. Copy it to `web/public/recipes/<id>/<id>.als`.
+   `/Users/nsh/...`) are expected, and so is the user's home folder
+   (`/Users/superhighfives/...`), in the set and in the status bar of screenshots. Copy it to `web/public/recipes/<id>/<id>.als`.
 8. **Wire up the page.** Add a `set` entry (key, tempo, Live version, a note
    on empty tracks) to the recipe in `web/src/production/catalog.ts`. The
    page shows it with the download button under the recipe rail. Add `<Shot>`
@@ -75,8 +76,6 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
 - **Crop for detail.** Crop with `ffmpeg -vf crop=<w>:<h>:<x>:<y>`, for
   example the piano roll for a voice-leading step or the mixer for routing.
   Do not use `sips -c`: with `--cropOffset 0 0` it crops from the center.
-- **Crop off the status bar.** It shows the full path of the selected file,
-  with the home folder. End every image above it, and check the bottom rows.
 - **Convert at full Retina size**: `cwebp -quiet -lossless -z 9 in.png -o step-<n>.webp`.
   Do not resize: a crop needs 2 file pixels per CSS pixel to stay sharp.
   Lossless is smaller than lossy for flat UI and keeps text edges clean.
