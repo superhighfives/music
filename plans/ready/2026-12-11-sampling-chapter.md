@@ -1,6 +1,6 @@
 ---
 title: Sampling chapter
-status: Backlog
+status: Ready
 created: 2026-12-11
 updated: 2026-12-11
 ---
@@ -18,6 +18,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
   - **Drums:** kick, kick ribbon, snare top and snare bottom, hats, toms, and room and overhead pairs (`ohl`/`ohr`, `ovl`/`ovr`). Takes are about 5 to 55 seconds long.
   - **Piano:** left and right pairs, ribbon, left-hand parts and overdubs. Takes are up to about 4.5 minutes long.
   - **Other:** guitar, one vocal take, and guide tracks.
+  - Use only the instruments: drums, piano and guitar. Leave out the vocal take and the guide tracks.
   - Each lesson uses short excerpts, not whole takes.
 - The Drums theme already has part of this. Link to it; do not repeat it.
   - `web/src/production/lessons/drums/loops.mdx` teaches Slice to New MIDI Track.
@@ -34,13 +35,13 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 2. **Simpler's three modes.** Classic, One-Shot and Slice, each shown on one Blank Tape sound.
 3. **Chop a live drum take.** Slice a `tell` or `wait` drum take by transient, then play the slices in a new order from Push. This lesson follows on from `drums/loops`.
 4. **Build a kit from one session.** Make a Drum Rack from one song's close mics: kick and kick ribbon layered, snare top and bottom, and the room mics as a separate pad. Use Choke groups, tune each pad, and map Velocity to filter and volume.
-5. **Found sounds as drums.** Make hits from material that isn't a drum: piano hammer and pedal noise, snare-bottom rattle, and room tails. Shape them with EQ, a transient shaper, saturation and pitch.
+5. **Found sounds as drums.** The session audio is enough for this lesson. Make hits from material that isn't a drum: piano hammer and pedal noise, snare-bottom rattle, and room tails. Shape them with EQ, a transient shaper, saturation and pitch.
 6. **Resample and chop again.** Print the processed kit with Resampling input, then slice it again. Finish with a texture.
 
 ### Sets that carry audio
 
 - Build each set with the recipe skill's steps. Then use File → Collect All and Save, so that the set's audio files are in the project folder.
-- Ship each set with its audio as a zipped Live Project folder: `web/public/lessons/sampling/<lesson>/<lesson>.zip`. A Live Pack of the sessions comes later, in `2026-12-11-blank-tape-live-pack.md`.
+- Ship each set with its audio as a zipped Live Project folder: `web/public/lessons/sampling/<lesson>/<lesson>.zip`. A Live Pack of the sessions comes later, in `plans/backlog/2026-12-11-blank-tape-live-pack.md`.
 - Keep each download small. Use excerpts, not whole takes, and check the size of each set before committing it.
 
 ### Site changes
@@ -51,14 +52,8 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 ## Tasks
 
-- [ ] Settle the open questions.
 - [ ] Check every Simpler, Drum Rack and Resampling control against the Live 12 manual before writing about it.
 - [ ] Add the Sampling theme and its `planned` titles to `catalog.ts`.
 - [ ] Add downloads to lessons.
 - [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
 - [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
-
-## Open questions
-
-- Is the audio from the session good enough for lesson 5, or should the user record a few everyday sounds as well, such as a door, keys or a kettle?
-- Are the guide tracks and the vocal take fine to share, or only the instruments?

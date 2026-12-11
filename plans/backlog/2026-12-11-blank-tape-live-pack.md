@@ -13,8 +13,8 @@ Release Blank Tape Sessions as a free Live Pack (`.alp`): the user's own multitr
 
 ## Context
 
-- The source audio is in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono AIFF files, 1.5 GB, from three songs (`beginnings`, `tell`, `wait`). It has drums with a mic on each piece of the kit, piano, guitar, vocals and guides. The user recorded it and is happy to share it freely.
-- For now the Sampling lessons ship each set as a zip (`2026-12-11-sampling-chapter.md`). This pack comes after them.
+- The source audio is in `~/Documents/Music/Samples/Blank Tape Sessions/`: 255 mono AIFF files, 1.5 GB, from three songs (`beginnings`, `tell`, `wait`). It has drums with a mic on each piece of the kit, piano, guitar, vocals and guides. The user recorded it and is happy to share it freely. Use only the instruments: leave out the vocal take and the guide tracks.
+- For now the Sampling lessons ship each set as a zip (`plans/ready/2026-12-11-sampling-chapter.md`). This pack comes after them.
 
 ## Ideas
 
@@ -27,5 +27,4 @@ Release Blank Tape Sessions as a free Live Pack (`.alp`): the user's own multitr
 
 ## Open questions
 
-- Should the pack include the vocal and guide tracks, or only the instruments?
 - Should it be one pack for all three songs, or one pack for each song?
