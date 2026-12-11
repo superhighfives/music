@@ -20,7 +20,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
       'The same chord names as a VST3 and AU instrument, an experimental Logic MIDI FX, and an app that works without Live. It sends on the MIDI it gets. In Live, use the Max for Live device below to put it in front of an instrument.',
     how: 'Open the .dmg and drag the app or a plug-in to its folder.',
     tags: ['VST3', 'AU', 'Logic MIDI FX (experimental)', 'App', 'macOS 12+', 'Apple silicon and Intel'],
-    shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7/E chord that a clip on its track plays', width: 880, height: 638 },
+    shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7 chord a clip plays, in A minor, with F maj7, G7 and D m7 to try next', width: 880, height: 694 },
   },
   {
     id: 'amber',
