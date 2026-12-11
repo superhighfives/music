@@ -72,8 +72,11 @@ Each recipe page can offer a Live set and one screenshot per step. They live in
   clip to open it. Use Fold in the piano roll to show only the used notes.
 - **Check the clip's own Scale.** Clips keep their own scale (default Major),
   and selecting a clip shows its scale in the toolbar. Set it to match the key.
-- **Crop for detail.** Crop with `sips -c <h> <w> --cropOffset <y> <x>`, for
+- **Crop for detail.** Crop with `ffmpeg -vf crop=<w>:<h>:<x>:<y>`, for
   example the piano roll for a voice-leading step or the mixer for routing.
+  Do not use `sips -c`: with `--cropOffset 0 0` it crops from the center.
+- **Crop off the status bar.** It shows the full path of the selected file,
+  with the home folder. End every image above it, and check the bottom rows.
 - **Convert at full Retina size**: `cwebp -quiet -lossless -z 9 in.png -o step-<n>.webp`.
   Do not resize: a crop needs 2 file pixels per CSS pixel to stay sharp.
   Lossless is smaller than lossy for flat UI and keeps text edges clean.
