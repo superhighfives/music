@@ -1,6 +1,6 @@
 ---
 title: Sampling chapter
-status: In Progress
+status: Complete
 created: 2026-12-11
 updated: 2026-12-11
 ---
@@ -52,15 +52,16 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 
 ## Tasks
 
-- [ ] Check every Simpler, Drum Rack and Resampling control against the Live 12 manual before writing about it.
+- [ ] Check every Simpler, Drum Rack and Resampling control against the Live 12 manual before writing about it. Only partly done: the Cmd-drag layering claim was checked against the manual; the other controls were checked in Live itself, by reading values back through AbletonMCP or from screenshots.
 - [x] Add the Sampling theme and its `planned` titles to `catalog.ts`.
 - [x] Add downloads to lessons: `Lesson.set` in `catalog.ts`, shown by `web/src/production/LiveSet.astro`, which recipes now use too.
-- [ ] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
-- [ ] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
+- [x] For each lesson: choose excerpts, build the set, Collect All and Save, take the screenshots, write the MDX, move the title from `planned` to `lessons`.
+- [x] Before committing, check each lesson for third-party pack names and for personal paths in the `.als`.
 - [x] Lesson 1, Find the good part (`find`): two 30-second FLAC excerpts, set, zip, two screenshots.
 - [x] Lesson 2, Simpler’s three modes (`simpler`): piano chord, snare hit and two drum bars; set, zip, five screenshots.
 - [x] Lesson 3, Chop a live drum take (`chop`): four bars of the Wait overheads, Extract Groove, Slice to New MIDI Track, choke, groove on a new pattern; set, zip, four screenshots.
 - [x] Lesson 4, A kit from one session (`kit`): six single hits from Wait (kick and kick ribbon, snare top and bottom, hat, the overheads' last hit), layered with Cmd-drag, tuned, velocity to filter and volume, hat and overheads in choke group 1; set, zip, four screenshots. Wait has no room mics, so the overheads pad stands in for the room pad.
+- [x] Lesson 5, Resample and chop again (`resample`): the lesson 4 kit through Drum Buss, printed with Resampling, sliced by beat in Simpler, and stretched with Warp Texture; set, zip, five screenshots.
 
 ## Notes from lesson 1
 
@@ -87,3 +88,34 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - The sessions have little non-drum material that works as a drum. The piano takes have no separate pedal or hammer noises, the snare takes have no rattle without a hit, and the piano has too little energy below 150 Hz for a kick.
 - A first set and a preview loop rendered with ffmpeg both sounded rough to the user, and the reversed room swell sounded wrong. We removed the lesson. The chapter has five lessons; "Resample and chop again" is lesson 5.
 - The unused set is at `~/Documents/Music/Ableton/Lessons/Sampling/Found sounds as drums Project`.
+
+## Notes from lesson 5
+
+- Session recording into an armed Resampling track, started and stopped with the clip record button, gave a clip of exactly four bars: Live quantizes both ends to the bar.
+- With the track left armed, Live opened an empty second file (`Print 0002`). Disarm after recording, and leave unused recordings out of the zip.
+- In Clip View, `:2` halves the clip's BPM and so plays it faster; `×2` slows it down.
+- Check that Live is the front app before every mouse burst, and stop the script if it is not. A check that only prints the app name let one click and one Delete land in Zed.
+
+## Overview
+
+The Sampling theme has five lessons, each with a Live set that downloads as a zipped project with its audio, and a screenshot for most steps. All audio comes from Blank Tape Sessions, the user's own multitrack recordings, mostly from “Wait”:
+
+1. Find the good part (`find`): two 30-second takes; set 1.1.1, loop, and decide on warp.
+2. Simpler's three modes (`simpler`): a piano chord, a snare hit and two drum bars in Classic, One-Shot and Slice.
+3. Chop a live drum take (`chop`): four bars of overheads, Extract Groove, Slice to New MIDI Track, choke, groove on a new pattern.
+4. A kit from one session (`kit`): single hits from each mic, layered pads, tuning, velocity to filter and volume, choke groups.
+5. Resample and chop again (`resample`): the lesson 4 kit through Drum Buss, printed with Resampling, sliced by beat, and stretched into a texture.
+
+## Architecture
+
+- Lessons are MDX files in `web/src/production/lessons/sampling/`, listed in `web/src/production/catalog.ts`. A lesson's `set` entry drives the Live set panel (`web/src/production/LiveSet.astro`), which links to `web/public/lessons/sampling/<id>/<id>.zip`. Screenshots sit beside each zip as lossless WebP and use the `Shot` component's `focus` crop.
+- Each zip holds one Live Project folder: the `.als`, `Samples/Imported` (24-bit FLAC excerpts cut with ffmpeg) and, for lesson 5, `Samples/Recorded`. It leaves out `.asd` files, `Backup/` and `Icon`.
+- Sets were built with AbletonMCP where it works (tracks, clips, notes, nested device parameters through `set_device_parameter_value`) and with the mouse where it does not (loading samples into Simpler and Drum Rack pads, mode buttons, menus, choke groups, recording).
+
+Deviations from the approach:
+
+- “Found sounds as drums” was dropped (see above). The plan had six lessons; the chapter has five.
+- Lesson 3 uses the overheads from “Wait”, not “Tell Me Everything Now”, because that excerpt starts on a downbeat and warps cleanly.
+- Lesson 4 has no room pad: “Wait” has no room mics, so the overheads play that part.
+- The `.als` files keep the home-folder paths. The user said this is fine, so the planned rewrite to `/Users/you/` was not done.
+- Live's default set gives new clips a swing groove and sets the Groove Pool's Global Amount to 0%. Every lesson clip has Groove set to None; lesson 3 sets Global Amount to 100% for its extracted groove.

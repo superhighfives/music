@@ -1,0 +1,24 @@
+---
+title: "Resample and chop again"
+---
+
+<p>Resampling records Live's own output to an audio track. Print a processed kit to audio and the effects are part of the sound: you can cut it in new places, slow it down and print it again. This set starts with the kit from <a href="/production/themes/sampling/kit">A kit from one session</a>.</p>
+<Sheet head="Four tracks" sub="Session View">
+  <Row>
+    <Cell l="Kit">Drum Rack and Drum Buss</Cell>
+    <Cell l="Print" tone="lit">Audio From: Resampling, 4 bars</Cell>
+  </Row>
+  <Row>
+    <Cell l="Chop">Simpler, Slice by Beat, 16 slices</Cell>
+    <Cell l="Texture">Warp: Texture, ×2 twice</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Process the kit before you print.</b> Put Drum Buss after the Drum Rack. This set uses Drive 30%, Crunch 15% and Transients 0.20, and Boom 25% with Freq at 62 Hz, which is close to B, the key of “Wait”. Output is −3 dB, to leave room for the print.</div><Shot src="/lessons/sampling/resample/drumbuss.webp" alt="Drum Buss on the Kit track: Drive 30% Soft, Crunch 15%, Transients 0.20, Boom 25% at 62.0 Hz, Output -3.00 dB" width={1470} height={893} focus={[2370, 1334, 550, 380]} /></li>
+  <li><div><b>Print it with Resampling.</b> Make an audio track and set Audio From to Resampling. Leave Monitor on Off, so the track does not play its own recording back into itself. Arm the track and launch the Kit pattern. Then press the Print track's clip record button: recording starts at the next bar. Press it again after four bars, and Live stops the clip at the end of the bar. Disarm the track when you are done.</div><Shot src="/lessons/sampling/resample/print.webp" alt="The four tracks in Session View: Print has Audio From set to Resampling and Monitor Off, and holds a four-bar clip" width={1470} height={893} focus={[680, 120, 780, 1130]} /></li>
+  <li><div><b>Chop the print.</b> Select an empty MIDI track and drag the Print clip into its device chain. Live makes a Simpler with the print in it. Choose Slice, set Slice By to Beat and Division to 1/4. Each beat of the four bars becomes a slice, 16 in all, from C1 to D#2: one pad grid on Push. A slice holds a whole beat of the kit, with Drum Buss on it.</div><Shot src="/lessons/sampling/resample/slice.webp" alt="Simpler in Slice mode with the print: Slice By Beat, Division 1/4, 16 slice markers, Playback Mono" width={1470} height={893} focus={[16, 1334, 1450, 380]} /></li>
+  <li><div><b>Play the beats in a new order.</b> The Chop pattern starts on the first beat, then plays the snare beat twice and moves the beats of bar 2 around. It ends with one slice in sixteenths, as a stutter. Playback is Mono, so each note cuts the slice before it.</div><Shot src="/lessons/sampling/resample/pattern.webp" alt="The Chop pattern in the piano roll: slices from C1 to D2 over two bars, with repeats and two short D2 notes at the end" width={1470} height={893} focus={[16, 790, 2908, 920]} /></li>
+  <li><div><b>Finish with a texture.</b> Put the print on another audio track. Set its Warp mode to Texture, Grain Size to 100 and Flux to 60. Then press ×2 twice: BPM reads 500, and the four bars now last 16. Live plays the print at a quarter of its speed, at the same pitch, and the grains smear the hits into a wash. The :2 button does the opposite: it halves the BPM, and the clip plays faster.</div><Shot src="/lessons/sampling/resample/texture.webp" alt="The texture clip: Warp on in Texture mode, Grain Size 100, Flux 60, BPM 500, 16 bars long" width={1470} height={893} focus={[16, 790, 2908, 920]} /></li>
+</Steps>
+<Note label="Print one track only.">Resampling records everything that goes to Main. To print one track, set Audio From to that track's name instead. The other tracks can keep playing while you record.</Note>
+<Task>Play the Chop pattern and the Texture together, and print them to a new track with Resampling. Slice that print in Simpler with Slice By set to Transient, and make a third pattern from it.</Task>
