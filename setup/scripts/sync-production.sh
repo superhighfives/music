@@ -60,6 +60,14 @@ mounted "$volume" || { echo "error: /Volumes/$volume is not a mounted volume" >&
 library="${MUSIC_SRC:-$HOME/Music/Production}"
 drive="/Volumes/$volume/Production"
 marker="$drive/.last-sync"
+
+# On a computer that uses the drive as its library (the Air), ~/Music/Production is a link
+# to the drive. There's nothing to sync: it would compare the drive with itself.
+if [[ -e "$library" && "${library:A}" == "${drive:A}" ]]; then
+  echo "This computer's ${library/#$HOME/~} is the drive itself, so there's nothing to sync here." >&2
+  echo "Sync from the Mini: plug the drive in there and run push or pull." >&2
+  exit 1
+fi
 if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive" dest="$library"; fi
 
 # Copying from an empty or missing folder with --delete would empty the destination.

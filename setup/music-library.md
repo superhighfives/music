@@ -92,7 +92,8 @@ default User Library until you plug it back in.
 ## Keep the Mini and the T7 in step
 
 [`scripts/sync-production.sh`](scripts/sync-production.sh) copies the library one way at a
-time. Run it on the Mini, with the T7 plugged in:
+time. Run it on the Mini, with the T7 plugged in. On the Air it refuses: there,
+`~/Music/Production` is the drive itself, so there's nothing to sync.
 
 ```sh
 zsh setup/scripts/sync-production.sh push   # Mini → T7: back up, or before taking the drive
