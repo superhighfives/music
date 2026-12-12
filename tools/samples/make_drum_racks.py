@@ -166,7 +166,7 @@ def kits():
         yield "Goldbaby", folder.name.removesuffix(".kit.Samples"), \
             one_take_each(sorted(p for p in folder.iterdir() if p.suffix.lower() == ".wav")), True
     v1 = d / "Goldbaby Tape Drum Machines Vol 1"
-    for folder in sorted(p for p in v1.iterdir() if p.is_dir()):
+    for folder in sorted(p for p in v1.glob("*") if p.is_dir()):
         yield "Goldbaby", folder.name, one_take_each(wavs(folder)), True
     mpc = d / "Goldbaby MPC60 VOL 1 & 2"
     for vol, name in (("Volume 1 (TR)", "MPC60 TR"), ("Volume 2 (Vinyl)", "MPC60 Vinyl")):
@@ -175,7 +175,7 @@ def kits():
         yield "Tape", f"{machine} Tape", one_take_each(wavs(d / "The Tape Sample Pack" / machine),
                                                        prefer=["Tape"]), False
     splice = SAMPLES / "Splice"
-    for pack in sorted(p for p in splice.iterdir() if p.is_dir()):
+    for pack in sorted(p for p in splice.glob("*") if p.is_dir()):
         shots = [p for p in wavs(pack)
                  if index_samples.classify(p.relative_to(SAMPLES))[0].startswith("One Shots/")]
         if len(shots) >= 8:
@@ -290,13 +290,16 @@ def main():
     manifest_path = OUT / ".generated.json"
     made = set(json.loads(manifest_path.read_text())) if manifest_path.exists() else set()
 
-    written = []
+    written, produced = [], set()
     for source, name, files, strip in kits():
         if args.only and args.only.lower() not in name.lower():
+            continue
+        if not files:  # the pack isn't here (any more)
             continue
         pads = layout(files, strip)
         target = OUT / source / f"{name}.adg"
         rel = target.relative_to(OUT).as_posix()
+        produced.add(rel)
         roles = {}
         for _, _, r in pads:
             roles[r] = roles.get(r, 0) + 1
@@ -310,9 +313,19 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(gzip.compress(build(template, pads).encode("utf-8")))
         written.append(rel)
+    # A rack this script made whose pack has gone would only load as missing samples.
+    gone = set() if args.only else made - produced
+    for rel in sorted(gone):
+        print(f"remove {rel}: its pack is gone")
+        if not args.dry_run:
+            (OUT / rel).unlink(missing_ok=True)
+            folder = (OUT / rel).parent
+            if folder.is_dir() and not any(p.name != ".DS_Store" for p in folder.iterdir()):
+                (folder / ".DS_Store").unlink(missing_ok=True)
+                folder.rmdir()
     if not args.dry_run:
         OUT.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text(json.dumps(sorted(made | set(written)), indent=1))
+        manifest_path.write_text(json.dumps(sorted((made - gone) | set(written)), indent=1))
 
 
 if __name__ == "__main__":
