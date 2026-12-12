@@ -1,0 +1,25 @@
+---
+title: "A kit from one session"
+---
+
+<p>A multitrack session has every drum on its own mic. Take one hit from each mic and you have a kit that sounds like the room it was recorded in. This set uses “Wait”, from Blank Tape Sessions: two mics on the kick, the top and bottom of the snare, the hats, and the overheads. <a href="/production/themes/drums/rack">The rack</a> gives the standard pad layout; this lesson fills it from one session.</p>
+<Sheet head="The kit" sub="Kit track · Drum Rack">
+  <Row>
+    <Cell l="C1 · Kick" tone="lit">Kick and kick ribbon</Cell>
+    <Cell l="D1 · Snare" tone="lit">Snare top and bottom</Cell>
+  </Row>
+  <Row>
+    <Cell l="F#1 · Hat">One hat hit</Cell>
+    <Cell l="C#2 · Overheads">Last hit of the take, 3 s of room</Cell>
+  </Row>
+</Sheet>
+<Steps>
+  <li><div><b>Cut one hit from each mic.</b> Find a hit with space after it, so the next hit does not bleed in. Cut the kick mics at the same time, and the snare mics at the same time, so each pair stays in phase. Start each hit just before the attack and end it with a short fade. The Hits track has the six hits as clips.</div></li>
+  <li><div><b>Layer two mics on one pad.</b> In the browser, select both kick files. Drag them onto the C1 pad, and hold Cmd as you drop them. Live puts both on the one pad, in a nested Instrument Rack with a chain for each sample. Without Cmd, Live puts them on two pads. Do the same with the two snare files on D1, then set each chain's volume to balance the mics.</div><Shot src="/lessons/sampling/kit/layer.webp" alt="The Kick pad selected in the Drum Rack: its Instrument Rack has two chains, Wait, kick ribbon and Wait, kick, and the kick's Simpler is in One-Shot mode" width={1470} height={893} focus={[16, 1334, 2908, 380]} /></li>
+  <li><div><b>Tune each drum to the song.</b> “Wait” is in B major. Put Spectrum after a Simpler and find the lowest strong peak. The kick's is near F#, 32 cents sharp, so set Detune to −32 ct on both kick layers. The snare's body is near G, which is not in the key: set Transp to −1 st and Detune to +20 ct on both layers, and it sits on F#, the fifth of B.</div></li>
+  <li><div><b>Map velocity to filter and volume.</b> On a real snare, a soft hit is quieter and darker than a hard one. In each snare layer, turn on the Filter and set Frequency to 1.50 kHz. On the Controls tab, set the filter's Vel to 50% and Vol &lt; Vel to 60%. Hard hits now open the filter; soft hits stay low and dark. The hat has Vol &lt; Vel at 60% too.</div><Shot src="/lessons/sampling/kit/snare.webp" alt="The snare top's Simpler on the Controls tab: lowpass filter at 1.50 kHz with Vel 50%, Transp -1 st, Detune +20 ct, Vol &lt; Vel 60%" width={1470} height={893} focus={[16, 1334, 2600, 380]} /></li>
+  <li><div><b>Let the hat cut the cymbals.</b> Open the Drum Rack's chain list and show the I-O section. Set Choke to 1 on Hat and on Overheads. The overheads ring for three seconds, and the next hat stops them, like a drummer who grabs a cymbal.</div><Shot src="/lessons/sampling/kit/choke.webp" alt="The Drum Rack chain list with the I-O section open: Hat on F#1 and Overheads on C#2 are in choke group 1, Kick and Snare are None" width={1470} height={893} focus={[16, 1334, 2908, 380]} /></li>
+  <li><div><b>Play the kit.</b> The Kit pattern clip plays two bars. The overheads ring through bar 1; the hats start in bar 2 and cut them. Quiet ghost notes, at velocities from 40 to 64, sit between the snare hits. Play the clip, then raise and lower those velocities to hear the filter open and close.</div><Shot src="/lessons/sampling/kit/clip.webp" alt="The Kit pattern clip in the piano roll, with lanes for Overheads, Hat, Snare and Kick over two bars, and ghost snare notes at low velocity" width={1470} height={893} focus={[16, 790, 2908, 920]} /></li>
+</Steps>
+<Note label="No room mics here.">“Wait” was recorded with close mics and overheads only, so the overheads pad plays the room's part. If your session has room mics, put a room hit on its own pad and play it with the kick and snare, or add the room to each layer as a third chain.</Note>
+<Task>Find a second snare hit in the same take, played softer. Add it to the Snare pad's Instrument Rack as a new chain, then use the Vel zone editor to play the soft hit at low velocities and the hard hit at high ones.</Task>

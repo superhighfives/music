@@ -267,7 +267,6 @@ export const THEMES: Theme[] = [
     "name": "Sampling",
     "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, found sounds and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
     "planned": [
-      "A kit from one session",
       "Found sounds as drums",
       "Resample and chop again"
     ],
@@ -300,6 +299,16 @@ export const THEMES: Theme[] = [
           "tempo": 125,
           "live": "12.4",
           "note": "Four bars of the overhead mics from “Wait”, from Blank Tape Sessions, sliced to a Drum Rack, with the drummer’s groove in the Groove Pool."
+        }
+      },
+      {
+        "id": "kit",
+        "title": "A kit from one session",
+        "set": {
+          "key": "B major",
+          "tempo": 125,
+          "live": "12.4",
+          "note": "A Drum Rack of single hits from the close and overhead mics of “Wait”, from Blank Tape Sessions: layered kick and snare, a hat and the overheads, with a two-bar pattern."
         }
       }
     ],

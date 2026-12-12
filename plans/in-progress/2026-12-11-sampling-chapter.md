@@ -60,6 +60,7 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - [x] Lesson 1, Find the good part (`find`): two 30-second FLAC excerpts, set, zip, two screenshots.
 - [x] Lesson 2, Simpler’s three modes (`simpler`): piano chord, snare hit and two drum bars; set, zip, five screenshots.
 - [x] Lesson 3, Chop a live drum take (`chop`): four bars of the Wait overheads, Extract Groove, Slice to New MIDI Track, choke, groove on a new pattern; set, zip, four screenshots.
+- [x] Lesson 4, A kit from one session (`kit`): six single hits from Wait (kick and kick ribbon, snare top and bottom, hat, the overheads' last hit), layered with Cmd-drag, tuned, velocity to filter and volume, hat and overheads in choke group 1; set, zip, four screenshots. Wait has no room mics, so the overheads pad stands in for the room pad.
 
 ## Notes from lesson 1
 
@@ -71,3 +72,12 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - The default set's Groove Pool has Global Amount at 0%, which turns every groove off. Set it to 100% in any lesson that uses a groove.
 - The Default slicing preset puts every Drum Rack pad in choke group 1.
 - `sips -c` with `--cropOffset 0 0` crops from the center. Crop with ffmpeg (`crop=w:h:x:y`), and check that the status bar, which shows file paths, is not in the image.
+
+## Notes from lesson 4
+
+- Cmd-dragging several files from the browser onto one Drum Rack pad layers them in a nested Instrument Rack (Live 12 manual, Racks chapter). Press Cmd during the drag, not before the mouse-down, or the click changes the browser selection.
+- Clicking a clip switches the detail view to Clip View. Drag from the browser (Current Project → Samples → Imported) instead, after Collect All and Save.
+- Save As into a folder that already holds `Samples/` makes a nested project folder. Save into an empty folder, or ship the inner project.
+- `set_device_parameter_value` reaches nested rack devices with `device_path`, but needs the track `target_id`, the `device_id` and the `parameter_id` from `get_rack` or `get_device_chain`. Simpler's filter parameters only show after `F On` is set. Some display values are ambiguous; write raw values (0..1) instead.
+- Check that Live is the front app before every mouse burst. The user may switch apps, and clicks then land in the other app.
+- Pitches came from an FFT of each hit (kick about F# +32 ct, snare about G −20 ct). They are estimates; check them by ear.
