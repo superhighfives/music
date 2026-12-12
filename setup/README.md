@@ -142,7 +142,7 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 Everything you make or collect for Live lives in `~/Music/Production`: the User
 Library, packs, sets, samples and Arturia's Resources. A Samsung T7 named
 `Production` holds a copy in its `Production` folder: it's the Mini's backup and the MacBook Air's library, kept in step with
-[`scripts/sync-music.sh`](scripts/sync-music.sh). [`music-library.md`](music-library.md)
+[`scripts/sync-production.sh`](scripts/sync-production.sh). [`music-library.md`](music-library.md)
 explains what lives where, how to set up each computer, how to sync, and how to
 add packs.
 

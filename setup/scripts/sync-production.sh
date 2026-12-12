@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Keep the music library on the Mini and its copy on a drive in step, one way at a time.
-# Usage: zsh setup/scripts/sync-music.sh [--dry-run] [--yes] [--force] push|pull [volume]
+# Usage: zsh setup/scripts/sync-production.sh [--dry-run] [--yes] [--force] push|pull [volume]
 #
-#   sync-music.sh push   copies ~/Music/Production to /Volumes/Production/Production
-#   sync-music.sh pull   copies /Volumes/Production/Production back to ~/Music/Production
+#   sync-production.sh push   copies ~/Music/Production to /Volumes/Production/Production
+#   sync-production.sh pull   copies /Volumes/Production/Production back to ~/Music/Production
 #
 # The Mini is the base. Push before taking the drive away (it is also the backup); pull
 # when it comes back with work from another computer. A sync mirrors: afterwards the side
@@ -33,6 +33,24 @@ direction="$1" volume="${2:-Production}"
 # A path is a volume only if something is mounted there: an unplugged drive can leave an
 # empty folder at /Volumes/<name>, and copying into it would fill the boot disk.
 mounted() { [[ "$(df "/Volumes/$1" 2>/dev/null | awk 'NR==2 {print $NF}')" == "/Volumes/$1" ]]; }
+
+# Run a command, showing a spinner and a message on the terminal until it finishes. Its
+# output comes out afterwards, as usual. Without a terminal, it just runs the command.
+spin() {
+  local msg="$1"; shift
+  [[ -t 2 ]] || { "$@"; return; }
+  local out=$(mktemp) frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) i=0 pid rc=0
+  "$@" > "$out" &
+  pid=$!
+  while kill -0 $pid 2>/dev/null; do
+    printf '\r%s %s' "${frames[i++ % ${#frames} + 1]}" "$msg" >&2
+    sleep 0.1
+  done
+  wait $pid || rc=$?
+  printf '\r\033[K' >&2
+  /bin/cat "$out"; rm -f "$out"
+  return $rc
+}
 mounted "$volume" || { echo "error: /Volumes/$volume is not a mounted volume" >&2; exit 1; }
 
 library="${MUSIC_SRC:-$HOME/Music/Production}"
@@ -47,8 +65,9 @@ if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive
 # Has the side about to be overwritten changed since the last sync? Finder's .DS_Store
 # files change just from browsing, so they don't count.
 if [[ -e "$marker" ]] && (( ! force )); then
-  changed=("${(@f)$(find "$dest" -type f -newer "$marker" ! -name .DS_Store \
-    ! -path "$marker" 2>/dev/null)}")
+  changed=("${(@f)$(spin "Checking ${dest/#$HOME/~} for changes since the last sync…" \
+    find "$dest" -type f -newer "$marker" ! -name .DS_Store \
+    ! -path "$marker" || true)}")
   changed=(${changed:#})
   if (( ${#changed} )); then
     other=$([[ $direction == push ]] && echo pull || echo push)
@@ -75,7 +94,8 @@ while IFS= read -r line; do
     ('>f'*) p="${line#* }"     # openrsync marks some new files as changed, so check
             [[ -e "$dest/$p" ]] && changes+=("change  $p") || changes+=("new     $p") ;;
   esac
-done < <(rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
+done < <(spin "Comparing ${src/#$HOME/~} with ${dest/#$HOME/~}…" \
+  rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
 count() { print -l -- "${changes[@]}" | grep -c "^$1 " || true; }
 
 if (( dry )); then
@@ -98,7 +118,6 @@ if (( ! yes )); then
 fi
 
 mkdir -p "$dest"
-echo "==> mirroring $src to $dest"
-rsync -aH "${opts[@]}" --stats "$src/" "$dest/" | grep -E '^Number of (files|deleted)|^Total transferred' || true
+spin "${(C)direction}ing ${#changes} changes to ${dest/#$HOME/~}…" rsync -aH "${opts[@]}" "$src/" "$dest/"
 touch "$marker"
 echo "==> done"

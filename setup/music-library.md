@@ -91,12 +91,12 @@ default User Library until you plug it back in.
 
 ## Keep the Mini and the T7 in step
 
-[`scripts/sync-music.sh`](scripts/sync-music.sh) copies the library one way at a
+[`scripts/sync-production.sh`](scripts/sync-production.sh) copies the library one way at a
 time. Run it on the Mini, with the T7 plugged in:
 
 ```sh
-zsh setup/scripts/sync-music.sh push   # Mini → T7: back up, or before taking the drive
-zsh setup/scripts/sync-music.sh pull   # T7 → Mini: when it comes back with work from the Air
+zsh setup/scripts/sync-production.sh push   # Mini → T7: back up, or before taking the drive
+zsh setup/scripts/sync-production.sh pull   # T7 → Mini: when it comes back with work from the Air
 ```
 
 A normal week looks like this:
@@ -112,7 +112,7 @@ flowchart LR
 - **Push regularly, even if the T7 stays home.** That's the backup.
 - **Only the drive's `Production` folder is synced.** Anything else on the
   drive is left alone.
-- **Each sync shows what it will do and asks first,** for example `Push ~/Music/Production → /Volumes/Production/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
+- **Each sync compares the two sides first (a spinner shows it's working), then shows what it will do and asks,** for example `Push ~/Music/Production → /Volumes/Production/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
 - **A sync mirrors.** Afterwards the side it copied to matches the other
   exactly: files deleted on one side are deleted on the other, with no copies
   kept. Check a dry run if you're unsure.
