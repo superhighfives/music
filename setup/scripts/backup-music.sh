@@ -7,7 +7,7 @@
 # Override the paths with MUSIC_SRC and MUSIC_DEST.
 set -euo pipefail
 src="${MUSIC_SRC:-$HOME/Documents/Music}"
-dest="${MUSIC_DEST:-/Volumes/Music Backup}"
+dest="${MUSIC_DEST:-/Volumes/Music}"
 dry=()
 [[ "${1:-}" == --dry-run ]] && dry=(--dry-run)
 
