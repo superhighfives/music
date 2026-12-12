@@ -157,27 +157,7 @@ backup, so a mistake doesn't erase the only copy.
 
 Keep the library out of `~/Documents`. iCloud syncs Desktop & Documents here,
 and with Optimize Mac Storage on, macOS removes local copies of files it thinks
-you don't use. It also refuses the hard links the sample index is made of.
-
-## Sample index
-
-[`tools/samples/index_samples.py`](../tools/samples/index_samples.py) sorts the
-Drums and Splice packs into `~/Music/Production/Samples/By Type`: one-shots by drum
-(Kicks, Snares, Hats…), loops by BPM, tonal sounds by key, each name led by its
-pack. The files are hard links: second names for the same files, so they take no
-space, here or on the backup. Run it again after adding a pack; it only
-changes what's new. In Live, add `~/Music/Production/Samples` as a Place (Add Folder… at
-the bottom of the browser's sidebar).
-
-[`tools/samples/make_drum_racks.py`](../tools/samples/make_drum_racks.py) makes
-Drum Rack presets from the packs, in User Library → Presets → Instruments →
-Drum Rack: the Goldbaby machines and curated kits, the Tape 808 and 909, and a
-kit per Splice pack. Every kit has the same layout, so kits swap on Push without
-moving a pattern: the first 16 pads follow the General MIDI drum map (kick C1,
-snare D1, closed hat F#1, open hat A#1), and the rest of a kit's sounds sit on the
-pads above. The racks are built from Live's Coral Kit and refer to the samples by
-path, so keep the packs in `~/Music/Production/Samples`. Running it again rewrites only the
-racks it made.
+you don't use.
 
 ## Generated textures
 
