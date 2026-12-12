@@ -136,28 +136,47 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 - **Soundtoys license missing in iLok.** Check your Soundtoys account's iLok ID
   matches the one you're signed in with. Upgrades replace the old license.
 
-## Music library backup
+## Music library and the T7
 
-`~/Music/Production` on the Mini is the library: Live's User Library and
-projects in `Ableton`, the sample packs in `Samples`, Arturia's Resources in
-`Arturia`. (The rest of `~/Music` is Apple's: Music and Audio Music Apps.) To
-move Live's User Library, quit Live, move the folder, and change the paths in
-`Library.cfg` in Live's preferences folder. A
-Samsung T7 named `Music` holds the backup. [`scripts/backup-music.sh`](scripts/backup-music.sh) copies the
-library one way into the `Music` folder of the drive you name, and leaves the
-rest of the drive alone:
+`~/Music/Production` on the Mini is the library: Live's User Library, packs and
+projects in `Ableton`, samples in `Samples`, Arturia's Resources in `Arturia`.
+(The rest of `~/Music` is Apple's: Music and Audio Music Apps.) Keep it out of
+`~/Documents`: iCloud syncs Desktop & Documents, and with Optimize Mac Storage
+on, macOS removes local copies of files it thinks you don't use. To move Live's
+User Library, quit Live, move the folder, and change the paths in `Library.cfg`
+in Live's preferences folder.
+
+A Samsung T7 named `Music` is both the Mini's backup and the MacBook Air's
+library. [`scripts/sync-music.sh`](scripts/sync-music.sh) keeps the two in step,
+one way at a time, in the drive's `Music` folder:
 
 ```sh
-zsh setup/scripts/backup-music.sh --dry-run Music   # see what will change
-zsh setup/scripts/backup-music.sh Music
+zsh setup/scripts/sync-music.sh push Music   # Mini → T7: back up, or before taking the drive
+zsh setup/scripts/sync-music.sh pull Music   # T7 → Mini: when it comes back with work from the Air
 ```
 
-Files deleted or changed in the library move to `Music/.deleted/<date>` on the
-backup, so a mistake doesn't erase the only copy.
+Add `--dry-run` to see what would change. Files a sync deletes or overwrites
+move to `.deleted/<date>` on the side being changed. The drive remembers its last
+sync: a push stops if the drive has changed since then (pull first), and a pull
+stops if the Mini has (push first). `--force` overrides that; the old copies
+still go to `.deleted`. Don't change the same project on both computers between
+syncs.
 
-Keep the library out of `~/Documents`. iCloud syncs Desktop & Documents here,
-and with Optimize Mac Storage on, macOS removes local copies of files it thinks
-you don't use.
+### On the Air
+
+Link the library to the drive, so every path matches the Mini's:
+
+```sh
+ln -s /Volumes/Music/Music ~/Music/Production
+```
+
+Then, with the drive plugged in, point Live's Settings → Library → Location of
+User Library at `~/Music/Production/Ableton/User Library`, and Installation
+Folder for Packs at `~/Music/Production/Ableton/Factory Packs`. Point Arturia
+Software Center's Resources folder at `~/Music/Production/Arturia`. Plugins and
+their licenses are installed on the Air itself, as in System above; only sounds,
+presets and projects live on the drive. Without the drive, Live falls back to
+its default User Library.
 
 ## Generated textures
 
