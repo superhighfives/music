@@ -38,13 +38,16 @@ def user_library():
 
     Live keeps it in Library.cfg in its newest preferences folder, as a folder and a name.
     """
-    prefs = Path.home() / "Library/Preferences/Ableton"
-    cfgs = sorted(prefs.glob("Live */Library.cfg"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if cfgs:
-        m = re.search(r'<UserLibrary>.*?<ProjectName Value="([^"]*)" />\s*<ProjectPath Value="([^"]*)" />',
-                      cfgs[0].read_text(errors="replace"), re.S)
-        if m:
-            return Path(html.unescape(m.group(2))) / html.unescape(m.group(1))
+    try:
+        prefs = Path.home() / "Library/Preferences/Ableton"
+        cfgs = sorted(prefs.glob("Live */Library.cfg"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if cfgs:
+            m = re.search(r'<UserLibrary>.*?<ProjectName Value="([^"]*)" />\s*<ProjectPath Value="([^"]*)" />',
+                          cfgs[0].read_text(errors="replace"), re.S)
+            if m:
+                return Path(html.unescape(m.group(2))) / html.unescape(m.group(1))
+    except OSError:
+        pass
     return Path.home() / "Music/Ableton/User Library"
 
 
