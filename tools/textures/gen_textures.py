@@ -13,6 +13,7 @@ With --key, each result is checked for that key and regenerated (up to
 
 import argparse
 import datetime
+import html
 import json
 import math
 import os
@@ -30,7 +31,24 @@ from pathlib import Path
 
 MODEL = "stability-ai/stable-audio-2.5"
 API = "https://api.replicate.com/v1"
-DEFAULT_OUT = Path.home() / "Music/Ableton/User Library/Samples/AI Textures"
+
+
+def user_library():
+    """Live's User Library, as set in Settings → Library; Live's default if that can't be read.
+
+    Live keeps it in Library.cfg in its newest preferences folder, as a folder and a name.
+    """
+    prefs = Path.home() / "Library/Preferences/Ableton"
+    cfgs = sorted(prefs.glob("Live */Library.cfg"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if cfgs:
+        m = re.search(r'<UserLibrary>.*?<ProjectName Value="([^"]*)" />\s*<ProjectPath Value="([^"]*)" />',
+                      cfgs[0].read_text(errors="replace"), re.S)
+        if m:
+            return Path(html.unescape(m.group(2))) / html.unescape(m.group(1))
+    return Path.home() / "Music/Ableton/User Library"
+
+
+DEFAULT_OUT = user_library() / "Samples/AI Textures"
 # Replicate's Cloudflare front rejects urllib's default User-Agent (error 1010).
 USER_AGENT = "gen-textures/1.0"
 
