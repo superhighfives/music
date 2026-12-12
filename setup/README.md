@@ -31,7 +31,7 @@ sharing off, so it loads whenever Claude Code runs inside `music/`.
    ```sh
    uvx --from ableton-mcp ableton-mcp-install-script
    ```
-   It lands in `~/Music/Ableton/User Library/Remote Scripts/AbletonMCP`. Tested
+   It lands in `~/Music/Production/Ableton/User Library/Remote Scripts/AbletonMCP`. Tested
    with ableton-mcp 1.5.0, which installs Remote Script 1.9.0.
 2. Restart Live. In **Settings → Link, Tempo & MIDI**, set a Control Surface to
    **AbletonMCP**, Input and Output **None**.
@@ -138,18 +138,51 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 
 ## Music library backup
 
-[`scripts/backup-music.sh`](scripts/backup-music.sh) copies `~/Documents/Music`
-one way to a drive named `Music`. Files deleted or changed in the library
-move to `.deleted/<date>` on the backup, so a mistake doesn't erase the only
-copy. Run it with `--dry-run` first to see what will change.
+`~/Music/Production` on the Mini is the library: Live's User Library and
+projects in `Ableton`, the sample packs in `Samples`, Arturia's Resources in
+`Arturia`. (The rest of `~/Music` is Apple's: Music and Audio Music Apps.) To
+move Live's User Library, quit Live, move the folder, and change the paths in
+`Library.cfg` in Live's preferences folder. A
+Samsung T7 named `Music` holds the backup. [`scripts/backup-music.sh`](scripts/backup-music.sh) copies the
+library one way into the `Music` folder of the drive you name, and leaves the
+rest of the drive alone:
 
-If iCloud syncs Desktop & Documents, macOS can remove local copies of library
-files to save space. Turn that off, or keep the library outside `~/Documents`.
+```sh
+zsh setup/scripts/backup-music.sh --dry-run Music   # see what will change
+zsh setup/scripts/backup-music.sh Music
+```
+
+Files deleted or changed in the library move to `Music/.deleted/<date>` on the
+backup, so a mistake doesn't erase the only copy.
+
+Keep the library out of `~/Documents`. iCloud syncs Desktop & Documents here,
+and with Optimize Mac Storage on, macOS removes local copies of files it thinks
+you don't use. It also refuses the hard links the sample index is made of.
+
+## Sample index
+
+[`tools/samples/index_samples.py`](../tools/samples/index_samples.py) sorts the
+Drums and Splice packs into `~/Music/Production/Samples/By Type`: one-shots by drum
+(Kicks, Snares, Hats…), loops by BPM, tonal sounds by key, each name led by its
+pack. The files are hard links: second names for the same files, so they take no
+space, here or on the backup. Run it again after adding a pack; it only
+changes what's new. In Live, add `~/Music/Production/Samples` as a Place (Add Folder… at
+the bottom of the browser's sidebar).
+
+[`tools/samples/make_drum_racks.py`](../tools/samples/make_drum_racks.py) makes
+Drum Rack presets from the packs, in User Library → Presets → Instruments →
+Drum Rack: the Goldbaby machines and curated kits, the Tape 808 and 909, and a
+kit per Splice pack. Every kit has the same layout, so kits swap on Push without
+moving a pattern: the first 16 pads follow the General MIDI drum map (kick C1,
+snare D1, closed hat F#1, open hat A#1), and the rest of a kit's sounds sit on the
+pads above. The racks are built from Live's Coral Kit and refer to the samples by
+path, so keep the packs in `~/Music/Production/Samples`. Running it again rewrites only the
+racks it made.
 
 ## Generated textures
 
 [`tools/textures/gen_textures.py`](../tools/textures/) generates Stable
-Audio 2.5 textures on Replicate into `~/Music/Ableton/User Library/Samples/AI
+Audio 2.5 textures on Replicate into `~/Music/Production/Ableton/User Library/Samples/AI
 Textures`. It needs `REPLICATE_API_TOKEN` in the environment and ffmpeg.
 
 ## Still open
