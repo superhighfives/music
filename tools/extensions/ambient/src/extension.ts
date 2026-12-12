@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -1033,12 +1033,45 @@ function coreLibraryOneShots(): string | null {
 }
 
 /**
+ * Live's User Library, wherever Settings → Library puts it. Live keeps it in
+ * Library.cfg in its newest preferences folder, as a folder and a name; if that
+ * can't be read, this is Live's default, ~/Music/Ableton/User Library.
+ */
+function userLibrary(): string {
+  const fallback = join(homedir(), "Music/Ableton/User Library");
+  try {
+    const prefs = join(homedir(), "Library/Preferences/Ableton");
+    const cfgs = readdirSync(prefs)
+      .filter((n) => n.startsWith("Live "))
+      .map((n) => join(prefs, n, "Library.cfg"))
+      .filter((p) => existsSync(p))
+      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    if (!cfgs[0]) return fallback;
+    const m = readFileSync(cfgs[0], "utf8").match(
+      /<UserLibrary>[\s\S]*?<ProjectName Value="([^"]*)" \/>\s*<ProjectPath Value="([^"]*)" \/>/,
+    );
+    return m ? join(unescapeXml(m[2]), unescapeXml(m[1])) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function unescapeXml(s: string): string {
+  return s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+/**
  * The newest pad texture made by textures/gen_textures.py in this key: a file in
  * User Library/Samples/AI Textures tagged `_dminor_` (say), without a tempo tag
  * (those are loops) and not marked `_offkey`.
  */
 function findKeyedTexture(root: number, mode: ModeId): string | null {
-  const dir = join(homedir(), "Music/Ableton/User Library/Samples/AI Textures");
+  const dir = join(userLibrary(), "Samples/AI Textures");
   const minor = ["aeolian", "dorian", "phrygian", "minPentatonic"].includes(mode);
   const tag = `_${NOTE_NAMES[root].toLowerCase().replace(/[^a-z]/g, "")}${minor ? "minor" : "major"}_`;
   try {
