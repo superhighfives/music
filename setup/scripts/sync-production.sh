@@ -40,10 +40,14 @@ spin() {
   local msg="$1"; shift
   [[ -t 2 ]] || { "$@"; return; }
   local out=$(mktemp) frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) i=0 pid rc=0
+  # A line wider than the terminal wraps, and \r then only returns to its last row, so
+  # each frame would leave a copy behind. Cut the message to fit.
+  local width=$(( ${COLUMNS:-$(tput cols 2>/dev/null || echo 80)} - 3 ))
+  (( ${#msg} > width )) && msg="${msg[1,width-1]}…"
   "$@" > "$out" &
   pid=$!
   while kill -0 $pid 2>/dev/null; do
-    printf '\r%s %s' "${frames[i++ % ${#frames} + 1]}" "$msg" >&2
+    printf '\r\033[K%s %s' "${frames[i++ % ${#frames} + 1]}" "$msg" >&2
     sleep 0.1
   done
   wait $pid || rc=$?
@@ -65,7 +69,7 @@ if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive
 # Has the side about to be overwritten changed since the last sync? Finder's .DS_Store
 # files change just from browsing, so they don't count.
 if [[ -e "$marker" ]] && (( ! force )); then
-  changed=("${(@f)$(spin "Checking ${dest/#$HOME/~} for changes since the last sync…" \
+  changed=("${(@f)$(spin "Checking $([[ $direction == push ]] && echo the drive || echo the Mini) for unsynced changes…" \
     find "$dest" -type f -newer "$marker" ! -name .DS_Store \
     ! -path "$marker" || true)}")
   changed=(${changed:#})
@@ -94,12 +98,24 @@ while IFS= read -r line; do
     ('>f'*) p="${line#* }"     # openrsync marks some new files as changed, so check
             [[ -e "$dest/$p" ]] && changes+=("change  $p") || changes+=("new     $p") ;;
   esac
-done < <(spin "Comparing ${src/#$HOME/~} with ${dest/#$HOME/~}…" \
+done < <(spin "Comparing the Mini and the drive…" \
   rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
 count() { print -l -- "${changes[@]}" | grep -c "^$1 " || true; }
 
+# One line per change: + new, ~ changed, − deleted.
+show() {
+  local c
+  for c in "$@"; do
+    case "$c" in
+      (new*) print -r -- "    + ${c#new     }" ;;
+      (change*) print -r -- "    ~ ${c#change  }" ;;
+      (delete*) print -r -- "    − ${c#delete  }" ;;
+    esac
+  done
+}
+
 if (( dry )); then
-  (( ${#changes} )) && printf '  %s\n' "${changes[@]}" || echo "  nothing to change"
+  (( ${#changes} )) && show "${changes[@]}" || echo "  nothing to change"
   exit 0
 fi
 
@@ -111,6 +127,8 @@ if (( ! ${#changes} )); then
   exit 0
 fi
 echo "  $(count new) new, $(count change) changed, $(count delete) deleted $where"
+show "${changes[@]:0:15}"
+(( ${#changes} > 15 )) && echo "    …and $(( ${#changes} - 15 )) more (--dry-run lists them all)"
 if (( ! yes )); then
   [[ -t 0 ]] || { echo "error: no terminal to confirm; rerun with --yes" >&2; exit 1; }
   read -q "reply?Continue? [y/N] " || { echo; echo "Stopped. Nothing changed."; exit 1; }
@@ -118,6 +136,6 @@ if (( ! yes )); then
 fi
 
 mkdir -p "$dest"
-spin "${(C)direction}ing ${#changes} changes to ${dest/#$HOME/~}…" rsync -aH "${opts[@]}" "$src/" "$dest/"
+spin "${(C)direction}ing ${#changes} changes…" rsync -aH "${opts[@]}" "$src/" "$dest/"
 touch "$marker"
 echo "==> done"
