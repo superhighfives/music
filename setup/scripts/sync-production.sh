@@ -2,8 +2,8 @@
 # Keep the music library on the Mini and its copy on a drive in step, one way at a time.
 # Usage: zsh setup/scripts/sync-production.sh [--dry-run] [--yes] [--force] push|pull [volume]
 #
-#   sync-production.sh push   copies ~/Music/Production to /Volumes/Production/Production
-#   sync-production.sh pull   copies /Volumes/Production/Production back to ~/Music/Production
+#   sync-production.sh push   copies ~/Music/Production to /Volumes/Music/Production
+#   sync-production.sh pull   copies /Volumes/Music/Production back to ~/Music/Production
 #
 # The Mini is the base. Push before taking the drive away (it is also the backup); pull
 # when it comes back with work from another computer. A sync mirrors: afterwards the side
@@ -28,7 +28,7 @@ while [[ "${1:-}" == --* ]]; do
   shift
 done
 (( $# == 1 || $# == 2 )) && [[ "$1" == (push|pull) ]] || { sed -n '3,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-direction="$1" volume="${2:-Production}"
+direction="$1" volume="${2:-Music}"
 
 # A path is a volume only if something is mounted there: an unplugged drive can leave an
 # empty folder at /Volumes/<name>, and copying into it would fill the boot disk.

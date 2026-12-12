@@ -9,7 +9,7 @@ Last checked: 12 December 2026.
 
 - **One folder holds everything you make or collect:** `~/Music/Production`.
 - **The Mini is the base.** Its `~/Music/Production` is the real library.
-- **The T7 (a Samsung drive named `Production`) is the Mini's backup and the
+- **The T7 (a Samsung drive named `Music`) is the Mini's backup and the
   Air's library.** Its `Production` folder is a copy of `~/Music/Production`.
   On the Air, `~/Music/Production` is a link to that folder, so every path is
   the same on both computers.
@@ -78,7 +78,7 @@ licenses can stop working.
 1. Plug in the T7, then link the library to it, so every path matches the Mini's:
 
    ```sh
-   ln -s /Volumes/Production/Production ~/Music/Production
+   ln -s /Volumes/Music/Production ~/Music/Production
    ```
 
 2. Install Live, the plugins and their licenses on the Air, as in the
@@ -112,7 +112,7 @@ flowchart LR
 - **Push regularly, even if the T7 stays home.** That's the backup.
 - **Only the drive's `Production` folder is synced.** Anything else on the
   drive is left alone.
-- **Each sync compares the two sides first (a spinner shows it's working), then shows what it will do and asks,** for example `Push ~/Music/Production → /Volumes/Production/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
+- **Each sync compares the two sides first (a spinner shows it's working), then shows what it will do and asks,** for example `Push ~/Music/Production → /Volumes/Music/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
 - **A sync mirrors.** Afterwards the side it copied to matches the other
   exactly: files deleted on one side are deleted on the other, with no copies
   kept. Check a dry run if you're unsure.
