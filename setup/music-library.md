@@ -1,0 +1,147 @@
+# The music library
+
+Where everything for Live lives, how to set up a computer to use it, and how
+the Mini and the MacBook Air share it through the T7.
+
+Last checked: 12 December 2026.
+
+## The short version
+
+- **One folder holds everything you make or collect:** `~/Music/Production`.
+- **The Mini is the base.** Its `~/Music/Production` is the real library.
+- **The T7 (a Samsung drive named `Music`) is the Mini's backup and the Air's
+  library.** On the Air, `~/Music/Production` is a link to the drive, so every
+  path is the same on both computers.
+- **Apps, plugins and licenses are installed on each computer.** Only sounds,
+  presets and projects live in the library.
+
+## What lives where
+
+```
+~/Music/Production/
+├── Ableton/
+│   ├── User Library/      presets, racks, clips, grooves, templates, Remote Scripts,
+│   │   │                  Samples/AI Textures (from tools/textures)
+│   ├── Factory Packs/     installed packs: Goldbaby's TDMC_Live, ClyphX Pro
+│   ├── Lessons/  Recipes/  Songs/  Templates/      your Live sets
+│   └── Live Recordings/   Live's temporary projects, for sets you haven't saved
+├── Samples/               your own recordings (Blank Tape Sessions, Voicemails)
+│                          and any sample folders you buy
+└── Arturia/               Arturia's Resources: presets and sampled instruments
+```
+
+The rest of `~/Music` belongs to Apple (Music, Audio Music Apps), which is why
+the library has its own folder.
+
+These stay on each computer, outside the library:
+
+| What | Where |
+| --- | --- |
+| Live itself, and its Core Library | `/Applications/Ableton Live 12 …app` |
+| Live's settings, including where the library is | `~/Library/Preferences/Ableton/Live <version>/` |
+| Plugins (VST3, Audio Units) | `/Library/Audio/Plug-Ins/` |
+| Plugin licenses | each vendor's app or iLok |
+| Extensions (ambient, chords…) | installed in Live's Settings → Extensions |
+
+**Keep the library out of `~/Documents`.** iCloud syncs Desktop & Documents on
+this Mac, and with Optimize Mac Storage on, macOS removes local copies of files
+it thinks you don't use. A sample that's only in iCloud is missing when Live
+needs it.
+
+## Set up a computer
+
+### The Mini
+
+The library already exists, so this is only Live's and Arturia's settings. In
+Live's **Settings**:
+
+| Page | Setting | Value |
+| --- | --- | --- |
+| Library | Location of User Library | `~/Music/Production/Ableton/User Library` |
+| Library | Installation Folder for Packs | `~/Music/Production/Ableton/Factory Packs` |
+| File & Folder | Temporary Folder | `~/Music/Production/Ableton/Live Recordings` |
+| Library | Collect Files on Export | Always |
+
+Collect Files on Export copies the samples a set uses into its project folder,
+so a set still opens if a sample moves or a pack is removed.
+
+In the browser sidebar, click **Add Folder…** and add `~/Music/Production/Samples`
+so your own samples show up as a Place.
+
+In Arturia Software Center, set **Preferences → Folders → Resources** to
+`~/Music/Production/Arturia`. Let it move the files; don't move them by hand, or
+licenses can stop working.
+
+### The Air
+
+1. Plug in the T7, then link the library to it, so every path matches the Mini's:
+
+   ```sh
+   ln -s /Volumes/Music/Music ~/Music/Production
+   ```
+
+2. Install Live, the plugins and their licenses on the Air, as in the
+   [setup README](README.md).
+3. Set Live's and Arturia's folders exactly as on the Mini, above. Because of the
+   link, the paths are the same.
+
+When the drive is unplugged, the link leads nowhere: Live falls back to its
+default User Library until you plug it back in.
+
+## Keep the Mini and the T7 in step
+
+[`scripts/sync-music.sh`](scripts/sync-music.sh) copies the library one way at a
+time. Run it on the Mini, with the T7 plugged in:
+
+```sh
+zsh setup/scripts/sync-music.sh push Music   # Mini → T7: back up, or before taking the drive
+zsh setup/scripts/sync-music.sh pull Music   # T7 → Mini: when it comes back with work from the Air
+```
+
+A normal week looks like this:
+
+```mermaid
+flowchart LR
+  A[Work on the Mini] -->|push| B[Take the T7]
+  B --> C[Work on the Air]
+  C --> D[Bring the T7 back]
+  D -->|pull| A
+```
+
+- **Push regularly, even if the T7 stays home.** That's the backup.
+- **Add `--dry-run` to see what a sync would change** before it changes anything.
+- **Nothing is lost.** Files a sync deletes or overwrites move to
+  `.deleted/<date>` on the side being changed. Empty those folders by hand when
+  you need the space.
+- **The drive remembers its last sync.** A push stops if the drive has changed
+  since then, which means you have Air work to pull first. A pull stops if the
+  Mini has changed, which means you have Mini work to push first. `--force`
+  overrides that, and the old copies still go to `.deleted`.
+- **Don't change the same project on both computers between syncs.** The sync
+  copies whole files, so one side's changes would replace the other's.
+
+## Add a pack
+
+- **A Live Pack (`.alp`):** open it with Live. A third-party pack asks where to
+  install it: press ⌘⇧G, enter `~/Music/Production/Ableton/Factory Packs`, and
+  click Open. If it doesn't appear under Packs in the browser, quit and reopen
+  Live.
+- **A folder of samples:** put it in `~/Music/Production/Samples`.
+- **Ableton's own packs** (Lost and Found, Drum Essentials, Drum Machines and the
+  rest of Suite): install them from the browser's Packs → Available Packs. They
+  go to the same Packs folder.
+
+Push afterwards, so the backup has it too.
+
+## Move the User Library
+
+Live keeps the User Library's location in `Library.cfg`, in its newest settings
+folder (`~/Library/Preferences/Ableton/Live <version>/`). To move it, quit Live,
+move the folder, then either set it again in Settings → Library, or change the
+two paths in `Library.cfg`: the User Library's `ProjectPath`, and the path of any
+pack listed under `SliceInfoList`, such as ClyphX Pro. Ambient and the textures
+tool read the User Library's location from Live's setting, so they follow it.
+The sync script always uses `~/Music/Production`.
+
+A Live beta update starts a fresh settings folder. Check these settings after
+each update.

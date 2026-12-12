@@ -4,6 +4,7 @@ How to set up a Mac studio for Live: tools, Claude driving Live, plugins and
 their licenses, and the workarounds we hit. Follow it top to bottom to set up a
 machine. [`GUIDE.md`](GUIDE.md) is the wider "AI in Ableton"
 starter guide: what each tool is for and what's worth buying.
+[`music-library.md`](music-library.md) covers where Live's files live and the T7.
 
 Last checked: 29 November 2026.
 
@@ -138,45 +139,12 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 
 ## Music library and the T7
 
-`~/Music/Production` on the Mini is the library: Live's User Library, packs and
-projects in `Ableton`, samples in `Samples`, Arturia's Resources in `Arturia`.
-(The rest of `~/Music` is Apple's: Music and Audio Music Apps.) Keep it out of
-`~/Documents`: iCloud syncs Desktop & Documents, and with Optimize Mac Storage
-on, macOS removes local copies of files it thinks you don't use. To move Live's
-User Library, quit Live, move the folder, and change the paths in `Library.cfg`
-in Live's preferences folder.
-
-A Samsung T7 named `Music` is both the Mini's backup and the MacBook Air's
-library. [`scripts/sync-music.sh`](scripts/sync-music.sh) keeps the two in step,
-one way at a time, in the drive's `Music` folder:
-
-```sh
-zsh setup/scripts/sync-music.sh push Music   # Mini → T7: back up, or before taking the drive
-zsh setup/scripts/sync-music.sh pull Music   # T7 → Mini: when it comes back with work from the Air
-```
-
-Add `--dry-run` to see what would change. Files a sync deletes or overwrites
-move to `.deleted/<date>` on the side being changed. The drive remembers its last
-sync: a push stops if the drive has changed since then (pull first), and a pull
-stops if the Mini has (push first). `--force` overrides that; the old copies
-still go to `.deleted`. Don't change the same project on both computers between
-syncs.
-
-### On the Air
-
-Link the library to the drive, so every path matches the Mini's:
-
-```sh
-ln -s /Volumes/Music/Music ~/Music/Production
-```
-
-Then, with the drive plugged in, point Live's Settings → Library → Location of
-User Library at `~/Music/Production/Ableton/User Library`, and Installation
-Folder for Packs at `~/Music/Production/Ableton/Factory Packs`. Point Arturia
-Software Center's Resources folder at `~/Music/Production/Arturia`. Plugins and
-their licenses are installed on the Air itself, as in System above; only sounds,
-presets and projects live on the drive. Without the drive, Live falls back to
-its default User Library.
+Everything you make or collect for Live lives in `~/Music/Production`: the User
+Library, packs, sets, samples and Arturia's Resources. A Samsung T7 named
+`Music` is the Mini's backup and the MacBook Air's library, kept in step with
+[`scripts/sync-music.sh`](scripts/sync-music.sh). [`music-library.md`](music-library.md)
+explains what lives where, how to set up each computer, how to sync, and how to
+add packs.
 
 ## Generated textures
 
