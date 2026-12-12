@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Keep the music library on the Mini and its copy on a drive in step, one way at a time.
-# Usage: zsh setup/scripts/sync-music.sh [--dry-run] [--force] push|pull [volume]
+# Usage: zsh setup/scripts/sync-music.sh [--dry-run] [--yes] [--force] push|pull [volume]
 #
 #   sync-music.sh push   copies ~/Music/Production to /Volumes/Production/Production
 #   sync-music.sh pull   copies /Volumes/Production/Production back to ~/Music/Production
@@ -13,14 +13,16 @@
 #
 # The drive remembers when it was last synced (Production/.last-sync). A push stops if the drive
 # has changed since then, and a pull stops if the Mini has: sync the other way first, or
-# pass --force to overwrite those changes. --dry-run lists what would change.
+# pass --force to overwrite those changes. A sync shows what it will do and asks first;
+# --yes skips the question. --dry-run lists every change and stops.
 # MUSIC_SRC overrides the library, ~/Music/Production.
 set -euo pipefail
-dry=0 force=0
+dry=0 force=0 yes=0
 while [[ "${1:-}" == --* ]]; do
   case "$1" in
     (--dry-run) dry=1 ;;
     (--force) force=1 ;;
+    (--yes) yes=1 ;;
     (*) echo "error: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -62,10 +64,37 @@ fi
 # and download flags don't matter here.
 opts=(--delete --exclude=/.last-sync)
 
+# What the sync would do, one line per file: new, change or delete. Folders, Finder's
+# .DS_Store files and stray ._ files aren't worth listing.
+changes=()
+while IFS= read -r line; do
+  case "$line" in
+    (*/._*|*.DS_Store) ;;
+    ('*deleting '*) p="${line#\*deleting }"; p="${p#"${p%%[! ]*}"}"
+                    [[ "$p" == */ ]] || changes+=("delete  $p") ;;
+    ('>f'*) p="${line#* }"     # openrsync marks some new files as changed, so check
+            [[ -e "$dest/$p" ]] && changes+=("change  $p") || changes+=("new     $p") ;;
+  esac
+done < <(rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
+count() { print -l -- "${changes[@]}" | grep -c "^$1 " || true; }
+
 if (( dry )); then
-  rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/" |
-    grep -v -E '^\.d|/\._' | sed 's/^\*deleting /  delete  /; s/^>f+++*[^ ]* /  new     /; s/^>f[^ ]* /  change  /; s/^cd+*[^ ]* /  folder  /'
+  (( ${#changes} )) && printf '  %s\n' "${changes[@]}" || echo "  nothing to change"
   exit 0
+fi
+
+where=$([[ $direction == push ]] && echo "on the drive" || echo "on the Mini")
+echo "${(C)direction} ${src/#$HOME/~} → ${dest/#$HOME/~}"
+if (( ! ${#changes} )); then
+  echo "  already in step: nothing to change"
+  touch "$marker"
+  exit 0
+fi
+echo "  $(count new) new, $(count change) changed, $(count delete) deleted $where"
+if (( ! yes )); then
+  [[ -t 0 ]] || { echo "error: no terminal to confirm; rerun with --yes" >&2; exit 1; }
+  read -q "reply?Continue? [y/N] " || { echo; echo "Stopped. Nothing changed."; exit 1; }
+  echo
 fi
 
 mkdir -p "$dest"

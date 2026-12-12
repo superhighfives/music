@@ -112,7 +112,7 @@ flowchart LR
 - **Push regularly, even if the T7 stays home.** That's the backup.
 - **Only the drive's `Production` folder is synced.** Anything else on the
   drive is left alone.
-- **Add `--dry-run` to see what a sync would change** before it changes anything.
+- **Each sync shows what it will do and asks first,** for example `Push ~/Music/Production → /Volumes/Production/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
 - **A sync mirrors.** Afterwards the side it copied to matches the other
   exactly: files deleted on one side are deleted on the other, with no copies
   kept. Check a dry run if you're unsure.
