@@ -178,6 +178,10 @@ def wanted(root):
                 link = f"{folder}/{prefix}{pack_name(rel)} · {path.name}"
                 if link in out:  # the same file name twice in one pack: keep both
                     link = f"{folder}/{prefix}{pack_name(rel)} · {rel.parent.name} · {path.name}"
+                n = 2
+                while link in out:  # and its folder's name too
+                    link = f"{folder}/{prefix}{pack_name(rel)} · {rel.parent.name} {n} · {path.name}"
+                    n += 1
                 out[link] = rel.as_posix()
                 counts[folder] += 1
     return out, counts

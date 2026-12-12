@@ -182,8 +182,9 @@ racks it made.
 ## Generated textures
 
 [`tools/textures/gen_textures.py`](../tools/textures/) generates Stable
-Audio 2.5 textures on Replicate into `~/Music/Production/Ableton/User Library/Samples/AI
-Textures`. It needs `REPLICATE_API_TOKEN` in the environment and ffmpeg.
+Audio 2.5 textures on Replicate into `Samples/AI Textures` in Live's User
+Library, wherever Settings → Library puts it (here,
+`~/Music/Production/Ableton/User Library`). It needs `REPLICATE_API_TOKEN` in the environment and ffmpeg.
 
 ## Still open
 

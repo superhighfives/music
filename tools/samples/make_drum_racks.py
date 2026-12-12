@@ -36,21 +36,22 @@ SAMPLES = Path("~/Music/Production/Samples").expanduser()
 
 
 def user_library():
-    """Live's User Library, as set in Settings → Library; Live's default if that can't be read.
+    """Live's User Library, as set in Settings → Library.
 
     Live keeps it in Library.cfg in its newest preferences folder, as a folder and a name.
+    Stops rather than guess: racks written anywhere else wouldn't show up in Live.
     """
-    prefs = Path("~/Library/Preferences/Ableton").expanduser()
-    cfgs = sorted(prefs.glob("Live */Library.cfg"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if cfgs:
-        m = re.search(r'<UserLibrary>.*?<ProjectName Value="([^"]*)" />\s*<ProjectPath Value="([^"]*)" />',
-                      cfgs[0].read_text(errors="replace"), re.S)
-        if m:
-            return Path(unescape(m.group(2))) / unescape(m.group(1))
-    return Path("~/Music/Ableton/User Library").expanduser()
-
-
-OUT = user_library() / "Presets/Instruments/Drum Rack"
+    try:
+        prefs = Path("~/Library/Preferences/Ableton").expanduser()
+        cfgs = sorted(prefs.glob("Live */Library.cfg"), key=lambda p: p.stat().st_mtime, reverse=True)
+        m = cfgs and re.search(
+            r'<UserLibrary>.*?<ProjectName Value="([^"]*)" />\s*<ProjectPath Value="([^"]*)" />',
+            cfgs[0].read_text(errors="replace"), re.S)
+    except OSError as err:
+        sys.exit(f"error: can't read Live's Library.cfg: {err}")
+    if not m:
+        sys.exit("error: can't find the User Library in Live's Library.cfg; open Live once, then retry")
+    return Path(unescape(m.group(2))) / unescape(m.group(1))
 TEMPLATE = "Contents/App-Resources/Core Library/Racks/Drum Racks/Sampled/Coral Kit.adg"
 MAX_PADS = 64
 
@@ -283,6 +284,8 @@ def main():
     ap.add_argument("--only", help="make only kits whose name contains this")
     args = ap.parse_args()
 
+    global OUT
+    OUT = user_library() / "Presets/Instruments/Drum Rack"
     template = gzip.decompress((live_app() / TEMPLATE).read_bytes()).decode("utf-8")
     manifest_path = OUT / ".generated.json"
     made = set(json.loads(manifest_path.read_text())) if manifest_path.exists() else set()

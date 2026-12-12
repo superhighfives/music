@@ -32,7 +32,6 @@ opts=(--delete --exclude=/.deleted)
 # when given --backup, so the old copies are moved aside here instead. Extended attributes
 # (-E) are not copied: openrsync stores them as ._ files beside each file on the drive, and
 # Finder tags and download flags don't matter in a backup. Stray ._ files are just deleted.
-mkdir -p "$dest"
 old=()
 while IFS= read -r line; do
   case "$line" in
@@ -51,6 +50,7 @@ if (( dry )); then
   exit 0
 fi
 
+mkdir -p "$dest"
 if (( ${#old} )); then
   bk="$dest/.deleted/$(date +%Y-%m-%d-%H%M%S)"
   echo "==> moving ${#old} old copies to $bk"
