@@ -139,7 +139,7 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 ## Music library backup
 
 [`scripts/backup-music.sh`](scripts/backup-music.sh) copies `~/Documents/Music`
-one way to a drive named `Music Backup`. Files deleted or changed in the library
+one way to a drive named `Music`. Files deleted or changed in the library
 move to `.deleted/<date>` on the backup, so a mistake doesn't erase the only
 copy. Run it with `--dry-run` first to see what will change.
 
