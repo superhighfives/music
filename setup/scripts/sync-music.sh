@@ -1,16 +1,17 @@
 #!/bin/zsh
 # Keep the music library on the Mini and its copy on a drive in step, one way at a time.
-# Usage: zsh setup/scripts/sync-music.sh [--dry-run] [--force] push|pull <volume>
+# Usage: zsh setup/scripts/sync-music.sh [--dry-run] [--force] push|pull [volume]
 #
-#   sync-music.sh push Music   copies ~/Music/Production to /Volumes/Music/Music
-#   sync-music.sh pull Music   copies /Volumes/Music/Music back to ~/Music/Production
+#   sync-music.sh push   copies ~/Music/Production to /Volumes/Production/Production
+#   sync-music.sh pull   copies /Volumes/Production/Production back to ~/Music/Production
 #
 # The Mini is the base. Push before taking the drive away (it is also the backup); pull
 # when it comes back with work from another computer. A sync mirrors: afterwards the side
 # it copies to matches the other exactly, so files deleted on one side are deleted on the
-# other. Only the Music folder on the drive changes; the rest of the drive is left alone.
+# other. Only the drive's Production folder is synced; nothing else on the drive is
+# touched. Pass a volume name to use a drive with another name.
 #
-# The drive remembers when it was last synced (Music/.last-sync). A push stops if the drive
+# The drive remembers when it was last synced (Production/.last-sync). A push stops if the drive
 # has changed since then, and a pull stops if the Mini has: sync the other way first, or
 # pass --force to overwrite those changes. --dry-run lists what would change.
 # MUSIC_SRC overrides the library, ~/Music/Production.
@@ -24,8 +25,8 @@ while [[ "${1:-}" == --* ]]; do
   esac
   shift
 done
-(( $# == 2 )) && [[ "$1" == (push|pull) ]] || { sed -n '3,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-direction="$1" volume="$2"
+(( $# == 1 || $# == 2 )) && [[ "$1" == (push|pull) ]] || { sed -n '3,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+direction="$1" volume="${2:-Production}"
 
 # A path is a volume only if something is mounted there: an unplugged drive can leave an
 # empty folder at /Volumes/<name>, and copying into it would fill the boot disk.
@@ -33,12 +34,12 @@ mounted() { [[ "$(df "/Volumes/$1" 2>/dev/null | awk 'NR==2 {print $NF}')" == "/
 mounted "$volume" || { echo "error: /Volumes/$volume is not a mounted volume" >&2; exit 1; }
 
 library="${MUSIC_SRC:-$HOME/Music/Production}"
-drive="/Volumes/$volume/Music"
+drive="/Volumes/$volume/Production"
 marker="$drive/.last-sync"
 if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive" dest="$library"; fi
 
 # Copying from an empty or missing folder with --delete would empty the destination.
-[[ -d "$src" && -n "$(ls -A "$src" | grep -v -x -e .last-sync -e .DS_Store)" ]] ||
+[[ -d "$src" && -n "$(ls -A "$src" | grep -v -E '^\.(last-sync|DS_Store)$')" ]] ||
   { echo "error: $src is missing or empty" >&2; exit 1; }
 
 # Has the side about to be overwritten changed since the last sync? Finder's .DS_Store

@@ -9,9 +9,10 @@ Last checked: 12 December 2026.
 
 - **One folder holds everything you make or collect:** `~/Music/Production`.
 - **The Mini is the base.** Its `~/Music/Production` is the real library.
-- **The T7 (a Samsung drive named `Music`) is the Mini's backup and the Air's
-  library.** On the Air, `~/Music/Production` is a link to the drive, so every
-  path is the same on both computers.
+- **The T7 (a Samsung drive named `Production`) is the Mini's backup and the
+  Air's library.** Its `Production` folder is a copy of `~/Music/Production`.
+  On the Air, `~/Music/Production` is a link to that folder, so every path is
+  the same on both computers.
 - **Apps, plugins and licenses are installed on each computer.** Only sounds,
   presets and projects live in the library.
 
@@ -77,7 +78,7 @@ licenses can stop working.
 1. Plug in the T7, then link the library to it, so every path matches the Mini's:
 
    ```sh
-   ln -s /Volumes/Music/Music ~/Music/Production
+   ln -s /Volumes/Production/Production ~/Music/Production
    ```
 
 2. Install Live, the plugins and their licenses on the Air, as in the
@@ -94,8 +95,8 @@ default User Library until you plug it back in.
 time. Run it on the Mini, with the T7 plugged in:
 
 ```sh
-zsh setup/scripts/sync-music.sh push Music   # Mini → T7: back up, or before taking the drive
-zsh setup/scripts/sync-music.sh pull Music   # T7 → Mini: when it comes back with work from the Air
+zsh setup/scripts/sync-music.sh push   # Mini → T7: back up, or before taking the drive
+zsh setup/scripts/sync-music.sh pull   # T7 → Mini: when it comes back with work from the Air
 ```
 
 A normal week looks like this:
@@ -109,6 +110,8 @@ flowchart LR
 ```
 
 - **Push regularly, even if the T7 stays home.** That's the backup.
+- **Only the drive's `Production` folder is synced.** Anything else on the
+  drive is left alone.
 - **Add `--dry-run` to see what a sync would change** before it changes anything.
 - **A sync mirrors.** Afterwards the side it copied to matches the other
   exactly: files deleted on one side are deleted on the other, with no copies
