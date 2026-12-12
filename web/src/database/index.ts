@@ -8,6 +8,7 @@ import { LIVE_INSTRUMENTS } from './live-instruments'
 import { LIVE_MIDI } from './live-midi'
 import { LIVE_FX_SPACE } from './live-space'
 import { LIVE_FX_TONE } from './live-tone'
+import { SAMPLES } from './samples'
 import { SOUNDTOYS } from './soundtoys'
 import { STYLES } from './styles'
 import type { Entry } from './types'
@@ -28,6 +29,7 @@ export const ENTRIES: Entry[] = [
   ...VOCAL_AND_SYNTH,
   ...IZOTOPE,
   ...GENERATIVE,
+  ...SAMPLES,
   ...GEAR,
   ...EXTENSIONS_DB,
 ]

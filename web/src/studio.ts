@@ -224,6 +224,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         lessons: ['scapes.textures'],
       },
       {
+        name: 'Goldbaby Tape Drum Machine Collection',
+        what: '55 vintage drum machines, from the CR-78 to the RZ-1, recorded through tape. A Live Pack with 60 Drum Racks and 43 chromatic Simpler patches.',
+        learn: [
+          'Play one pattern through the CR78, LM1 and Drumulator racks, and hear what changes.',
+          'Load a kick from the pack’s Simpler → Chromatic Drums folder and play it up and down to find the note of your key.',
+          'Build a kit of your own from the TDMC Samples folder: it holds far more than the racks use.',
+        ],
+        lessons: ['drums.rack', 'drums.kick', 'drums.glue', 'sampling.simpler'],
+      },
+      {
         name: 'Magenta RealTime 2',
         what: 'A generative model to jam with in real time, as an Audio Unit or a standalone app.',
         learn: ['Jam over a pad for two minutes, record the output and keep the best 8 bars as a bed.'],

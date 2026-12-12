@@ -6,14 +6,13 @@
 #   sync-music.sh pull Music   copies /Volumes/Music/Music back to ~/Music/Production
 #
 # The Mini is the base. Push before taking the drive away (it is also the backup); pull
-# when it comes back with work from another computer. Only the Music folder on the drive
-# changes; the rest of the drive is left alone. Files a sync would delete or overwrite are
-# not lost: their old copies move to .deleted/<date> on the side being changed. Empty
-# those folders by hand when you need the space.
+# when it comes back with work from another computer. A sync mirrors: afterwards the side
+# it copies to matches the other exactly, so files deleted on one side are deleted on the
+# other. Only the Music folder on the drive changes; the rest of the drive is left alone.
 #
 # The drive remembers when it was last synced (Music/.last-sync). A push stops if the drive
 # has changed since then, and a pull stops if the Mini has: sync the other way first, or
-# pass --force to overwrite those changes (their old copies still go to .deleted).
+# pass --force to overwrite those changes. --dry-run lists what would change.
 # MUSIC_SRC overrides the library, ~/Music/Production.
 set -euo pipefail
 dry=0 force=0
@@ -39,62 +38,37 @@ marker="$drive/.last-sync"
 if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive" dest="$library"; fi
 
 # Copying from an empty or missing folder with --delete would empty the destination.
-[[ -d "$src" && -n "$(ls -A "$src" | grep -v -x -e .last-sync -e .deleted -e .DS_Store)" ]] ||
+[[ -d "$src" && -n "$(ls -A "$src" | grep -v -x -e .last-sync -e .DS_Store)" ]] ||
   { echo "error: $src is missing or empty" >&2; exit 1; }
 
 # Has the side about to be overwritten changed since the last sync? Finder's .DS_Store
 # files change just from browsing, so they don't count.
 if [[ -e "$marker" ]] && (( ! force )); then
   changed=("${(@f)$(find "$dest" -type f -newer "$marker" ! -name .DS_Store \
-    ! -path "$dest/.deleted/*" ! -path "$marker" 2>/dev/null)}")
+    ! -path "$marker" 2>/dev/null)}")
   changed=(${changed:#})
   if (( ${#changed} )); then
     other=$([[ $direction == push ]] && echo pull || echo push)
     echo "error: $dest has ${#changed} files changed since the last sync, for example:" >&2
     printf '    %s\n' "${changed[@]:0:5}" >&2
     echo "  $other first to keep them, or rerun with --force to overwrite them" >&2
-    echo "  (their old copies would move to $dest/.deleted)" >&2
     exit 1
   fi
 fi
 
-# .deleted and .last-sync are excluded so neither side's history or marker is copied or
-# deleted. Extended attributes (-E) are not copied: macOS's openrsync stores them as ._
-# files beside each file, and Finder tags and download flags don't matter here.
-opts=(--delete --exclude=/.deleted --exclude=/.last-sync)
-
-# Find what the copy would delete or overwrite. openrsync skips deletions silently when
-# given --backup, so the old copies are moved aside here instead. Stray ._ files are just
-# deleted.
-old=()
-while IFS= read -r line; do
-  case "$line" in
-    ('*deleting '*) p="${line#\*deleting }"; p="${p#"${p%%[! ]*}"}"
-                    [[ "$p" == */ || "${p:t}" == ._* ]] || old+=("$p") ;;  # folders go once empty
-    ('>f'*) p="${line#* }"
-            [[ -e "$dest/$p" ]] && old+=("$p") ;;       # a changed file; new ones have no old copy
-  esac
-done < <(rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
+# .last-sync is excluded so the marker stays on the drive. Extended attributes (-E) are
+# not copied: macOS's openrsync stores them as ._ files beside each file, and Finder tags
+# and download flags don't matter here.
+opts=(--delete --exclude=/.last-sync)
 
 if (( dry )); then
-  rsync -aH "${opts[@]}" --dry-run --stats "$src/" "$dest/" | grep -E '^Number of files|^Total transferred'
-  echo "==> ${#old} old copies would move to $dest/.deleted"
-  (( ${#old} )) && printf '    %s\n' "${old[@]:0:20}"
-  (( ${#old} > 20 )) && echo "    …and $(( ${#old} - 20 )) more"
+  rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/" |
+    grep -v -E '^\.d|/\._' | sed 's/^\*deleting /  delete  /; s/^>f+++*[^ ]* /  new     /; s/^>f[^ ]* /  change  /; s/^cd+*[^ ]* /  folder  /'
   exit 0
 fi
 
 mkdir -p "$dest"
-if (( ${#old} )); then
-  bk="$dest/.deleted/$(date +%Y-%m-%d-%H%M%S)"
-  echo "==> moving ${#old} old copies to $bk"
-  for p in "${old[@]}"; do
-    mkdir -p "$bk/${p:h}"
-    mv "$dest/$p" "$bk/$p"
-  done
-fi
-
-echo "==> copying $src to $dest"
-rsync -aH "${opts[@]}" --stats "$src/" "$dest/"
+echo "==> mirroring $src to $dest"
+rsync -aH "${opts[@]}" --stats "$src/" "$dest/" | grep -E '^Number of (files|deleted)|^Total transferred' || true
 touch "$marker"
 echo "==> done"

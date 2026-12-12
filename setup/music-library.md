@@ -110,13 +110,13 @@ flowchart LR
 
 - **Push regularly, even if the T7 stays home.** That's the backup.
 - **Add `--dry-run` to see what a sync would change** before it changes anything.
-- **Nothing is lost.** Files a sync deletes or overwrites move to
-  `.deleted/<date>` on the side being changed. Empty those folders by hand when
-  you need the space.
+- **A sync mirrors.** Afterwards the side it copied to matches the other
+  exactly: files deleted on one side are deleted on the other, with no copies
+  kept. Check a dry run if you're unsure.
 - **The drive remembers its last sync.** A push stops if the drive has changed
   since then, which means you have Air work to pull first. A pull stops if the
   Mini has changed, which means you have Mini work to push first. `--force`
-  overrides that, and the old copies still go to `.deleted`.
+  overrides that and overwrites those changes.
 - **Don't change the same project on both computers between syncs.** The sync
   copies whole files, so one side's changes would replace the other's.
 

@@ -1,10 +1,11 @@
-/** What an entry describes. Plugins, Live devices and gear are things you use; the rest are ways to get a result. */
-export type Kind = 'plugin' | 'device' | 'gear' | 'technique' | 'sound' | 'style'
+/** What an entry describes. Plugins, Live devices, gear and sample packs are things you use; the rest are ways to get a result. */
+export type Kind = 'plugin' | 'device' | 'gear' | 'samples' | 'technique' | 'sound' | 'style'
 
 export const KIND_LABELS: Record<Kind, string> = {
   plugin: 'Plugin',
   device: 'Live device',
   gear: 'Gear',
+  samples: 'Sample pack',
   technique: 'Technique',
   sound: 'Sound',
   style: 'Style',
@@ -42,5 +43,6 @@ export function shortTool(name: string): string {
   if (name.startsWith('Synplant')) return 'Synplant 2'
   if (name.startsWith('Arturia')) return 'V Collection'
   if (name.startsWith('Chord-O-Mat')) return 'Chord-O-Mat'
+  if (name.startsWith('Goldbaby')) return 'Goldbaby'
   return name
 }
