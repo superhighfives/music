@@ -265,9 +265,8 @@ export const THEMES: Theme[] = [
   {
     "id": "sampling",
     "name": "Sampling",
-    "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, found sounds and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
+    "blurb": "Cut recordings into drums and textures: Simpler, slicing, a kit from a live session, and resampling. Each lesson’s set comes with its audio, from Blank Tape Sessions.",
     "planned": [
-      "Found sounds as drums",
       "Resample and chop again"
     ],
     "lessons": [

@@ -81,3 +81,9 @@ Add a Sampling theme to Production. It teaches sampling in Live: find the good p
 - `set_device_parameter_value` reaches nested rack devices with `device_path`, but needs the track `target_id`, the `device_id` and the `parameter_id` from `get_rack` or `get_device_chain`. Simpler's filter parameters only show after `F On` is set. Some display values are ambiguous; write raw values (0..1) instead.
 - Check that Live is the front app before every mouse burst. The user may switch apps, and clicks then land in the other app.
 - Pitches came from an FFT of each hit (kick about F# +32 ct, snare about G −20 ct). They are estimates; check them by ear.
+
+## Dropped: Found sounds as drums (2026-12-11)
+
+- The sessions have little non-drum material that works as a drum. The piano takes have no separate pedal or hammer noises, the snare takes have no rattle without a hit, and the piano has too little energy below 150 Hz for a kick.
+- A first set and a preview loop rendered with ffmpeg both sounded rough to the user, and the reversed room swell sounded wrong. We removed the lesson. The chapter has five lessons; "Resample and chop again" is lesson 5.
+- The unused set is at `~/Documents/Music/Ableton/Lessons/Sampling/Found sounds as drums Project`.
