@@ -130,6 +130,12 @@ flowchart LR
   install it: press ⌘⇧G, enter `~/Music/Production/Ableton/Factory Packs`, and
   click Open. If it doesn't appear under Packs in the browser, quit and reopen
   Live.
+- **A pack that is a plain folder** (no `.alp`), such as TDMC_Live: copy it to
+  `~/Music/Production/Ableton/Factory Packs`. Live lists it under Packs only if
+  it has `Ableton Folder Info/Properties.cfg`. Copy that file from ClyphX Pro
+  and change `PackDisplayName` and `PackUniqueID` to the folder's name. Then
+  quit Live, add a `LibrarySliceInfo` line for the folder under `SliceInfoList`
+  in `Library.cfg`, and open Live again.
 - **A folder of samples:** put it in `~/Music/Production/Samples`.
 - **Ableton's own packs** (Lost and Found, Drum Essentials, Drum Machines and the
   rest of Suite): install them from the browser's Packs → Available Packs. They
