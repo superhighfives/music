@@ -20,6 +20,7 @@ First written 15 November 2026 as a claude.ai doc; moved here and updated
 | iZotope Ozone 12 Elements | Mastering: Master Assistant builds an editable chain to start from |
 | iZotope RX 12 Standard | Repair: noise, hum, clicks, clipping and room sound, plus the spectral editor |
 | Melodyne 5 Editor | Note-by-note pitch and timing, including notes inside chords |
+| Tonalic Essentials | Recorded session players (guitar, bass, drums, percussion) that follow your chords, tempo and groove. Not AI and not MIDI |
 | AutoTune Advanced | Real-time pitch correction for live vocals: under 1 ms in Live mode, keeps vibrato |
 | Harmony Engine | Real-time vocal harmonies, up to four voices, set by key and scale or played from MIDI. For live vocals after AutoTune Advanced |
 | Chord-O-Mat 3 (Max for Live) | Quick chord beds for pads |
