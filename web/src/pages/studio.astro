@@ -1,11 +1,13 @@
 ---
 import '~/site.css'
 import Masthead from '~/components/Masthead.astro'
+import Icon from '~/components/Icon.astro'
 import PadMark from '~/components/PadMark.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import Page from '~/layouts/Page.astro'
 import { ENTRIES } from '~/database'
 import { lessonLink, TOOL_GROUPS } from '~/studio'
+import { NotebookPen, Waves } from 'lucide'
 ---
 
 <Page title="Studio · music" description="The whole studio setup: Live, recording, editing, effects and mastering, with exercises to learn each tool and links to Production lessons." icon="/icons/studio.svg">
@@ -46,7 +48,8 @@ import { lessonLink, TOOL_GROUPS } from '~/studio'
             </span>
           </li>
           <li class="preview">
-            <a href="/templates/experiment.webp" target="_blank" rel="noopener">
+            <a class="shot tile" href="/templates/experiment.webp" target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
+              <span class="glyph"><Icon icon={Waves} size={96} strokeWidth={1.25} /></span>
               <img
                 src="/templates/experiment.webp"
                 alt="The Experiment set in Live: Amber, Grow, Pad, Keys, Pulse, Bass and Resample, the Space, Plate, Echo and Shimmer returns, and the Bass compressor sidechained to Pulse"
@@ -76,7 +79,8 @@ import { lessonLink, TOOL_GROUPS } from '~/studio'
             </span>
           </li>
           <li class="preview">
-            <a href="/templates/sketch.webp" target="_blank" rel="noopener">
+            <a class="shot tile" href="/templates/sketch.webp" target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
+              <span class="glyph"><Icon icon={NotebookPen} size={96} strokeWidth={1.25} /></span>
               <img
                 src="/templates/sketch.webp"
                 alt="The Sketch set in Live: Drums, Bass, Keys, Chords, Lead, Vocal and Guitar, the Plate, Delay, Room and Crush returns, and Mini V and the Bass compressor sidechained to Drums"
@@ -139,3 +143,7 @@ import { lessonLink, TOOL_GROUPS } from '~/studio'
     <SiteFooter current="studio" />
   </div>
 </Page>
+
+<script>
+  import '~/components/shot-viewer'
+</script>
