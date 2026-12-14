@@ -137,6 +137,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         lessons: ['recipe.the-peace', 'scapes.textures', 'recording.melodyne'],
       },
       {
+        name: 'Tonalic Essentials',
+        what: 'Recorded session players, on guitar, bass, drums and percussion, who follow your chords, tempo and groove. It plays their real takes, not MIDI, and it uses no AI.',
+        learn: [
+          'Write a four-chord progression, add a Tonalic bass player, and change one chord. Listen to how the part follows it.',
+          'Try two drummers on the same verse, at the same tempo. Keep the one that fits, and say why.',
+          'Bounce a guitar part to audio, then fix one note in Melodyne.',
+        ],
+        lessons: [],
+      },
+      {
         name: 'AutoTune Advanced',
         what: 'Real-time pitch correction for singing live. Live mode keeps plugin latency under 1 ms, and it corrects notes without flattening vibrato.',
         learn: [
