@@ -143,6 +143,17 @@ flowchart LR
 
 Push afterwards, so the backup has it too.
 
+A pack installed on one computer reaches the other as a folder, through a
+sync. Its files arrive, but Live doesn't list it under Packs until its own
+`Library.cfg` has an entry for it. Pull first, so the pack's
+`Ableton Folder Info/Properties.cfg` is there. Then quit Live and add a line
+under `SliceInfoList`, using the `PackUniqueID` from that file and an `Id` that
+isn't used elsewhere in `Library.cfg`:
+
+```xml
+<LibrarySliceInfo Id="150" Path="/Users/superhighfives/Music/Production/Ableton/Factory Packs/TDMC_Live" DisplayName="TDMC_Live" UniqueId="TDMC_Live" />
+```
+
 ## Move the User Library
 
 Live keeps the User Library's location in `Library.cfg`, in its newest settings
