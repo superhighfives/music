@@ -160,7 +160,10 @@ span.mini.bars { grid-template-columns: 1fr; }
    corner. The window is a PNG-style capture with clear corners, so its shadow follows its shape.
    Every window has the same width, so the tile's height follows the window's shape. */
 .card .shot:has(> .cover) { position: relative; min-inline-size: 0; padding: 14% 0 0 36%; background: none; border: 0; }
-.card .shot > .cover { position: absolute; inset: 0 20% 16% 0; border-radius: 6px; overflow: hidden; }
+.card .shot > .cover { position: absolute; inset: 0 20% 16% 0; border-radius: 6px; overflow: hidden; outline: 1px solid transparent; outline-offset: -1px; }
+/* The tile has no border, so the art shows the hover and press. An outline draws over the shader's canvas. */
+.card .shot:active > .cover { outline-color: var(--lit); }
+@media (hover: hover) and (pointer: fine) { .card .shot:hover > .cover { outline-color: var(--muted); } }
 .card .shot:has(> .cover) img { position: relative; inline-size: 100%; block-size: auto; filter: drop-shadow(0 18px 32px rgb(0 0 0 / 0.55)); }
 /* The text of a /plugins card (components/PluginCard.astro). The download sits at the bottom, so the buttons
    in a row of cards line up. */
@@ -199,7 +202,7 @@ span.mini.bars { grid-template-columns: 1fr; }
 .cards .tile img { position: absolute; right: 0; bottom: 0; inline-size: 58%; block-size: auto;
   border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 32px rgb(0 0 0 / 0.5); transition: translate 0.2s ease; }
 .cards .tile:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; border-radius: 8px; }
-@media (hover: hover) and (pointer: fine) { .cards .tile:hover img { translate: 0 -4px; } }
+@media (hover: hover) and (pointer: fine) { .cards .tile:hover img { translate: 0 -4px; } .cards .tile:hover::before { border-color: var(--muted); } }
 @media (prefers-reduced-motion: reduce) { .cards .tile img { transition: none; } }
 /* A template's description is what to read first, so it's in the ink color. What it needs stays muted. */
 .cards.template .blurb { color: var(--ink); }
