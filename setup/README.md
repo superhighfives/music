@@ -129,6 +129,11 @@ Arturia's instruments install through Arturia Software Center (ASC), not
 - **ASC can install formats you turned off.** Users report VST2 bundles after a
   reinstall with VST2 unchecked. Live ignores them while VST2 is off, so leave
   them.
+- **ASC shows instruments as installed, but Live doesn't list them.** ASC goes
+  by its install records, not the plug-in files. If the bundles were deleted from
+  `/Library/Audio/Plug-Ins`, ASC still lists their versions. Check that folder,
+  then reinstall from ASC (V Collection → Products → Reinstall All, or one at a
+  time) and click **Rescan** in Live.
 - **A plugin installed by hand doesn't appear.** Refresh macOS's Audio Unit
   cache with `killall -9 AudioComponentRegistrar`, then click **Rescan** in Live's
   Plug-Ins settings.
