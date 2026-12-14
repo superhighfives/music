@@ -185,19 +185,23 @@ span.mini.bars { grid-template-columns: 1fr; }
 .card .meta > .btn { justify-self: start; }
 .cards.template { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 760px) { .cards.template { grid-template-columns: minmax(0, 1fr); } }
-/* A template's tile: its icon glows in the section's accent, and a small screenshot of the set sits in the
-   bottom-right corner. A click opens the whole screenshot. */
-.cards .preview { display: grid; background: var(--cell); }
-.cards .tile { position: relative; display: block; min-height: 300px; overflow: hidden; cursor: zoom-in;
-  background: radial-gradient(circle at 38% 44%, color-mix(in srgb, var(--lit) 26%, transparent), transparent 55%), var(--surface); }
-.cards .tile .glyph { position: absolute; left: 38%; top: 44%; translate: -50% -50%; color: var(--lit);
+/* A template's tile, laid out like a /plugins cover: a panel of the section's accent glow fills the top left,
+   with the template's icon glowing in it, and the set's screenshot overlaps the panel's bottom-right corner.
+   A click opens the whole screenshot. */
+.cards .preview { display: grid; background: var(--cell); padding: 24px; }
+.cards .tile { position: relative; display: block; min-height: 320px; cursor: zoom-in; }
+.cards .tile::before { content: ''; position: absolute; inset: 0 30% 22% 0; border-radius: 8px; border: 1px solid var(--line);
+  background: radial-gradient(circle at 31% 44%, color-mix(in srgb, var(--lit) 30%, transparent), transparent 65%), var(--surface); }
+.cards .tile .glyph { position: absolute; left: 22%; top: 34%; translate: -50% -50%; color: var(--lit);
   filter: drop-shadow(0 0 6px var(--lit)) drop-shadow(0 0 24px color-mix(in srgb, var(--lit) 70%, transparent)); }
-.cards .tile .glyph svg { display: block; inline-size: clamp(64px, 9vw, 120px); block-size: auto; }
-.cards .tile img { position: absolute; right: 24px; bottom: 24px; inline-size: min(46%, 420px); block-size: auto;
-  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 32px rgb(0 0 0 / 0.45); transition: translate 0.2s ease; }
-.cards .tile:focus-visible { outline: 2px solid var(--lit); outline-offset: -2px; }
+.cards .tile .glyph svg { display: block; inline-size: clamp(56px, 7vw, 104px); block-size: auto; }
+.cards .tile img { position: absolute; right: 0; bottom: 0; inline-size: 58%; block-size: auto;
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 32px rgb(0 0 0 / 0.5); transition: translate 0.2s ease; }
+.cards .tile:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; border-radius: 8px; }
 @media (hover: hover) and (pointer: fine) { .cards .tile:hover img { translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .cards .tile img { transition: none; } }
+/* A template's description is what to read first, so it's in the ink color. What it needs stays muted. */
+.cards.template .blurb { color: var(--ink); }
 .list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .list > a, .list > div { background: var(--cell); padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; text-decoration: none; }
 .list > a:hover { background: var(--surface); }
