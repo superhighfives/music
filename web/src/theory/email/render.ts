@@ -1,6 +1,7 @@
 import { BOOK_SUBTITLE, BOOK_TITLE, chapterNumber, findChapter } from '~/theory/content/book'
 import type { Block, Essay } from '~/theory/content/lesson'
 import { chapterPath, essayPath } from '~/theory/paths'
+import { DARK_STYLE } from './dark'
 import { COLORS, escape, gridHtml, gridText, inline, keysHtml, keysText, plain, rollHtml, rollText, SITE } from './figures'
 
 export { SITE }
@@ -94,7 +95,7 @@ export function renderEmail(
 
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(subject)}</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${escape(subject)}</title>${DARK_STYLE}</head>
 <body style="margin:0;padding:0;background:#f6f1e9;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e9;">
 <tr><td align="center" style="padding:32px 12px;">

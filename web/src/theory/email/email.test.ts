@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { findChapter } from '~/theory/content/book'
 import { ESSAYS } from '~/theory/content/essays'
+import { DARK_STYLE, KEEP } from './dark'
 import { pickNext, utcDay } from './pick'
 import { renderEmail, SITE } from './render'
 
@@ -78,6 +79,23 @@ describe('every essay', () => {
       }
     })
     expect(failed).toEqual([])
+  })
+})
+
+describe('dark mode', () => {
+  it('has a dark color for every color an essay uses, or keeps it on purpose', () => {
+    const missing = new Set<string>()
+    for (const e of ESSAYS) {
+      const { html } = renderEmail(e, { unsubscribeUrl: 'u', next: ESSAYS[0], note: 'n' })
+      for (const [declaration] of html.slice(html.indexOf('<body')).matchAll(/[a-z-]+:[^;"]*#[0-9a-f]{6}/g))
+        if (!KEEP.includes(declaration) && !DARK_STYLE.includes(`[style*="${declaration}"]`)) missing.add(declaration)
+    }
+    expect([...missing]).toEqual([])
+  })
+
+  it('keeps every essay under the 102 KB where Gmail clips an email', () => {
+    const big = ESSAYS.filter((e) => new TextEncoder().encode(renderEmail(e, { unsubscribeUrl: 'u'.repeat(120), next: ESSAYS[0] }).html).length > 100_000)
+    expect(big.map((e) => e.id)).toEqual([])
   })
 })
 
