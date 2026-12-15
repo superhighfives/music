@@ -1,7 +1,9 @@
 #!/bin/zsh
 # Keep the music library on the Mini and its copy on a drive in step, one way at a time.
-# Usage: zsh setup/scripts/sync-production.sh [--dry-run] [--yes] [--force] push|pull [volume]
+# Usage: zsh setup/scripts/sync-production.sh [--dry-run] [--yes] [--force] status|push|pull [volume]
 #
+#   sync-production.sh status shows what changed on each side since the last sync, then asks
+#                             which way to sync
 #   sync-production.sh push   copies ~/Music/Production to /Volumes/Music/Production
 #   sync-production.sh pull   copies /Volumes/Music/Production back to ~/Music/Production
 #
@@ -27,7 +29,7 @@ while [[ "${1:-}" == --* ]]; do
   esac
   shift
 done
-(( $# == 1 || $# == 2 )) && [[ "$1" == (push|pull) ]] || { sed -n '3,6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+(( $# == 1 || $# == 2 )) && [[ "$1" == (status|push|pull) ]] || { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 direction="$1" volume="${2:-Music}"
 
 # A path is a volume only if something is mounted there: an unplugged drive can leave an
@@ -68,6 +70,143 @@ if [[ -e "$library" && "${library:A}" == "${drive:A}" ]]; then
   echo "Sync from the Mini: plug the drive in there and run push or pull." >&2
   exit 1
 fi
+
+# .last-sync is excluded so the marker stays on the drive. Extended attributes (-E) are
+# not copied: macOS's openrsync stores them as ._ files beside each file, and Finder tags
+# and download flags don't matter here.
+opts=(--delete --exclude=/.last-sync)
+
+# Fill changes with what copying $1 over $2 would do, one line per file: new, change or
+# delete. Folders, Finder's .DS_Store files and stray ._ files aren't worth listing.
+compare() {
+  local line p
+  changes=()
+  while IFS= read -r line; do
+    case "$line" in
+      (*/._*|*.DS_Store) ;;
+      ('*deleting '*) p="${line#\*deleting }"; p="${p#"${p%%[! ]*}"}"
+                      [[ "$p" == */ ]] || changes+=("delete  $p") ;;
+      ('>f'*) p="${line#* }"     # openrsync marks some new files as changed, so check
+              [[ -e "$2/$p" ]] && changes+=("change  $p") || changes+=("new     $p") ;;
+    esac
+  done < <(spin "Comparing the Mini and the drive…" \
+    rsync -aH "${opts[@]}" --dry-run --itemize-changes "$1/" "$2/")
+}
+
+# Print up to $1 paths (0 for all) from the rest of the arguments, each after a symbol.
+list() {
+  local max=$1 sym=$2; shift 2
+  (( $# )) || return 0
+  local shown=("$@")
+  (( max && $# > max )) && shown=("${@:1:max}")
+  printf "    $sym %s\n" "${shown[@]}"
+  (( ${#shown} < $# )) && echo "    …and $(( $# - ${#shown} )) more (--dry-run lists them all)"
+  return 0
+}
+
+# Status: sort every difference between the two sides by the side that made it. After a
+# sync both sides match, so a file that differs now was changed since then on whichever
+# side has it newer than .last-sync. A file on one side only is new there if it is newer,
+# and otherwise was deleted on the other side. The ctime counts as well as the mtime,
+# because copying or unzipping a file can keep an old mtime.
+if [[ $direction == status ]]; then
+  compare "$library" "$drive"
+  echo "Status ${library/#$HOME/~} ↔ ${drive/#$HOME/~}"
+  if (( ! ${#changes} )); then
+    echo "  already in step: nothing to sync"
+    exit 0
+  fi
+  max=$(( dry ? 0 : 15 ))
+  typeset -A since_mini since_drive
+  if [[ -e "$marker" ]]; then
+    echo "  last synced $(date -r "$(stat -f %m "$marker")" '+%a %-d %b %Y, %H:%M')"
+    # Files under $1 changed since the last sync.
+    since() {
+      spin "Checking the $2 for changes since the last sync…" \
+        find "$1" -type f \( -newer "$marker" -o -cnewer "$marker" \) ! -name .DS_Store \
+        ! -path "$marker" || true
+    }
+    for f in "${(@f)$(since "$library" Mini)}"; do [[ -n "$f" ]] && since_mini[${f#$library/}]=1; done
+    for f in "${(@f)$(since "$drive" drive)}"; do [[ -n "$f" ]] && since_drive[${f#$drive/}]=1; done
+  else
+    echo "  no record of a last sync, so it can't tell which side changed what"
+  fi
+
+  mini_new=() mini_change=() mini_delete=() drive_new=() drive_change=() drive_delete=()
+  both=() only_mini=() only_drive=() differ=()
+  for c in "${changes[@]}"; do
+    p="${c:8}"
+    m=${since_mini[$p]:-0} d=${since_drive[$p]:-0}
+    if [[ ! -e "$marker" ]]; then
+      case "${c[1,3]}" in
+        (new) only_mini+=("$p") ;;
+        (del) only_drive+=("$p") ;;
+        (cha) differ+=("$p") ;;
+      esac
+      continue
+    fi
+    case "${c[1,3]}" in
+      (new) (( m )) && mini_new+=("$p") || drive_delete+=("$p") ;;
+      (del) (( d )) && drive_new+=("$p") || mini_delete+=("$p") ;;
+      (cha)
+        if (( m && d )); then both+=("$p")
+        elif (( m )); then mini_change+=("$p")
+        elif (( d )); then drive_change+=("$p")
+        else differ+=("$p")
+        fi ;;
+    esac
+  done
+  on_mini=$(( ${#mini_new} + ${#mini_change} + ${#mini_delete} ))
+  on_drive=$(( ${#drive_new} + ${#drive_change} + ${#drive_delete} ))
+
+  if [[ -e "$marker" ]]; then
+    echo "  On the Mini: ${#mini_new} new, ${#mini_change} changed, ${#mini_delete} deleted"
+    list $max + "${mini_new[@]}"
+    list $max '~' "${mini_change[@]}"
+    list $max − "${mini_delete[@]}"
+    echo "  On the drive: ${#drive_new} new, ${#drive_change} changed, ${#drive_delete} deleted"
+    list $max + "${drive_new[@]}"
+    list $max '~' "${drive_change[@]}"
+    list $max − "${drive_delete[@]}"
+    if (( ${#both} )); then
+      echo "  Changed on both since the last sync: ${#both} (a sync keeps only one copy)"
+      list $max '!' "${both[@]}"
+    fi
+  fi
+  if [[ ! -e "$marker" ]]; then
+    echo "  Only on the Mini: ${#only_mini}"
+    list $max + "${only_mini[@]}"
+    echo "  Only on the drive: ${#only_drive}"
+    list $max + "${only_drive[@]}"
+  fi
+  if (( ${#differ} )); then
+    [[ -e "$marker" ]] && echo "  Different, but neither side changed them since the last sync: ${#differ}" ||
+      echo "  Different on each side: ${#differ}"
+    list $max '~' "${differ[@]}"
+  fi
+
+  (( dry )) && exit 0
+  [[ -t 0 ]] || exit 0
+  echo
+  echo "  Push copies the Mini to the drive; pull copies the drive to the Mini."
+  echo "  Either one makes the other side match, so it undoes that side's changes."
+  reply=
+  read -k 1 "reply?Sync now? [p]ush, pu[l]l or [N]othing: " || true
+  echo
+  case "$reply" in
+    ([pP]) direction=push lose=$(( on_drive + ${#both} + ${#only_drive} )) where="on the drive" ;;
+    ([lL]) direction=pull lose=$(( on_mini + ${#both} + ${#only_mini} )) where="on the Mini" ;;
+    (*) echo "Stopped. Nothing changed."; exit 0 ;;
+  esac
+  if (( lose )); then
+    read -q "reply?${(C)direction} undoes $lose changes $where. Continue? [y/N] " ||
+      { echo; echo "Stopped. Nothing changed."; exit 1; }
+    echo
+  fi
+  # The changes were just shown and confirmed: don't stop for them or ask again.
+  force=1 yes=1
+fi
+
 if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive" dest="$library"; fi
 
 # Copying from an empty or missing folder with --delete would empty the destination.
@@ -90,24 +229,7 @@ if [[ -e "$marker" ]] && (( ! force )); then
   fi
 fi
 
-# .last-sync is excluded so the marker stays on the drive. Extended attributes (-E) are
-# not copied: macOS's openrsync stores them as ._ files beside each file, and Finder tags
-# and download flags don't matter here.
-opts=(--delete --exclude=/.last-sync)
-
-# What the sync would do, one line per file: new, change or delete. Folders, Finder's
-# .DS_Store files and stray ._ files aren't worth listing.
-changes=()
-while IFS= read -r line; do
-  case "$line" in
-    (*/._*|*.DS_Store) ;;
-    ('*deleting '*) p="${line#\*deleting }"; p="${p#"${p%%[! ]*}"}"
-                    [[ "$p" == */ ]] || changes+=("delete  $p") ;;
-    ('>f'*) p="${line#* }"     # openrsync marks some new files as changed, so check
-            [[ -e "$dest/$p" ]] && changes+=("change  $p") || changes+=("new     $p") ;;
-  esac
-done < <(spin "Comparing the Mini and the drive…" \
-  rsync -aH "${opts[@]}" --dry-run --itemize-changes "$src/" "$dest/")
+compare "$src" "$dest"
 count() { print -l -- "${changes[@]}" | grep -c "^$1 " || true; }
 
 # One line per change: + new, ~ changed, − deleted.

@@ -96,6 +96,7 @@ time. Run it on the Mini, with the T7 plugged in. On the Air it refuses: there,
 `~/Music/Production` is the drive itself, so there's nothing to sync.
 
 ```sh
+zsh setup/scripts/sync-production.sh status # what changed on each side, then choose which way
 zsh setup/scripts/sync-production.sh push   # Mini → T7: back up, or before taking the drive
 zsh setup/scripts/sync-production.sh pull   # T7 → Mini: when it comes back with work from the Air
 ```
@@ -114,6 +115,11 @@ flowchart LR
 - **Only the drive's `Production` folder is synced.** Anything else on the
   drive is left alone.
 - **Each sync compares the two sides first (a spinner shows it's working), then shows what it will do and asks,** for example `Push ~/Music/Production → /Volumes/Music/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
+- **Not sure which way to go? Run `status`.** It lists what is new, changed
+  and deleted on the Mini and on the drive since the last sync, and the files
+  changed on both. Then press `p` to push, `l` to pull, or any other key to stop.
+  If the sync would undo changes on the other side, it says how many and asks
+  again. Add `--dry-run` to list every file and not ask.
 - **A sync mirrors.** Afterwards the side it copied to matches the other
   exactly: files deleted on one side are deleted on the other, with no copies
   kept. Check a dry run if you're unsure.
