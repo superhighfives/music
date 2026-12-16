@@ -53,7 +53,7 @@ select, .stepper input { font: 500 15px var(--mono); background: var(--surface);
 .f > .v { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
 .f > .v.num { font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; }
 .f.s2 { grid-column: span 2; } .f.s3 { grid-column: span 3; } .f.s4 { grid-column: span 4; } .f.s5 { grid-column: span 5; }
-/* A tinted cell is edged in its accent, softer than .task so a grid of them stays calm. The 1px outline sits on the gap, so it replaces the divider rather than doubling it. */
+/* A tinted cell is edged in its accent, mixed toward the line so a grid of them stays calm; .task uses the same edge. The 1px outline sits on the gap, so it replaces the divider rather than doubling it. */
 .f.lit { background: var(--lit-soft); outline: 1px solid color-mix(in oklab, var(--lit-ink) 45%, var(--line)); } .f.lit > .lab { color: var(--lit-ink); }
 .f.cool { background: var(--cool-soft); outline: 1px solid color-mix(in oklab, var(--cool) 45%, var(--line)); } .f.cool > .lab { color: var(--cool); }
 /* Round the bottom corner cells to the frame, so an outline follows the curve instead of being clipped. */
@@ -66,7 +66,7 @@ select, .stepper input { font: 500 15px var(--mono); background: var(--surface);
   .gf-r:last-child > .f[data-corner~="bl"] { border-bottom-left-radius: 7px; } .gf-r:last-child > .f[data-corner~="br"] { border-bottom-right-radius: 7px; }
 }
 
-.task { border: 1px solid var(--lit-ink); background: var(--lit-soft); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; max-width: 46em; }
+.task { border: 1px solid color-mix(in oklab, var(--lit-ink) 45%, var(--line)); background: var(--lit-soft); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; max-width: 46em; }
 .task .lab { color: var(--lit-ink); }
 .note { border-left: 3px solid var(--cool); padding: 2px 0 2px 14px; max-width: 40em; }
 .note b { color: var(--cool); font-weight: 600; }
