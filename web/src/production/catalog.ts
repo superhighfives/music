@@ -196,6 +196,10 @@ export const THEMES: Theme[] = [
     ],
     "lessons": [
       {
+        "id": "one",
+        "title": "One good song: the smallest production"
+      },
+      {
         "id": "vignette",
         "title": "A 2½-minute vignette"
       }
