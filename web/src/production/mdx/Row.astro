@@ -1,7 +1,24 @@
 ---
 // A row of cells; its column count is the sum of the cells' spans, read from what they rendered.
 const html = await Astro.slots.render('default')
-const cols = [...html.matchAll(/data-span="(\d+)"/g)].reduce((n, m) => n + Number(m[1]), 0) || 1
+const spans = [...html.matchAll(/data-span="(\d+)"/g)].map(m => Number(m[1]))
+const cols = spans.reduce((n, s) => n + s, 0) || 1
+
+// Under 640px the row has two columns and a cell wider than one takes a line of its own. If this is a sheet's
+// last row, its bottom corner cells are rounded to the frame, and CSS can't tell which cells those are.
+let run = 0
+for (let i = spans.length - 1; i >= 0 && spans[i] === 1; i--) run++
+const last = spans.length - 1
+const corners = new Map<number, string>()
+if (run === 0) corners.set(last, 'bl br')
+else if (run % 2 === 1) corners.set(last, 'bl')
+else corners.set(last - 1, 'bl').set(last, 'br')
+
+let i = 0
+const marked = html.replace(/data-span="\d+"/g, attr => {
+  const corner = corners.get(i++)
+  return corner ? `${attr} data-corner="${corner}"` : attr
+})
 ---
 
-<div class="gf-r" style={`--cols: ${cols}`} set:html={html} />
+<div class="gf-r" style={`--cols: ${cols}`} set:html={marked} />
