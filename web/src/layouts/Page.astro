@@ -6,6 +6,10 @@ import { THEME_SCRIPT } from '~/islands/theme'
  * page's title and description. Pages import their own stylesheet, so sections never meet.
  */
 interface Props {
+  /**
+   * Most specific first, joined by " · ", ending at the section: "Amber · Database", "Intervals · Theory".
+   * Sentence case, no taglines and no site name; the section's icon names the site. Only home adds the owner.
+   */
   title: string
   description: string
   /** The tab's icon: the section's mark in its accent (public/icons), or the white one for home and pages outside a section. */
