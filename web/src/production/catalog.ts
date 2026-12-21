@@ -188,12 +188,7 @@ export const THEMES: Theme[] = [
     "id": "songs",
     "name": "Songwriting & arrangement",
     "blurb": "Pop structure, contrast between sections, and keeping energy moving over time.",
-    "planned": [
-      "Builds and drops without drums",
-      "Writing toplines over loops",
-      "Voice leading for pads and vocoders",
-      "Pop hooks: rhythm first, then pitch"
-    ],
+    "planned": [],
     "lessons": [
       {
         "id": "one",
@@ -202,6 +197,22 @@ export const THEMES: Theme[] = [
       {
         "id": "vignette",
         "title": "A 2½-minute vignette"
+      },
+      {
+        "id": "toplines",
+        "title": "Writing toplines over loops"
+      },
+      {
+        "id": "hooks",
+        "title": "Pop hooks: rhythm first, then pitch"
+      },
+      {
+        "id": "voicing",
+        "title": "Voice leading for pads and vocoders"
+      },
+      {
+        "id": "builds",
+        "title": "Builds and drops without drums"
       }
     ],
     "keyBox": false
