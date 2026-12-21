@@ -21,15 +21,23 @@ Last checked: 12 December 2026.
 ```
 ~/Music/Production/
 ├── Ableton/
-│   ├── User Library/      presets, racks, clips, grooves, templates, Remote Scripts,
+│   ├── User Library/      presets, racks, clips, grooves, Remote Scripts,
 │   │   │                  Samples/AI Textures (from tools/textures)
+│   │   └── Templates/     Experiment.als, Sketch.als: Live's browser lists these
 │   ├── Factory Packs/     installed packs: Goldbaby's TDMC_Live, ClyphX Pro
-│   ├── Lessons/  Recipes/  Songs/  Templates/      your Live sets
 │   └── Live Recordings/   Live's temporary projects, for sets you haven't saved
 ├── Samples/               your own recordings (Blank Tape Sessions, Voicemails)
 │                          and any sample folders you buy
 └── Arturia/               Arturia's Resources: presets and sampled instruments
 ```
+
+Your Live sets (Lessons, Recipes and Songs) are in `~/Documents/Music`, in
+iCloud. The sync doesn't copy them, so the T7 doesn't back them up.
+
+**Keep templates in `User Library/Templates`.** Live's browser lists templates
+only from there, so a template saved anywhere else doesn't show under
+Templates. To make one, open the set and use File → Save Live Set As Template.
+Then push, so that the Air has it too.
 
 The rest of `~/Music` belongs to Apple (Music, Audio Music Apps), which is why
 the library has its own folder.
