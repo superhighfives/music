@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SCALES } from '~music'
 import { createLiveKey, matchScale } from './live-key'
 import { createKeyReader } from './live-key-reader'
@@ -38,5 +38,21 @@ describe('Live Key', () => {
     const play = (messages: number[][]) => messages.forEach((m) => inputs[1].onmidimessage?.({ data: new Uint8Array(m) } as MIDIMessageEvent))
     play([...D_MINOR, ...D_MINOR])
     expect(roots).toEqual([2])
+  })
+
+  it('asks once for calls close together, and tries again after a failure', async () => {
+    const input = { name: 'Network Session 1', onmidimessage: null }
+    const request = vi.fn(async () => ({ inputs: { values: () => [input] }, onstatechange: null }))
+    request.mockRejectedValueOnce(new Error('denied'))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const live = createLiveKey(request)
+    await Promise.all([live.open(), live.open()])
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+    await Promise.all([live.open(), live.open()])
+    await live.open()
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(input.onmidimessage).not.toBeNull()
   })
 })

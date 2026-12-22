@@ -18,6 +18,7 @@ type Access = { readonly inputs: { values(): Iterable<Input> }; onstatechange: (
  */
 export function createLiveKey(request: () => Promise<Access> = () => navigator.requestMIDIAccess()) {
   let access: Access | null = null
+  let opening: Promise<void> | null = null
   let last: string | null = null
   const bound = new WeakSet<Input>()
   const listeners = new Set<(key: LiveKey) => void>()
@@ -37,15 +38,20 @@ export function createLiveKey(request: () => Promise<Access> = () => navigator.r
   }
 
   /** Call it once MIDI is allowed, so it never asks by itself. */
-  async function open() {
-    if (access) return
-    try {
-      access = await request()
-    } catch {
-      return
-    }
-    access.onstatechange = bind
-    bind()
+  function open() {
+    // One request, however often this is called while it waits. After a failure, the next call tries again.
+    opening ??= request().then(
+      (a) => {
+        access = a
+        a.onstatechange = bind
+        bind()
+      },
+      (e) => {
+        console.warn("Couldn't listen for the Live Key device.", e)
+        opening = null
+      },
+    )
+    return opening
   }
 
   function listen(listener: (key: LiveKey) => void) {

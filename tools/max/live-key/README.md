@@ -27,6 +27,8 @@ Three control changes in this order, when the key changes and again every 2 seco
 
 The scale goes as intervals, so it doesn't depend on Live's scale names. Chords ignores the channel. When it doesn't have the exact scale, it uses the closest one and says so.
 
+Chords listens on every MIDI input except Move's, so another controller that sends CC 20, 21 and 22 in this order could change the key. If the key jumps, check for that first.
+
 ## Develop
 
 Edit `live-key.maxpat` and `live-key.js`, then build and test the device:
