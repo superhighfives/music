@@ -69,6 +69,7 @@ public final class Bridge: @unchecked Sendable {
     private var client = MIDIClientRef()
     private var output = MIDIPortRef()
     private var timer: DispatchSourceTimer?
+    /// Set in `init`, before anything can use it. It can't be a `let`, because its callbacks need `self` first.
     private(set) var link: Link!
 
     // Used on `queue` only.
@@ -113,7 +114,10 @@ public final class Bridge: @unchecked Sendable {
         queue.sync { apply() }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + Bridge.keepLit, repeating: Bridge.keepLit)
-        timer.setEventHandler { [weak self] in self?.update { $0.sent = [:] } }
+        timer.setEventHandler { [weak self] in
+            self?.update { $0.sent = [:] }
+            self?.listenForKey()
+        }
         timer.resume()
         self.timer = timer
     }
@@ -145,6 +149,7 @@ public final class Bridge: @unchecked Sendable {
     public func stop() {
         queue.sync {
             timer?.cancel()
+            keyListener = nil
             finish()
         }
     }
@@ -184,24 +189,31 @@ public final class Bridge: @unchecked Sendable {
             MIDIEndpointDispose(port)
         }
 
-        if !role.hasLive {
-            keyListener = nil
-            update { $0.keyProblem = nil }
-        } else if keyListener == nil {
-            do {
-                keyListener = try KeyListener(port: keyPort, queue: queue) { [weak self] key in self?.update { $0.hear(key) } }
-                update { $0.keyProblem = nil }
-            } catch {
-                update { $0.keyProblem = "Padlight can't hear its Live device (\(error.localizedDescription)). Is another Padlight open?" }
-            }
-        }
-
+        listenForKey()
         switch role {
         case .controller: link.set(.controller(host: host))
         case .host: link.set(.host)
         case .both: link.set(.off)
         }
         refresh()
+    }
+
+    /// Opens the port for the Live device. Tried again with the lights, in case another Padlight had it and quit.
+    private func listenForKey() {
+        lock.lock()
+        let wanted = configuration.role.hasLive && !stopped
+        lock.unlock()
+        guard wanted else {
+            keyListener = nil
+            return update { $0.keyProblem = nil }
+        }
+        guard keyListener == nil else { return }
+        do {
+            keyListener = try KeyListener(port: keyPort, queue: queue) { [weak self] key in self?.update { $0.hear(key) } }
+            update { $0.keyProblem = nil }
+        } catch {
+            update { $0.keyProblem = "Padlight can't hear its Live device (\(error.localizedDescription)). Is another Padlight open?" }
+        }
     }
 
     /// Finds Move again.

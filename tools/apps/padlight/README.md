@@ -34,7 +34,11 @@ swift test
 node scripts/scales.mjs   # after changing the scales in tools/music/music.ts
 ```
 
-`release.sh` makes a signed and notarized `.dmg`, with the same certificate and credentials as [Chord Name](../../plugins/chord-name/).
+## Release
+
+**Actions > Release Padlight > Run workflow**, on `main`, makes a signed and notarized `.dmg` on n1, the Mac that [neon](https://github.com/superhighfives/neon) sets up, and keeps it as an artifact. Set the version in `build.sh` first. The secrets it needs are listed in [`padlight-release.yml`](../../../.github/workflows/padlight-release.yml).
+
+`./release.sh` makes the same `.dmg` on your own Mac, with the certificate and credentials that [Chord Name](../../plugins/chord-name/) uses.
 
 ## How it works
 

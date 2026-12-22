@@ -181,6 +181,17 @@ final class BridgeTests: XCTestCase {
         wait("turns the lights off") { lights.all.last?.data2 == 0 }
     }
 
+    func testTakesOverTheKeyPortWhenAnotherPadlightQuits() throws {
+        let first = try bridge(.both, keyPort: 27435, Log())
+        let statuses = Log<Status>()
+        _ = try bridge(.both, keyPort: 27435, statuses)
+        wait("says the port is taken") { statuses.all.last?.problem != nil }
+        first.stop()
+        wait("takes the port") { statuses.all.last?.problem == nil }
+        sendDMinor(to: 27435)
+        wait("hears the key") { statuses.all.last?.liveKey?.root == 2 }
+    }
+
     /// Finds the host as the app does. Some build machines keep Bonjour from working, so it skips there.
     func testFindsTheHostWithBonjour() throws {
         let host = Log<Link.State>()
