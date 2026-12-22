@@ -39,6 +39,10 @@ only from there, so a template saved anywhere else doesn't show under
 Templates. To make one, open the set and use File → Save Live Set As Template.
 Then push, so that the Air has it too.
 
+The site's downloads in `web/public/templates/` are separate copies. When you
+change one, copy it to `User Library/Templates` too, or Live keeps opening the
+old version.
+
 The rest of `~/Music` belongs to Apple (Music, Audio Music Apps), which is why
 the library has its own folder.
 
