@@ -68,23 +68,10 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
   }),
 )
 
-/** Counts plays on the MIDI output, for their note ids. */
-let plays = 0
-
 export const PlayNotes = Command.make(
   'PlayNotes',
   { args: { notes: Schema.Array(Schema.Number), strum: Schema.Boolean } },
-  ({ notes, strum }) => noop(() => {
-    if (!midiOut.ready()) return piano.play(notes, strum)
-    // As the piano's play: each note for a fixed time, spread out when strummed. Each play has its own ids,
-    // so playing a chord again soon doesn't let the first play's timers end the second one's notes.
-    const play = ++plays
-    ;[...notes].sort((a, b) => a - b).forEach((midi, i) => {
-      const at = strum ? i * 35 : 0
-      setTimeout(() => midiOut.noteOn(`play-${play}-${midi}`, midi, 0.65), at)
-      setTimeout(() => midiOut.noteOff(`play-${play}-${midi}`), at + 1400)
-    })
-  }),
+  ({ notes, strum }) => noop(() => (midiOut.ready() ? midiOut : piano).play(notes, strum)),
 )
 
 export const StartNote = Command.make(
