@@ -1,29 +1,45 @@
 #!/usr/bin/env bash
-# Builds release/Indigo-<version>.dmg for Apple silicon and Intel, signed and notarized. It does not tag or publish.
-# On your Mac, it needs the same certificate and stored credentials as tools/plugins/chord-name/release.sh.
-# In CI, ASC_KEY_PATH, ASC_KEY_ID and ASC_ISSUER_ID are an App Store Connect API key, used in place of the credentials.
-# NOTARIZE=0 skips notarization, for a local test.
+# Builds release/Indigo-<version>.dmg for Apple silicon and Intel, signed and notarized, with release/tag and
+# release/notes.md beside it for the GitHub release. It does not publish: release-indigo.yml does, from n1's build.
+#
+# On n1, neon-sign signs and notarizes, so the job never sees the certificate or the App Store Connect key.
+# On your Mac, without neon-sign, it uses the same certificate and stored credentials as
+# tools/plugins/chord-name/release.sh.
+# NOTARIZE=0 signs only, for a test.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-export CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-Developer ID Application}"
-if [ -n "${ASC_KEY_PATH:-}" ]; then
-  credentials=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
+if command -v neon-sign >/dev/null; then
+  # build.sh signs ad hoc. neon-sign signs again with the Developer ID, and keeps the entitlements.
+  sign() { neon-sign sign "$1"; }
+  notarize() { neon-sign notarize "$1"; }
 else
-  credentials=(--keychain-profile "${NOTARY_PROFILE:-notary}")
-fi
-
-# notarytool can end with success when Apple says no, so this reads the answer, and prints Apple's reasons.
-notarize() {
-  local result id
-  result=$(xcrun notarytool submit "$1" "${credentials[@]}" --wait --output-format json)
-  echo "$result"
-  id=$(plutil -extract id raw -o - - <<< "$result")
-  [ "$(plutil -extract status raw -o - - <<< "$result")" = Accepted ] || {
-    xcrun notarytool log "$id" "${credentials[@]}"
-    return 1
+  # build.sh signs the app with this. The .dmg is signed below.
+  export CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-Developer ID Application}"
+  sign() {
+    case "$1" in
+      *.app) ;;
+      *) codesign --force --timestamp --sign "$CODESIGN_IDENTITY" "$1" ;;
+    esac
   }
-}
+  # notarytool can end with success when Apple says no, so this reads the answer, and prints Apple's reasons.
+  notarize() {
+    local upload=$1 result id
+    if [[ "$1" == *.app ]]; then
+      upload=release/app.zip
+      ditto -c -k --keepParent "$1" "$upload"
+    fi
+    result=$(xcrun notarytool submit "$upload" --keychain-profile "${NOTARY_PROFILE:-notary}" --wait --output-format json)
+    echo "$result"
+    id=$(plutil -extract id raw -o - - <<< "$result")
+    [ "$(plutil -extract status raw -o - - <<< "$result")" = Accepted ] || {
+      xcrun notarytool log "$id" --keychain-profile "${NOTARY_PROFILE:-notary}"
+      return 1
+    }
+    [ "$upload" = "$1" ] || rm "$upload"
+    xcrun stapler staple "$1"
+  }
+fi
 
 ARCHS="arm64 x86_64" ./build.sh
 version=$(plutil -extract CFBundleShortVersionString raw build/Indigo.app/Contents/Info.plist)
@@ -32,22 +48,21 @@ dmg="release/Indigo-$version.dmg"
 
 rm -rf release
 mkdir -p "$stage"
-if [ "${NOTARIZE:-1}" != 0 ]; then
-  ditto -c -k --keepParent build/Indigo.app release/app.zip
-  notarize release/app.zip
-  xcrun stapler staple build/Indigo.app
-  rm release/app.zip
-fi
+sign build/Indigo.app
+[ "${NOTARIZE:-1}" = 0 ] || notarize build/Indigo.app
 ditto build/Indigo.app "$stage/Indigo.app"
 ln -s /Applications "$stage/Applications"
 diskutil image create from --format UDZO --volumeName "Indigo $version" "$stage" "$dmg"
-codesign --force --timestamp --sign "$CODESIGN_IDENTITY" "$dmg"
+sign "$dmg"
 if [ "${NOTARIZE:-1}" != 0 ]; then
   notarize "$dmg"
-  xcrun stapler staple "$dmg"
   # As Gatekeeper checks it on another Mac.
   spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
   spctl --assess --type execute --verbose=2 "$stage/Indigo.app"
 fi
 rm -rf "$stage"
+
+# For the GitHub release.
+printf 'indigo-%s' "$version" > release/tag
+cp notes.md release/notes.md
 ls -l release

@@ -36,7 +36,7 @@ node scripts/scales.mjs   # after changing the scales in tools/music/music.ts
 
 ## Release
 
-**Actions > Release Indigo > Run workflow**, on `main`, makes a signed and notarized `.dmg` on n1, the Mac that [neon](https://github.com/superhighfives/neon) sets up, and keeps it as an artifact. Set the version in `build.sh` first. The secrets it needs are listed in [`indigo-release.yml`](../../../.github/workflows/indigo-release.yml).
+Set the version in `build.sh`, and the notes in `notes.md`. Then **Actions > Release Indigo > Run workflow**, on `main`, builds the `.dmg` on n1, the Mac that [neon](https://github.com/superhighfives/neon) sets up. n1 signs and notarizes it, and the workflow publishes it as the release `indigo-<version>`. Turn off **notarize** to sign only, as a test; nothing is published then.
 
 `./release.sh` makes the same `.dmg` on your own Mac, with the certificate and credentials that [Chord Name](../../plugins/chord-name/) uses.
 
