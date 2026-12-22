@@ -21,6 +21,24 @@
     "boxes": [
       {
         "box": {
+          "id": "obj-midiin",
+          "maxclass": "newobj",
+          "text": "midiin",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            "int"
+          ],
+          "patching_rect": [
+            30.0,
+            30.0,
+            45.0,
+            20.0
+          ]
+        }
+      },
+      {
+        "box": {
           "id": "obj-thisdevice",
           "maxclass": "newobj",
           "text": "live.thisdevice",
@@ -43,11 +61,11 @@
         "box": {
           "id": "obj-v8",
           "maxclass": "newobj",
-          "text": "v8 live-key.js",
+          "text": "v8 padlight.js",
           "numinlets": 1,
           "numoutlets": 3,
           "outlettype": [
-            "int",
+            "",
             "",
             ""
           ],
@@ -68,7 +86,7 @@
           "numoutlets": 0,
           "patching_rect": [
             30.0,
-            190.0,
+            80.0,
             52.0,
             20.0
           ]
@@ -78,7 +96,7 @@
         "box": {
           "id": "obj-title",
           "maxclass": "comment",
-          "text": "Live's key",
+          "text": "Padlight",
           "numinlets": 1,
           "numoutlets": 0,
           "fontsize": 10.0,
@@ -165,6 +183,21 @@
           ],
           "fontname": "Ableton Sans Medium"
         }
+      },
+      {
+        "box": {
+          "id": "obj-udpsend",
+          "maxclass": "newobj",
+          "text": "udpsend 127.0.0.1 17432",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            30.0,
+            190.0,
+            140.0,
+            20.0
+          ]
+        }
       }
     ],
     "lines": [
@@ -176,18 +209,6 @@
           ],
           "destination": [
             "obj-v8",
-            0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
-            "obj-v8",
-            0
-          ],
-          "destination": [
-            "obj-midiout",
             0
           ]
         }
@@ -212,6 +233,30 @@
           ],
           "destination": [
             "obj-status",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-midiin",
+            0
+          ],
+          "destination": [
+            "obj-midiout",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-v8",
+            0
+          ],
+          "destination": [
+            "obj-udpsend",
             0
           ]
         }

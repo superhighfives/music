@@ -15,13 +15,13 @@ struct PadlightApp: App {
     }
 }
 
-/// Filled while Move is connected.
+/// Filled while everything this Mac needs is connected.
 private struct MenuBarIcon: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Image(systemName: model.status.moveConnected ? "square.grid.3x3.fill" : "square.grid.3x3")
-            .accessibilityLabel(model.status.moveConnected ? "Padlight, Move connected" : "Padlight, Move not found")
+        Image(systemName: model.isReady ? "square.grid.3x3.fill" : "square.grid.3x3")
+            .accessibilityLabel(model.isReady ? "Padlight, connected" : "Padlight, not connected")
     }
 }
 

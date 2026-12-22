@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import PadlightCore
 
@@ -84,16 +85,36 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(engine.lights.count, Engine.lightsOff.count)
     }
 
-    func testReadsTheLiveKeyDevice() {
-        // D minor, as in tools/max/live-key/test.mjs, on channel 6 with a note in between.
-        var reader = LiveKeyReader()
-        XCTAssertNil(reader.read(Message(0xB5, 20, 2)))
-        XCTAssertNil(reader.read(Message(0x90, 60, 100)))
-        XCTAssertNil(reader.read(Message(0xB5, 21, 0b101101)))
-        XCTAssertEqual(reader.read(Message(0xB5, 22, 0b010110)), LiveKey(key: 2, intervals: [0, 2, 3, 5, 7, 8, 10]))
-        // Part of a key, and a root that no key has.
-        XCTAssertNil(reader.read(Message(0xB5, 22, 0b010110)))
-        for message in [Message(0xB0, 20, 64), Message(0xB0, 21, 0b101101), Message(0xB0, 22, 0b010110)] { XCTAssertNil(reader.read(message)) }
+    private func osc(_ root: Int32, _ mask: Int32) -> Data {
+        var data = Data("/padlight/key\0\0\0,ii\0".utf8)
+        for number in [root, mask] { withUnsafeBytes(of: number.bigEndian) { data.append(contentsOf: $0) } }
+        return data
+    }
+
+    func testReadsTheDevicesKey() throws {
+        // D minor, the same as in tools/max/padlight/test.mjs.
+        let key = try XCTUnwrap(LiveKey(osc: osc(2, 0b0101_1010_1101)))
+        XCTAssertEqual(key.root, 2)
+        XCTAssertEqual(key.intervals, [0, 2, 3, 5, 7, 8, 10])
+        // A root and scales that no key has, a cut-off message, and something else.
+        for bad in [osc(12, 1), osc(-1, 1), osc(0, 2), osc(0, 4097), osc(2, 1).dropLast(), Data("/other".utf8), Data()] { XCTAssertNil(LiveKey(osc: bad)) }
+    }
+
+    func testFrames() throws {
+        let key = try XCTUnwrap(LiveKey(root: 11, mask: 0xFFF))
+        for frame in [Frame.play(Message(0x90, 60, 100)), .play(Message(0xB0, 64, 127)), .key(key), .alive] {
+            XCTAssertEqual(frame.bytes.count, Frame.size)
+            XCTAssertEqual(Frame(bytes: frame.bytes), frame)
+        }
+        // Another control change, a data byte over 127, a key with no root, plain text, and a short frame.
+        for bad: [UInt8] in [[0xB0, 7, 1], [0x90, 200, 1], [0xF1, 0, 2], Array("GET".utf8), [0xFE]] { XCTAssertNil(Frame(bytes: bad)) }
+    }
+
+    func testEndsWhatTheOtherMacLeft() {
+        var sounding = Sounding()
+        for message in [Message(0x90, 60, 100), Message(0x90, 64, 100), Message(0x80, 60, 0), Message(0xB0, 64, 127)] { sounding.follow(message) }
+        XCTAssertEqual(sounding.releaseAll(), [Message(0x80, 64, 0), Message(0xB0, 64, 0)])
+        XCTAssertEqual(sounding.releaseAll(), [])
     }
 
     func testClosestScale() {

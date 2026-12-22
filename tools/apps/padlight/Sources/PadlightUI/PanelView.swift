@@ -12,58 +12,37 @@ public struct PanelView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                row("This Mac has") {
+                    Picker("This Mac has", selection: $model.configuration.role) {
+                        Text("Move").tag(Role.controller)
+                        Text("Live").tag(Role.host)
+                        Text("Both").tag(Role.both)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                if !model.linkStatus.isEmpty { note(model.linkStatus) }
+                if model.role == .controller, status.hosts.count > 1 || model.configuration.host != nil { hostPicker }
+            }
+            Divider()
             header
-            PadGrid(status: status)
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle("Follow Live's key", isOn: $model.configuration.followLive)
-                if !model.keyStatus.isEmpty { note(model.keyStatus) }
-                HStack {
-                    Picker("Key", selection: key) {
-                        ForEach(noteNames.indices, id: \.self) { Text(noteNames[$0]).tag($0) }
-                    }
-                    .frame(width: 70)
-                    Picker("Scale", selection: scale) {
-                        ForEach(Scale.all) { Text($0.name).tag($0.id) }
-                    }
-                }
-                .labelsHidden()
-                .disabled(model.followsLive)
+            if model.role.hasMove {
+                PadGrid(status: status)
+                keySection
+                layoutSection
+            } else {
+                note(model.keyStatus)
             }
+            if model.role.hasLive { liveSection }
             VStack(alignment: .leading, spacing: 8) {
-                row("Layout") {
-                    Picker("Layout", selection: $model.configuration.tuning.layout) {
-                        ForEach(Layout.allCases) { Text($0.name).tag($0) }
-                    }
-                }
-                if model.configuration.tuning.layout == .chromatic {
-                    row("Bottom-left pad") {
-                        Picker("Bottom-left pad", selection: $model.configuration.tuning.base) {
-                            ForEach(noteNames.indices, id: \.self) { Text(noteNames[$0]).tag($0) }
-                        }
-                    }
-                }
-                row("Send notes to") {
-                    Picker("Send notes to", selection: $model.configuration.destination) {
-                        Text("Live on this Mac").tag(String?.none)
-                        ForEach(status.destinations, id: \.self) { Text($0).tag(String?.some($0)) }
-                        if let name = model.configuration.destination, !status.destinations.contains(name) {
-                            Text("\(name) (not connected)").tag(String?.some(name))
-                        }
-                    }
-                }
-                if model.configuration.destination == nil { note("In Live's MIDI settings, turn on Track for the Padlight input.") }
-                if !status.destinationConnected { note("That output isn't connected, so notes aren't being sent.") }
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle("Light the pads", isOn: $model.configuration.lights)
+                if model.role.hasMove { Toggle("Light the pads", isOn: $model.configuration.lights) }
                 Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: model.setOpensAtLogin))
             }
-            if let problem = model.problem { Text(problem).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            ForEach([status.problem, model.problem].compactMap { $0 }, id: \.self) {
+                Text($0).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
             Divider()
             HStack {
-                Button("Audio MIDI Setup…") {
-                    NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Audio MIDI Setup.app"))
-                }
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
             }
@@ -73,19 +52,77 @@ public struct PanelView: View {
         .frame(width: 320)
     }
 
+    private var hostPicker: some View {
+        row("Play") {
+            Picker("Play", selection: $model.configuration.host) {
+                Text("The first one found").tag(String?.none)
+                ForEach(status.hosts, id: \.self) { Text($0).tag(String?.some($0)) }
+                if let host = model.configuration.host, !status.hosts.contains(host) {
+                    Text("\(host) (not found)").tag(String?.some(host))
+                }
+            }
+        }
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(status.moveConnected ? "\(noteNames[status.tuning.key]) \(status.tuning.scale.name)" : "Move not found")
-                    .font(.title2.weight(.semibold))
+                Text(model.title).font(.title2.weight(.semibold))
                 Spacer()
                 if status.octave != 0 { Text("Octave \(status.octave > 0 ? "+" : "−")\(abs(status.octave))").foregroundStyle(.secondary) }
             }
+            if model.role.hasMove {
+                note(
+                    status.moveConnected
+                        ? "Hold Shift on Move to sustain. The arrows change octave."
+                        : "Connect Move with USB-C. On Move, hold Shift, press Step 2, select Control Live, then press the wheel."
+                )
+            }
+        }
+    }
+
+    private var keySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Follow Live's key", isOn: $model.configuration.followLive)
+            if !model.keyStatus.isEmpty { note(model.keyStatus) }
+            HStack {
+                Picker("Key", selection: key) {
+                    ForEach(noteNames.indices, id: \.self) { Text(noteNames[$0]).tag($0) }
+                }
+                .frame(width: 70)
+                Picker("Scale", selection: scale) {
+                    ForEach(Scale.all) { Text($0.name).tag($0.id) }
+                }
+            }
+            .labelsHidden()
+            .disabled(model.followsLive)
+        }
+    }
+
+    private var layoutSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            row("Layout") {
+                Picker("Layout", selection: $model.configuration.tuning.layout) {
+                    ForEach(Layout.allCases) { Text($0.name).tag($0) }
+                }
+            }
+            if model.configuration.tuning.layout == .chromatic {
+                row("Bottom-left pad") {
+                    Picker("Bottom-left pad", selection: $model.configuration.tuning.base) {
+                        ForEach(noteNames.indices, id: \.self) { Text(noteNames[$0]).tag($0) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var liveSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
             note(
-                status.moveConnected
-                    ? "Hold Shift on Move to sustain. The arrows change octave."
-                    : "Connect Move with USB-C. On Move, hold Shift, press Step 2, select Control Live, then press the wheel."
+                "In Live's Link, Tempo & MIDI settings, turn on Track for the Padlight input."
+                    + (model.role == .both ? " Turn off Move there, so notes don't play twice." : "")
             )
+            Button("Show the Live device") { model.showDevice() }.disabled(model.device == nil)
         }
     }
 

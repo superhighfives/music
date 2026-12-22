@@ -3,10 +3,10 @@ name: Padlight
 # Tests and builds the menu bar app. The app is signed ad hoc, so releases are still made by hand with release.sh.
 on:
   pull_request:
-    paths: ["tools/apps/padlight/**", "tools/music/**", ".github/workflows/padlight.yml"]
+    paths: ["tools/apps/padlight/**", "tools/max/**", "tools/music/**", ".github/workflows/padlight.yml"]
   push:
     branches: [main]
-    paths: ["tools/apps/padlight/**", "tools/music/**", ".github/workflows/padlight.yml"]
+    paths: ["tools/apps/padlight/**", "tools/max/**", "tools/music/**", ".github/workflows/padlight.yml"]
 
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/scales.mjs --check
+      - run: node ../../max/padlight/test.mjs
       - run: mkdir -p "$RUNNER_TEMP/panel" && swift test
         env:
           PADLIGHT_SNAPSHOTS: ${{ runner.temp }}/panel

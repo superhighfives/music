@@ -1,28 +1,20 @@
-// Sends the key and scale set in Live as MIDI, so Padlight can light Move's pads in them.
-// live-key.maxpat runs this in a [v8] object, and the built device in a [v8.codebox].
+// Tells the Padlight app the key and scale set in Live, so it can light Move's pads in them.
+// padlight.maxpat runs this in a [v8] object, and the built device in a [v8.codebox].
 // Inlet: a bang from [live.thisdevice], once the Live API is ready.
-// Outlet 0: raw MIDI bytes, for [midiout]. Outlet 1: the key, for a [comment]. Outlet 2: the status, for a [comment].
+// Outlet 0: the key, for [udpsend]. Outlet 1: the key's name, for a [comment]. Outlet 2: the status, for a [comment].
 
 inlets = 1
 outlets = 3
 
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 
-/*
- * One key is three control changes, in this order. tools/apps/padlight/Sources/PadlightCore/LiveKey.swift reads them:
- *   CC 20: the root, 0 (C) to 11 (B).
- *   CC 21: which of intervals 0–5 are in the scale, as bits 0–5.
- *   CC 22: the same for intervals 6–11. It ends the message.
- * The scale goes as intervals, not a name, so it doesn't depend on Live's list of names.
+/**
+ * The key as [udpsend] sends it, in OSC: the root, 0 (C) to 11 (B), then the scale, with bit n set when the
+ * interval n is in it. The scale goes as intervals, not a name, so it doesn't depend on Live's list of names.
+ * tools/apps/padlight/Sources/PadlightCore/LiveKey.swift reads it.
  */
-const ROOT_CC = 20
-const LOW_CC = 21
-const HIGH_CC = 22
-
-/** The key's MIDI bytes. On channel 1, because Live puts a track's MIDI on the channel its output is set to. */
-function keyBytes(root, intervals) {
-  const mask = intervals.reduce((bits, i) => bits | (1 << i % 12), 0)
-  return [0xb0, ROOT_CC, root, 0xb0, LOW_CC, mask & 63, 0xb0, HIGH_CC, mask >> 6]
+function keyMessage(root, intervals) {
+  return ['/padlight/key', root, intervals.reduce((bits, i) => bits | (1 << i % 12), 0)]
 }
 
 /** Repeated, so an app opened later gets the key without waiting for a change. */
@@ -44,10 +36,9 @@ function send() {
     return
   }
   const root = Number(song.get('root_note'))
-  const intervals = Array.from(song.get('scale_intervals')).map(Number)
-  for (const byte of keyBytes(root, intervals)) outlet(0, byte)
+  outlet(0, ...keyMessage(root, Array.from(song.get('scale_intervals')).map(Number)))
   outlet(1, 'set', `${NOTE_NAMES[root]} ${Array.from(song.get('scale_name')).join(' ')}`)
-  outlet(2, 'set', 'Sending to MIDI To')
+  outlet(2, 'set', 'Sending to the Padlight app')
 }
 
 function bang() {
@@ -77,4 +68,4 @@ function notifydeleted() {
 }
 
 // Lets test.mjs load this file in Node. Max does not define `module`.
-if (typeof module !== 'undefined') module.exports = { keyBytes }
+if (typeof module !== 'undefined') module.exports = { keyMessage }

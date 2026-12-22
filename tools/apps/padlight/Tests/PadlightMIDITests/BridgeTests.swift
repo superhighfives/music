@@ -1,12 +1,13 @@
 import CoreMIDI
+import Network
 import PadlightCore
 import XCTest
 @testable import PadlightMIDI
 
-/// Runs the bridge against real Core MIDI, with virtual ports in place of Move, the network session and Live Key.
+/// Runs the bridge against real Core MIDI, with virtual ports in place of Move.
 final class BridgeTests: XCTestCase {
     private var client = MIDIClientRef()
-    private var bridge: Bridge?
+    private var bridges: [Bridge] = []
 
     override func setUpWithError() throws {
         let status = MIDIClientCreate("Padlight tests" as CFString, nil, nil, &client)
@@ -15,8 +16,8 @@ final class BridgeTests: XCTestCase {
     }
 
     override func tearDown() {
-        bridge?.stop()
-        bridge = nil
+        bridges.forEach { $0.stop() }
+        bridges = []
         MIDIClientDispose(client)
     }
 
@@ -53,76 +54,148 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(condition(), what, line: line)
     }
 
-    func testPlaysToTheNetworkAndLightsThePadsInLivesKey() throws {
+    /// Live, listening to the app's own port.
+    private func live() throws -> Log<Message> {
+        let log = Log<Message>()
+        var port = MIDIPortRef()
+        try check(MIDIInputPortCreateWithProtocol(client, "Live" as CFString, ._1_0, &port) { list, _ in forEachMessage(in: list, log.add) })
+        var padlight: MIDIEndpointRef?
+        wait("finds the app's port") {
+            padlight = MIDIEndpointRef.sources.first { $0.displayName == Bridge.portName }
+            return padlight != nil
+        }
+        try check(MIDIPortConnectSource(port, try XCTUnwrap(padlight), nil))
+        return log
+    }
+
+    /// The Padlight device in Live, setting D minor.
+    private func sendDMinor(to port: UInt16) {
+        var data = Data("/padlight/key\0\0\0,ii\0".utf8)
+        data.append(contentsOf: [0, 0, 0, 2, 0, 0, 0b0101, 0b1010_1101])
+        let socket = Darwin.socket(AF_INET, SOCK_DGRAM, 0)
+        defer { close(socket) }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = port.bigEndian
+        address.sin_addr.s_addr = INADDR_LOOPBACK.bigEndian
+        let sent = data.withUnsafeBytes { bytes in
+            withUnsafePointer(to: &address) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(socket, bytes.baseAddress, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+            }
+        }
+        XCTAssertEqual(sent, data.count)
+    }
+
+    private func bridge(_ role: Role, keyPort: UInt16, direct: NWEndpoint? = nil, _ statuses: Log<Status>) throws -> Bridge {
+        var configuration = Configuration()
+        configuration.role = role
+        let bridge = try Bridge(configuration: configuration, keyPort: keyPort, direct: direct) { statuses.add($0) }
+        bridges.append(bridge)
+        return bridge
+    }
+
+    func testOneMac() throws {
         let move = try source("Ableton Move Live Port")
         let lights = try destination("Ableton Move Live Port")
-        let network = try destination("Test Session")
-        let live = try source("Test Session")
         let statuses = Log<Status>()
-        var configuration = Configuration()
-        configuration.destination = "Test Session"
-        bridge = try Bridge(configuration: configuration, onStatus: { statuses.add($0) })
-
+        let bridge = try bridge(.both, keyPort: 27431, statuses)
+        let live = try live()
         wait("finds Move") { statuses.all.last?.moveConnected == true }
-        XCTAssertEqual(statuses.all.last?.destinations.contains("Test Session"), true)
-        XCTAssertEqual(statuses.all.last?.destinations.contains("Ableton Move Live Port"), false)
         // Pad (3, 0) is C, the root.
         wait("lights the pads") { lights.all.contains(Message(0x90, 71, PadColor.cyan.rawValue)) }
 
         send([Message(0x90, 68, 100)], from: move)
-        wait("sends the note") { network.all == [Message(0x90, 57, 100)] }
+        wait("plays the note") { live.all == [Message(0x90, 57, 100)] }
         wait("lights the held pad") { lights.all.contains(Message(0x90, 68, PadColor.green.rawValue)) }
         send([Message(0x80, 68, 0)], from: move)
-        wait("ends the note") { network.all.last == Message(0x80, 57, 0) }
+        wait("ends the note") { live.all.last == Message(0x80, 57, 0) }
 
-        // D minor from Live. The root moves to pad (5, 0).
+        // The root moves to pad (5, 0).
         lights.clear()
-        send([Message(0xB0, 20, 2), Message(0xB0, 21, 0b101101), Message(0xB0, 22, 0b010110)], from: live)
+        sendDMinor(to: 27431)
         wait("takes Live's key") { statuses.all.last?.tuning.key == 2 && statuses.all.last?.tuning.scaleID == "minor" }
         wait("moves the lights") { lights.all.contains(Message(0x90, 73, PadColor.cyan.rawValue)) }
-
-        // The lights are sent again, so Move keeps them on.
         lights.clear()
         wait("keeps the lights on") { lights.all.count >= Pad.all.count }
 
         send([Message(0x90, 68, 100)], from: move)
-        wait("sends the note") { network.all.last == Message(0x90, 57, 100) }
+        wait("plays the note") { live.all.last == Message(0x90, 57, 100) }
         lights.clear()
-        bridge?.stop()
-        wait("ends the held note") { network.all.last == Message(0x80, 57, 0) }
+        bridge.stop()
+        wait("ends the held note") { live.all.last == Message(0x80, 57, 0) }
         wait("turns the lights off") { lights.all.contains(Message(0x90, 73, 0)) }
 
         // A pad pressed as the app quits stays silent.
-        network.clear()
+        live.clear()
         send([Message(0x90, 70, 100)], from: move)
         RunLoop.current.run(until: Date().addingTimeInterval(0.3))
-        XCTAssertEqual(network.all, [])
+        XCTAssertEqual(live.all, [])
     }
 
-    func testSwitchesToItsOwnPortWithoutLeavingANoteOn() throws {
+    /// Two bridges, connected over TCP on this Mac.
+    func testTwoMacs() throws {
         let move = try source("Ableton Move Live Port")
-        _ = try destination("Ableton Move Live Port")
-        let network = try destination("Test Session")
+        let lights = try destination("Ableton Move Live Port")
+        let hostStatuses = Log<Status>()
+        let host = try bridge(.host, keyPort: 27432, hostStatuses)
+        let live = try live()
+        wait("opens a port") { host.linkState.port != nil }
+        // Before the other Mac connects, so it has to be told on connecting.
+        sendDMinor(to: 27432)
+        wait("hears Live's key") { hostStatuses.all.last?.liveKey?.root == 2 }
+
         let statuses = Log<Status>()
-        var configuration = Configuration()
-        configuration.destination = "Test Session"
-        bridge = try Bridge(configuration: configuration, onStatus: { statuses.add($0) })
+        let port = try XCTUnwrap(NWEndpoint.Port(rawValue: try XCTUnwrap(host.linkState.port)))
+        let controller = try bridge(.controller, keyPort: 27433, direct: .hostPort(host: "127.0.0.1", port: port), statuses)
+        wait("connects") { statuses.all.last?.linked == true && hostStatuses.all.last?.linked == true }
+        wait("takes the key from the other Mac") { statuses.all.last?.tuning.scaleID == "minor" }
+        wait("lights the pads in it") { lights.all.contains(Message(0x90, 73, PadColor.cyan.rawValue)) }
+        XCTAssertEqual(hostStatuses.all.last?.moveConnected, false)
+
+        // Pad (0, 0) is A, and Shift sustains.
+        send([Message(0x90, 68, 100), Message(0xB0, 49, 127)], from: move)
+        wait("plays in Live") { live.all == [Message(0x90, 57, 100), Message(0xB0, 64, 127)] }
+
+        // The connection goes with a note held. The host ends it, and the controller comes back by itself.
+        host.link.set(.off)
+        wait("ends what was playing") { live.all.suffix(2) == [Message(0x80, 57, 0), Message(0xB0, 64, 0)] }
+        wait("notices") { statuses.all.last?.linked == false }
+        controller.stop()
+        wait("turns the lights off") { lights.all.last?.data2 == 0 }
+    }
+
+    func testChangingRoleEndsNotes() throws {
+        let move = try source("Ableton Move Live Port")
+        let lights = try destination("Ableton Move Live Port")
+        let statuses = Log<Status>()
+        let bridge = try bridge(.both, keyPort: 27434, statuses)
+        let live = try live()
         wait("finds Move") { statuses.all.last?.moveConnected == true }
         send([Message(0x90, 68, 100)], from: move)
-        wait("sends the note") { network.all == [Message(0x90, 57, 100)] }
+        wait("plays the note") { live.all == [Message(0x90, 57, 100)] }
+        var configuration = Configuration()
+        configuration.role = .host
+        bridge.configure(configuration)
+        wait("ends the note") { live.all.last == Message(0x80, 57, 0) }
+        wait("lets go of Move") { statuses.all.last?.moveConnected == false }
+        wait("turns the lights off") { lights.all.last?.data2 == 0 }
+    }
 
-        // Live on this Mac, listening to the app's own port.
-        let own = Log<Message>()
-        var port = MIDIPortRef()
-        try check(MIDIInputPortCreateWithProtocol(client, "In" as CFString, ._1_0, &port) { list, _ in forEachMessage(in: list, own.add) })
-        let padlight = try XCTUnwrap(MIDIEndpointRef.sources.first { $0.displayName == Bridge.portName })
-        try check(MIDIPortConnectSource(port, padlight, nil))
-
-        configuration.destination = nil
-        bridge?.configure(configuration)
-        wait("ends the note on the old output") { network.all.last == Message(0x80, 57, 0) }
-        send([Message(0x90, 69, 100)], from: move)
-        wait("plays on its own port") { own.all.contains(Message(0x90, 58, 100)) }
-        XCTAssertFalse(network.all.contains(Message(0x90, 58, 100)))
+    /// Finds the host as the app does. Some build machines keep Bonjour from working, so it skips there.
+    func testFindsTheHostWithBonjour() throws {
+        let host = Log<Link.State>()
+        let controller = Log<Link.State>()
+        let frames = Log<Frame>()
+        let a = Link(onFrame: { frames.add($0) }, onState: { host.add($0) })
+        let b = Link(onFrame: { _ in }, onState: { controller.add($0) })
+        defer { a.stop(); b.stop() }
+        a.set(.host)
+        b.set(.controller(host: nil))
+        let end = Date().addingTimeInterval(10)
+        while controller.all.last?.hosts.isEmpty != false, Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
+        try XCTSkipIf(controller.all.last?.hosts.isEmpty != false, "No Bonjour here: \(controller.all.last?.problem ?? "nothing found")")
+        wait("connects") { controller.all.last?.connected == true && host.all.last?.connected == true }
+        b.send([.play(Message(0x90, 60, 100))])
+        wait("sends") { frames.all == [.play(Message(0x90, 60, 100))] }
     }
 }

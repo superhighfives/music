@@ -1,11 +1,26 @@
 import CoreMIDI
 import Foundation
+import Network
 import PadlightCore
 
+/// What is on this Mac.
+public enum Role: String, Codable, CaseIterable, Sendable {
+    /// Move. Another Mac has Live.
+    case controller
+    /// Live. Another Mac has Move.
+    case host
+    /// Move and Live.
+    case both
+
+    public var hasMove: Bool { self != .host }
+    public var hasLive: Bool { self != .controller }
+}
+
 public struct Configuration: Codable, Equatable, Sendable {
+    public var role = Role.both
+    /// On the controller, the name of the Mac to play. Nil is the first one found.
+    public var host: String?
     public var tuning = Tuning()
-    /// The MIDI output that gets the notes, by name. Nil is the app's own port, for Live on this Mac.
-    public var destination: String?
     public var followLive = true
     public var lights = true
 
@@ -15,8 +30,13 @@ public struct Configuration: Codable, Equatable, Sendable {
 /// What the app shows.
 public struct Status: Equatable, Sendable {
     public var moveConnected = false
-    public var destinations: [String] = []
-    public var destinationConnected = true
+    /// The other Mac is connected.
+    public var linked = false
+    /// The host's name, on the controller.
+    public var hostName: String?
+    /// The hosts found, on the controller.
+    public var hosts: [String] = []
+    public var problem: String?
     public var liveKey: LiveKey?
     /// The layout in use, with Live's key when following it.
     public var tuning = Tuning()
@@ -26,14 +46,16 @@ public struct Status: Equatable, Sendable {
     public init() {}
 }
 
-/// Connects Move, the output and the Live Key device through Core MIDI, and keeps them connected as they come and go.
+/// Connects Move, Live and the other Mac, and keeps them connected as they come and go.
 ///
-/// Notes are handled on Core MIDI's own thread, so they aren't delayed. `lock` guards everything it shares with
-/// `queue`, which looks after the ports. Ports are made and removed outside the lock, because removing one can wait
-/// for a message that is being handled.
+/// Move's messages are handled on Core MIDI's own thread, so notes aren't delayed. `lock` guards everything that
+/// more than one thread uses. `queue` looks after the MIDI ports. They are made and removed outside the lock,
+/// because removing one can wait for a message that is being handled.
 public final class Bridge: @unchecked Sendable {
-    /// The name of the app's own port, which other apps on this Mac see.
+    /// The MIDI input that Live sees.
     public static let portName = "Padlight"
+    /// The same every time the app opens, so other apps know the port again.
+    private static let portID: Int32 = 0x50_41_44_4C
     /// Without Live open, Move turns its lights off 1–2 s after the last message, so they are sent again.
     private static let keepLit = DispatchTimeInterval.milliseconds(500)
 
@@ -42,42 +64,53 @@ public final class Bridge: @unchecked Sendable {
     /// Delivers statuses in the order they were made, whichever thread made them.
     private let statusQueue = DispatchQueue(label: "com.superhighfives.Padlight.status", qos: .userInteractive)
     private let onStatus: @Sendable (Status) -> Void
+    private let keyPort: UInt16
 
     private var client = MIDIClientRef()
     private var output = MIDIPortRef()
-    private var ownSource = MIDIEndpointRef()
-    private var ownDestination = MIDIEndpointRef()
     private var timer: DispatchSourceTimer?
-    /// Used on `queue` only.
-    private var inputs: [MIDIEndpointRef: MIDIPortRef] = [:]
+    private(set) var link: Link!
+
+    // Used on `queue` only.
+    private var input: (source: MIDIEndpointRef, port: MIDIPortRef)?
+    private var keyListener: KeyListener?
 
     // Guarded by `lock`.
     private var configuration: Configuration
     private var engine: Engine
     private var liveKey: LiveKey?
     private var move: MIDIEndpointRef?
-    private var destination: MIDIEndpointRef?
-    private var destinations: [String] = []
+    /// The app's own port, on a Mac with Live.
+    private var livePort: MIDIEndpointRef?
+    private var remote = Sounding()
+    private(set) var linkState = Link.State()
+    private var keyProblem: String?
     private var sent: [UInt16: UInt8] = [:]
     private var last: Status?
     private var stopped = false
 
     /// `onStatus` is called in order on a queue of its own, each time something the app shows has changed.
-    public init(configuration: Configuration, onStatus: @escaping @Sendable (Status) -> Void) throws {
+    public convenience init(configuration: Configuration, onStatus: @escaping @Sendable (Status) -> Void) throws {
+        try self.init(configuration: configuration, keyPort: KeyListener.port, direct: nil, onStatus: onStatus)
+    }
+
+    init(configuration: Configuration, keyPort: UInt16, direct: NWEndpoint?, onStatus: @escaping @Sendable (Status) -> Void) throws {
         self.configuration = configuration
+        self.keyPort = keyPort
         self.onStatus = onStatus
         engine = Engine(tuning: configuration.tuning)
-
+        link = Link(
+            direct: direct,
+            onFrame: { [weak self] frame in self?.receive(frame) },
+            onState: { [weak self] state in self?.linkChanged(state) }
+        )
         try check(MIDIClientCreateWithBlock(Bridge.portName as CFString, &client) { [weak self] notification in
             guard notification.pointee.messageID == .msgSetupChanged else { return }
             self?.queue.async { self?.refresh() }
         })
         try check(MIDIOutputPortCreate(client, "Output" as CFString, &output))
-        try check(MIDISourceCreateWithProtocol(client, Bridge.portName as CFString, ._1_0, &ownSource))
-        // Live Key can send here when Live is on this Mac.
-        try check(MIDIDestinationCreateWithProtocol(client, Bridge.portName as CFString, ._1_0, &ownDestination, keyHandler()))
 
-        queue.sync { refresh() }
+        queue.sync { apply() }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + Bridge.keepLit, repeating: Bridge.keepLit)
         timer.setEventHandler { [weak self] in self?.update { $0.sent = [:] } }
@@ -94,12 +127,17 @@ public final class Bridge: @unchecked Sendable {
     public func configure(_ new: Configuration) {
         queue.async { [self] in
             update { bridge in
-                let lightsWentOff = bridge.configuration.lights && !new.lights
+                let old = bridge.configuration
+                if old.role != new.role {
+                    // End everything where it is playing now, before that changes.
+                    bridge.releaseAll()
+                    bridge.liveKey = nil
+                }
+                if old.lights, old.role.hasMove, !new.lights || !new.role.hasMove { bridge.sendToMove(Engine.lightsOff) }
                 bridge.configuration = new
-                if lightsWentOff { bridge.sendToMove(Engine.lightsOff) }
                 bridge.sent = [:]
             }
-            refresh()
+            apply()
         }
     }
 
@@ -113,66 +151,112 @@ public final class Bridge: @unchecked Sendable {
 
     private func finish() {
         lock.lock()
-        defer { lock.unlock() }
-        guard !stopped else { return }
+        let first = !stopped
         stopped = true
-        play(engine.releaseAll())
-        if configuration.lights { sendToMove(Engine.lightsOff) }
+        if first {
+            releaseAll()
+            if configuration.lights, configuration.role.hasMove { sendToMove(Engine.lightsOff) }
+        }
+        lock.unlock()
+        if first { link.stop() }
     }
 
-    // MARK: Ports
+    // MARK: Ports, on `queue`
 
-    /// Finds Move, the output and the other inputs again.
-    private func refresh() {
-        let sources = MIDIEndpointRef.sources.filter { $0 != ownSource }
-        let available = MIDIEndpointRef.destinations.filter { $0 != ownDestination }
-        let moveSource = sources.first(where: \.isMoveLivePort)
-        // Never Move's ports: a note sent to its Live port sets a pad's color instead of playing.
-        let outputs = available.filter { !$0.isMove && !$0.displayName.isEmpty }
+    /// Opens what this Mac's role needs, and closes the rest.
+    private func apply() {
+        lock.lock()
+        let role = configuration.role
+        let host = configuration.host
+        let port = livePort
+        let isStopped = stopped
+        lock.unlock()
+        guard !isStopped else { return }
 
-        update { bridge in
-            let newMove = moveSource == nil ? nil : available.first(where: \.isMoveLivePort)
-            let newDestination = outputs.first { $0.displayName == bridge.configuration.destination }
-            if newMove != bridge.move || newDestination != bridge.destination || (bridge.configuration.destination == nil) != bridge.usesOwnPort {
-                bridge.play(bridge.engine.releaseAll())
-                bridge.sent = [:]
+        if role.hasLive, port == nil {
+            var source = MIDIEndpointRef()
+            if MIDISourceCreateWithProtocol(client, Bridge.portName as CFString, ._1_0, &source) == noErr {
+                MIDIObjectSetIntegerProperty(source, kMIDIPropertyUniqueID, Bridge.portID)
+                update { $0.livePort = source }
             }
-            bridge.move = newMove
-            bridge.destination = newDestination
-            bridge.usesOwnPort = bridge.configuration.destination == nil
-            bridge.destinations = outputs.map(\.displayName).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        } else if !role.hasLive, let port {
+            update { $0.livePort = nil }
+            MIDIEndpointDispose(port)
         }
 
-        // Pads from Move, and the key from any input but Move's.
-        let wanted = sources.filter { $0 == moveSource || !$0.isMove }
-        for (source, port) in inputs where !wanted.contains(source) {
-            MIDIPortDispose(port)
-            inputs[source] = nil
+        if !role.hasLive {
+            keyListener = nil
+            update { $0.keyProblem = nil }
+        } else if keyListener == nil {
+            do {
+                keyListener = try KeyListener(port: keyPort, queue: queue) { [weak self] key in self?.update { $0.hear(key) } }
+                update { $0.keyProblem = nil }
+            } catch {
+                update { $0.keyProblem = "Padlight can't hear its Live device (\(error.localizedDescription)). Is another Padlight open?" }
+            }
         }
-        for source in wanted where inputs[source] == nil {
-            var port = MIDIPortRef()
-            let handler = source == moveSource ? padHandler() : keyHandler()
-            guard MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port, handler) == noErr else { continue }
-            if MIDIPortConnectSource(port, source, nil) == noErr { inputs[source] = port } else { MIDIPortDispose(port) }
+
+        switch role {
+        case .controller: link.set(.controller(host: host))
+        case .host: link.set(.host)
+        case .both: link.set(.off)
         }
+        refresh()
     }
 
-    private var usesOwnPort = true
+    /// Finds Move again.
+    private func refresh() {
+        lock.lock()
+        let wanted = configuration.role.hasMove && !stopped
+        lock.unlock()
+        let source = wanted ? MIDIEndpointRef.sources.first(where: \.isMoveLivePort) : nil
+        let destination = source == nil ? nil : MIDIEndpointRef.destinations.first(where: \.isMoveLivePort)
+        update { bridge in
+            guard destination != bridge.move else { return }
+            bridge.play(bridge.engine.releaseAll())
+            bridge.sent = [:]
+            bridge.move = destination
+        }
 
-    private func padHandler() -> MIDIReceiveBlock {
-        { [weak self] list, _ in
+        guard input?.source != source else { return }
+        if let input { MIDIPortDispose(input.port) }
+        input = nil
+        guard let source else { return }
+        var port = MIDIPortRef()
+        let created = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self] list, _ in
             self?.update { bridge in
                 forEachMessage(in: list) { bridge.play(bridge.engine.receive($0)) }
             }
         }
+        guard created == noErr else { return }
+        if MIDIPortConnectSource(port, source, nil) == noErr { input = (source, port) } else { MIDIPortDispose(port) }
     }
 
-    private func keyHandler() -> MIDIReceiveBlock {
-        let reader = Box(LiveKeyReader())
-        return { [weak self] list, _ in
-            var key: LiveKey?
-            forEachMessage(in: list) { key = reader.value.read($0) ?? key }
-            if let key { self?.update { $0.liveKey = key } }
+    // MARK: The other Mac, on the link's queue
+
+    private func receive(_ frame: Frame) {
+        update { bridge in
+            switch frame {
+            case .play(let message) where bridge.configuration.role == .host:
+                bridge.remote.follow(message)
+                bridge.sendToLive([message])
+            case .key(let key) where bridge.configuration.role == .controller:
+                bridge.liveKey = key
+            default:
+                break
+            }
+        }
+    }
+
+    private func linkChanged(_ state: Link.State) {
+        update { bridge in
+            if state.session != bridge.linkState.session {
+                // Each side ends its own: the controller forgets what it held, and the host ends what was playing.
+                _ = bridge.engine.releaseAll()
+                bridge.sendToLive(bridge.remote.releaseAll())
+            }
+            bridge.linkState = state
+            if state.connected, bridge.configuration.role == .host, let key = bridge.liveKey { bridge.link.send([.key(key)]) }
         }
     }
 
@@ -185,8 +269,8 @@ public final class Bridge: @unchecked Sendable {
         guard !stopped else { return }
         change(self)
         var tuning = configuration.tuning
-        if configuration.followLive, let liveKey {
-            tuning.key = liveKey.key
+        if configuration.followLive || !configuration.role.hasMove, let liveKey {
+            tuning.key = liveKey.root
             tuning.scaleID = Scale.closest(to: liveKey.intervals).scale.id
         }
         engine.tuning = tuning
@@ -194,8 +278,10 @@ public final class Bridge: @unchecked Sendable {
 
         var status = Status()
         status.moveConnected = move != nil
-        status.destinations = destinations
-        status.destinationConnected = configuration.destination == nil || destination != nil
+        status.linked = linkState.connected
+        status.hostName = linkState.name
+        status.hosts = linkState.hosts
+        status.problem = linkState.problem ?? keyProblem
         status.liveKey = liveKey
         status.tuning = tuning
         status.octave = engine.octave
@@ -208,11 +294,26 @@ public final class Bridge: @unchecked Sendable {
 
     // The rest is called with the lock held.
 
+    /// The device repeats its key, so only a new one goes to the other Mac.
+    private func hear(_ key: LiveKey) {
+        guard key != liveKey else { return }
+        liveKey = key
+        if configuration.role == .host { link.send([.key(key)]) }
+    }
+
+    /// Plays Move's notes, in Live here or on the other Mac.
     private func play(_ messages: [Message]) {
-        withEventLists(messages) { list in
-            if usesOwnPort { MIDIReceivedEventList(ownSource, list) }
-            else if let destination { MIDISendEventList(output, destination, list) }
-        }
+        if configuration.role == .controller { link.send(messages.map(Frame.play)) } else { sendToLive(messages) }
+    }
+
+    private func releaseAll() {
+        play(engine.releaseAll())
+        sendToLive(remote.releaseAll())
+    }
+
+    private func sendToLive(_ messages: [Message]) {
+        guard let livePort else { return }
+        withEventLists(messages) { MIDIReceivedEventList(livePort, $0) }
     }
 
     private func sendLights() {
@@ -225,10 +326,4 @@ public final class Bridge: @unchecked Sendable {
         guard let move else { return }
         withEventLists(messages) { MIDISendEventList(output, move, $0) }
     }
-}
-
-/// Holds a value for one MIDI input. Core MIDI calls an input's block one message list at a time.
-private final class Box<Value>: @unchecked Sendable {
-    var value: Value
-    init(_ value: Value) { self.value = value }
 }

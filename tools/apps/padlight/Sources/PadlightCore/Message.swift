@@ -20,7 +20,9 @@ public struct Message: Equatable, Sendable {
         self.init(UInt8(word >> 16 & 0xFF), UInt8(word >> 8 & 0x7F), UInt8(word & 0x7F))
     }
 
+    public static let sustainController: UInt8 = 64
+
     static func noteOn(_ note: Int, _ velocity: UInt8) -> Message { Message(0x90, UInt8(note), max(1, velocity)) }
     static func noteOff(_ note: Int) -> Message { Message(0x80, UInt8(note), 0) }
-    static func sustain(_ on: Bool) -> Message { Message(0xB0, 64, on ? 127 : 0) }
+    static func sustain(_ on: Bool) -> Message { Message(0xB0, sustainController, on ? 127 : 0) }
 }

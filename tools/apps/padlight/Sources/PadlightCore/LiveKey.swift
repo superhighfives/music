@@ -1,41 +1,28 @@
-/// The key set in Live, from the Live Key device.
+import Foundation
+
+/// The key set in Live, from the Padlight device (tools/max/padlight/padlight.js).
 public struct LiveKey: Equatable, Sendable {
-    public let key: Int
-    public let intervals: [Int]
+    /// Pitch class of the root, 0 (C) to 11 (B).
+    public let root: Int
+    /// Bit n is set when interval n is in the scale.
+    let mask: Int
 
-    public init(key: Int, intervals: [Int]) {
-        self.key = key
-        self.intervals = intervals
+    public init?(root: Int, mask: Int) {
+        // Every scale has its root, so bit 0 is always set.
+        guard (0..<12).contains(root), (1..<4096).contains(mask), mask & 1 == 1 else { return nil }
+        self.root = root
+        self.mask = mask
     }
-}
 
-/// Reads the messages that the Live Key device sends, which tools/max/live-key/live-key.js describes. Use
-/// one per input, so two inputs can't mix. The channel is ignored, because Live's MIDI To setting picks it.
-public struct LiveKeyReader: Sendable {
-    private var root: Int?
-    private var low: Int?
+    public var intervals: [Int] { (0..<12).filter { mask & (1 << $0) != 0 } }
 
-    public init() {}
-
-    /// Gives the key when a whole one has arrived.
-    public mutating func read(_ message: Message) -> LiveKey? {
-        guard message.kind == 0xB0 else { return nil }
-        let value = Int(message.data2)
-        switch message.data1 {
-        case 20:
-            root = value < 12 ? value : nil
-            low = nil
-        case 21:
-            // Every scale has its root, so bit 0 is always set.
-            low = root != nil && value < 64 && value & 1 == 1 ? value : nil
-        case 22:
-            defer { root = nil; low = nil }
-            guard let root, let low, value < 64 else { return nil }
-            let mask = low | value << 6
-            return LiveKey(key: root, intervals: (0..<12).filter { mask & (1 << $0) != 0 })
-        default:
-            break
-        }
-        return nil
+    /// Reads the device's OSC message: "/padlight/key", the type tags ",ii", then two big-endian numbers.
+    public init?(osc data: Data) {
+        // Each text ends in a zero and fills up to a multiple of four bytes.
+        let start = Array("/padlight/key\0\0\0,ii\0".utf8)
+        let bytes = Array(data)
+        guard bytes.count == start.count + 8, bytes.starts(with: start) else { return nil }
+        func number(at i: Int) -> Int { Int(Int32(bitPattern: bytes[i..<i + 4].reduce(0) { $0 << 8 | UInt32($1) })) }
+        self.init(root: number(at: start.count), mask: number(at: start.count + 4))
     }
 }
