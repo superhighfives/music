@@ -20,6 +20,8 @@ type Access = { readonly outputs: { values(): Iterable<Output> }; onstatechange:
  */
 export function createMidiOut(request: () => Promise<Access> = () => navigator.requestMIDIAccess()) {
   let access: Access | null = null
+  let opening: Promise<void> | null = null
+  let plays = 0
   let chosen: string | null = null
   let port: Output | null = null
   let sustain = false
@@ -53,15 +55,20 @@ export function createMidiOut(request: () => Promise<Access> = () => navigator.r
   }
 
   /** Lists the outputs. Call it once MIDI is allowed, so it never asks by itself. */
-  async function open() {
-    if (access) return
-    try {
-      access = await request()
-    } catch {
-      return
-    }
-    access.onstatechange = refresh
-    refresh()
+  function open() {
+    // One request, however often this is called while it waits. After a failure, the next call tries again.
+    opening ??= request().then(
+      (a) => {
+        access = a
+        a.onstatechange = refresh
+        refresh()
+      },
+      (e) => {
+        console.warn("Couldn't list the MIDI outputs, so notes play on the page's piano.", e)
+        opening = null
+      },
+    )
+    return opening
   }
 
   function choose(name: string | null) {
@@ -85,6 +92,20 @@ export function createMidiOut(request: () => Promise<Access> = () => navigator.r
     if (!isHeld(midi)) port?.send([NOTE_OFF, midi, 0])
   }
 
+  /**
+   * Plays notes for a fixed time, as the piano's play does. Each play has its own ids, so playing a chord again
+   * soon doesn't let the first play's timers end the second one's notes.
+   */
+  function play(notes: readonly number[], strum = false) {
+    const n = ++plays
+    const sorted = [...notes].sort((a, b) => a - b)
+    sorted.forEach((midi, i) => {
+      const at = strum ? i * 35 : 0
+      setTimeout(() => noteOn(`play-${n}-${midi}`, midi, 0.65), at)
+      setTimeout(() => noteOff(`play-${n}-${midi}`), at + 1400)
+    })
+  }
+
   /** Sent as the pedal, so the instrument that gets the notes sustains them. */
   function setSustain(on: boolean) {
     if (on === sustain) return
@@ -98,5 +119,5 @@ export function createMidiOut(request: () => Promise<Access> = () => navigator.r
   }
 
   /** `ready` is true while the chosen port is connected. Otherwise the page's piano plays. */
-  return { open, choose, noteOn, noteOff, setSustain, release, listen, ready: () => port !== null }
+  return { open, choose, noteOn, noteOff, play, setSustain, release, listen, ready: () => port !== null }
 }
