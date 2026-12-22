@@ -32,7 +32,8 @@ public final class AppModel: ObservableObject {
         guard bridge == nil else { return }
         do {
             bridge = try Bridge(configuration: configuration) { [weak self] status in
-                Task { @MainActor in self?.status = status }
+                // The main queue keeps their order, which separate Tasks might not.
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.status = status } }
             }
         } catch {
             problem = "Padlight couldn't start MIDI (\(error)). Quit it and open it again."

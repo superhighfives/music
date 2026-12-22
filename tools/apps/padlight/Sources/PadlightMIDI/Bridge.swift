@@ -39,6 +39,8 @@ public final class Bridge: @unchecked Sendable {
 
     private let queue = DispatchQueue(label: "com.superhighfives.Padlight.midi", qos: .userInitiated)
     private let lock = NSLock()
+    /// Delivers statuses in the order they were made, whichever thread made them.
+    private let statusQueue = DispatchQueue(label: "com.superhighfives.Padlight.status", qos: .userInteractive)
     private let onStatus: @Sendable (Status) -> Void
 
     private var client = MIDIClientRef()
@@ -58,8 +60,9 @@ public final class Bridge: @unchecked Sendable {
     private var destinations: [String] = []
     private var sent: [UInt16: UInt8] = [:]
     private var last: Status?
+    private var stopped = false
 
-    /// `onStatus` is called on any thread, each time something the app shows has changed.
+    /// `onStatus` is called in order on a queue of its own, each time something the app shows has changed.
     public init(configuration: Configuration, onStatus: @escaping @Sendable (Status) -> Void) throws {
         self.configuration = configuration
         self.onStatus = onStatus
@@ -84,6 +87,7 @@ public final class Bridge: @unchecked Sendable {
 
     deinit {
         timer?.cancel()
+        finish()
         MIDIClientDispose(client)
     }
 
@@ -99,16 +103,21 @@ public final class Bridge: @unchecked Sendable {
         }
     }
 
-    /// Lets go of every note and turns the lights off. Call it before the app quits.
+    /// Lets go of every note, turns the lights off, and ignores anything after that. Call it before the app quits.
     public func stop() {
         queue.sync {
             timer?.cancel()
-            lock.lock()
-            defer { lock.unlock() }
-            play(engine.releaseAll())
-            if configuration.lights { sendToMove(Engine.lightsOff) }
-            move = nil
+            finish()
         }
+    }
+
+    private func finish() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !stopped else { return }
+        stopped = true
+        play(engine.releaseAll())
+        if configuration.lights { sendToMove(Engine.lightsOff) }
     }
 
     // MARK: Ports
@@ -172,6 +181,8 @@ public final class Bridge: @unchecked Sendable {
     /// Makes a change, then sends the lights and the status that it changed.
     private func update(_ change: (Bridge) -> Void) {
         lock.lock()
+        defer { lock.unlock() }
+        guard !stopped else { return }
         change(self)
         var tuning = configuration.tuning
         if configuration.followLive, let liveKey {
@@ -189,10 +200,10 @@ public final class Bridge: @unchecked Sendable {
         status.tuning = tuning
         status.octave = engine.octave
         status.colors = Dictionary(uniqueKeysWithValues: Pad.all.map { ($0, engine.color(of: $0)) })
-        let changed = status != last
+        guard status != last else { return }
         last = status
-        lock.unlock()
-        if changed { onStatus(status) }
+        // Queued with the lock held, so statuses line up in the order of the changes.
+        statusQueue.async { [onStatus] in onStatus(status) }
     }
 
     // The rest is called with the lock held.

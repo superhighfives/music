@@ -61,7 +61,7 @@ final class BridgeTests: XCTestCase {
         let statuses = Log<Status>()
         var configuration = Configuration()
         configuration.destination = "Test Session"
-        bridge = try Bridge(configuration: configuration, onStatus: statuses.add)
+        bridge = try Bridge(configuration: configuration, onStatus: { statuses.add($0) })
 
         wait("finds Move") { statuses.all.last?.moveConnected == true }
         XCTAssertEqual(statuses.all.last?.destinations.contains("Test Session"), true)
@@ -91,6 +91,12 @@ final class BridgeTests: XCTestCase {
         bridge?.stop()
         wait("ends the held note") { network.all.last == Message(0x80, 57, 0) }
         wait("turns the lights off") { lights.all.contains(Message(0x90, 73, 0)) }
+
+        // A pad pressed as the app quits stays silent.
+        network.clear()
+        send([Message(0x90, 70, 100)], from: move)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        XCTAssertEqual(network.all, [])
     }
 
     func testSwitchesToItsOwnPortWithoutLeavingANoteOn() throws {
@@ -100,7 +106,7 @@ final class BridgeTests: XCTestCase {
         let statuses = Log<Status>()
         var configuration = Configuration()
         configuration.destination = "Test Session"
-        bridge = try Bridge(configuration: configuration, onStatus: statuses.add)
+        bridge = try Bridge(configuration: configuration, onStatus: { statuses.add($0) })
         wait("finds Move") { statuses.all.last?.moveConnected == true }
         send([Message(0x90, 68, 100)], from: move)
         wait("sends the note") { network.all == [Message(0x90, 57, 100)] }
