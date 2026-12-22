@@ -1,10 +1,10 @@
-name: Release Padlight
+name: Release Indigo
 
-# Builds, signs and notarizes Padlight's .dmg on `music-mac`, the runner for this repo on n1, the self-hosted
+# Builds, signs and notarizes Indigo's .dmg on `music-mac`, the runner for this repo on n1, the self-hosted
 # MacStadium Mac that superhighfives/neon sets up. The .dmg is kept as an artifact. Nothing is tagged or published.
 #
 # The repo is public and this job holds a signing certificate, so it only runs by hand, from main. Pull requests
-# are tested on GitHub's own Macs, in padlight.yml. Other repos share n1, so the job takes its lock first.
+# are tested on GitHub's own Macs, in indigo.yml. Other repos share n1, so the job takes its lock first.
 #
 # Secrets:
 #   DEVELOPER_ID_CERTIFICATE_BASE64    the "Developer ID Application" certificate and key, as a .p12 in base64
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: padlight-release
+  group: indigo-release
   cancel-in-progress: false
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 360
     defaults:
       run:
-        working-directory: tools/apps/padlight
+        working-directory: tools/apps/indigo
     steps:
       - uses: actions/checkout@v6
         with:
@@ -55,12 +55,12 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: ASC_KEY_PATH="$RUNNER_TEMP/padlight-signing/asc.p8" ./release.sh
+        run: ASC_KEY_PATH="$RUNNER_TEMP/indigo-signing/asc.p8" ./release.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: padlight-release
-          path: tools/apps/padlight/release/*.dmg
+          name: indigo-release
+          path: tools/apps/indigo/release/*.dmg
           if-no-files-found: error
 
       # n1 isn't wiped between jobs, so nothing secret may stay on it.
