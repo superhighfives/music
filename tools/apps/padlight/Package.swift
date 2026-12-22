@@ -7,7 +7,7 @@ let package = Package(
     targets: [
         // Notes, scales, pads and lights. No Apple frameworks beyond Foundation.
         .target(name: "PadlightCore"),
-        // Core MIDI: Move, Live and the Live Key device.
+        // Move, Live, the Padlight device and the other Mac.
         .target(name: "PadlightMIDI", dependencies: ["PadlightCore"]),
         .target(name: "PadlightUI", dependencies: ["PadlightCore", "PadlightMIDI"]),
         .executableTarget(name: "Padlight", dependencies: ["PadlightUI"]),

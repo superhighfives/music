@@ -274,7 +274,7 @@ public final class Bridge: @unchecked Sendable {
             tuning.scaleID = Scale.closest(to: liveKey.intervals).scale.id
         }
         engine.tuning = tuning
-        if configuration.lights { sendLights() }
+        if configuration.lights, configuration.role.hasMove { sendLights() }
 
         var status = Status()
         status.moveConnected = move != nil
