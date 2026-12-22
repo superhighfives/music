@@ -4,6 +4,7 @@ import { $authStore } from '@clerk/astro/client'
 import { AccountSync } from '../../account/account-sync'
 import { accountIO } from '../../islands/sync'
 import { createMove, type MoveEvent } from '../lib/move'
+import { createMidiOut } from '../lib/midi-out'
 import { createPiano } from '../lib/piano'
 import { mergeSheets, parseSheets } from '../lib/sheets'
 import { parseSheet } from '../lib/songs'
@@ -16,10 +17,13 @@ import { SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, Sheet, withFades, type MoveV
  */
 export const piano = createPiano()
 export const move = createMove()
+/** Where notes go in place of the piano, once a port is chosen and connected. */
+export const midiOut = createMidiOut()
 
 const SAVED_SONGS = 'movechords:songs'
 const SIDEBAR_KEY = 'movechords:sidebar'
 const MOVE_LIGHTS_KEY = 'movechords:lights'
+const MIDI_OUTPUT_KEY = 'movechords:midi-output'
 
 /** Pasted songs kept in this browser. Bad JSON in storage reads as no songs. */
 function readSheets(): ReadonlyArray<Sheet> {
@@ -41,6 +45,8 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
     // The page is running: start loading the piano's samples, so the first chord plays without a wait.
     piano.load()
     const saved = Number(localStorage.getItem(SIDEBAR_KEY))
+    const midiOutput = localStorage.getItem(MIDI_OUTPUT_KEY)
+    midiOut.choose(midiOutput)
     const hash = /^#import=(.*)$/s.exec(location.hash)?.[1]
     let imported: Sheet | null = null
     if (hash !== undefined) {
@@ -52,6 +58,7 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
       sheets: readSheets(),
       sidebar: saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX ? saved : SIDEBAR_DEFAULT,
       moveLights: localStorage.getItem(MOVE_LIGHTS_KEY) === 'on',
+      midiOutput,
       imported,
     })
   }),
@@ -60,20 +67,50 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
 export const PlayNotes = Command.make(
   'PlayNotes',
   { args: { notes: Schema.Array(Schema.Number), strum: Schema.Boolean } },
-  ({ notes, strum }) => noop(() => piano.play(notes, strum)),
+  ({ notes, strum }) => noop(() => {
+    if (!midiOut.ready()) return piano.play(notes, strum)
+    // As the piano's play: each note for a fixed time, spread out when strummed.
+    ;[...notes].sort((a, b) => a - b).forEach((midi, i) => {
+      const at = strum ? i * 35 : 0
+      setTimeout(() => midiOut.noteOn(`play-${midi}`, midi, 0.65), at)
+      setTimeout(() => midiOut.noteOff(`play-${midi}`), at + 1400)
+    })
+  }),
 )
 
 export const StartNote = Command.make(
   'StartNote',
   { args: { id: Schema.String, midi: Schema.Number, velocity: Schema.Number } },
-  ({ id, midi, velocity }) => noop(() => piano.noteOn(id, midi, velocity)),
+  ({ id, midi, velocity }) => noop(() => (midiOut.ready() ? midiOut : piano).noteOn(id, midi, velocity)),
 )
 
-export const StopNote = Command.make('StopNote', { args: { id: Schema.String } }, ({ id }) => noop(() => piano.noteOff(id)))
+export const StopNote = Command.make('StopNote', { args: { id: Schema.String } }, ({ id }) =>
+  // Both, because the output can change while a pad is held.
+  noop(() => {
+    piano.noteOff(id)
+    midiOut.noteOff(id)
+  }),
+)
 
-export const SetSustain = Command.make('SetSustain', { args: { on: Schema.Boolean } }, ({ on }) => noop(() => piano.setSustain(on)))
+export const SetSustain = Command.make('SetSustain', { args: { on: Schema.Boolean } }, ({ on }) =>
+  noop(() => {
+    piano.setSustain(on)
+    midiOut.setSustain(on)
+  }),
+)
 
 export const ConnectMove = Command.make('ConnectMove', {}, () => noop(() => void move.connect()))
+
+/** Run once Move's connection shows that MIDI is allowed, so the page never asks for it twice. */
+export const OpenMidiOut = Command.make('OpenMidiOut', {}, () => noop(() => void midiOut.open()))
+
+export const ChooseMidiOutput = Command.make('ChooseMidiOutput', { args: { name: Schema.NullOr(Schema.String) } }, ({ name }) =>
+  noop(() => {
+    midiOut.choose(name)
+    if (name === null) localStorage.removeItem(MIDI_OUTPUT_KEY)
+    else localStorage.setItem(MIDI_OUTPUT_KEY, name)
+  }),
+)
 
 /**
  * Who is signed in, from Clerk's store, now and on every change. Nothing until Clerk has loaded, so the
@@ -141,6 +178,20 @@ export const moveMessages = Stream.callback<ChordsMessage>(
       (unlisten) => Effect.sync(unlisten),
     )
     yield* Effect.sync(() => move.connectIfAllowed())
+  }),
+)
+
+/** The MIDI outputs as they come and go. Lets go of every note when the page closes, so none is left stuck. */
+export const midiOutputMessages = Stream.callback<ChordsMessage>(
+  Effect.fnUntraced(function* (queue) {
+    const off = () => midiOut.release()
+    yield* Effect.acquireRelease(
+      Effect.sync(() => {
+        window.addEventListener('pagehide', off)
+        return midiOut.listen((names) => Queue.offerUnsafe(queue, ChordsMessage.ChangedMidiOutputs({ names })))
+      }),
+      (unlisten) => Effect.sync(() => (window.removeEventListener('pagehide', off), off(), unlisten())),
+    )
   }),
 )
 
