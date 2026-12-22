@@ -11,7 +11,7 @@ import { derive, moveView, parseSearch, type ChordsModel } from './state'
 const start = (query = '') =>
   send(
     initialModel({ initialSearch: parseSearch(new URLSearchParams(query)), userId: null }),
-    ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, midiOutput: null, imported: null }),
+    ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, midiOutput: null, followLive: false, imported: null }),
   ).model
 
 /** Sends messages in turn, keeping every Command each one ran. */
@@ -58,11 +58,28 @@ describe('Chords on Move', () => {
 
   it('opens the MIDI outputs once Move shows MIDI is allowed, and keeps the chosen one while it is away', () => {
     const { model, names } = send(start(), ChordsMessage.ChangedMoveStatus({ status: 'connected' }))
-    expect(names).toEqual(['OpenMidiOut'])
+    expect(names).toEqual(['OpenMidi'])
     const picked = send(model, ChordsMessage.ChangedMidiOutputs({ names: ['IAC'] }), ChordsMessage.PickedMidiOutput({ name: 'IAC' }))
     expect(picked.ran).toEqual([{ name: 'ChooseMidiOutput', args: { name: 'IAC' } }])
     const away = send(picked.model, ChordsMessage.ChangedMidiOutputs({ names: [] })).model
     expect(away.midiOutput).toBe('IAC')
+  })
+
+  it("follows Live's key and scale, but not in a lesson, which has its own", () => {
+    const minor = [0, 2, 3, 5, 7, 8, 10]
+    // The key can arrive before the switch goes on.
+    const model = send(connected(start('key=0&root=7')), ChordsMessage.ChangedLiveKey({ root: 2, intervals: minor })).model
+    expect(model.search).toMatchObject({ key: 0, scale: 'major', root: 7 })
+    const on = send(model, ChordsMessage.ToggledFollowLive())
+    expect(on.model.search).toMatchObject({ key: 2, scale: 'minor', root: 2 })
+    expect(on.ran).toContainEqual({ name: 'StoreFollowLive', args: { on: true } })
+    // A new scale on the same root keeps the chord.
+    const chord = send(on.model, ChordsMessage.PickedView({ patch: { root: 9 } }), ChordsMessage.ChangedLiveKey({ root: 2, intervals: [0, 2, 3, 5, 7, 9, 10] })).model
+    expect(chord.search).toMatchObject({ key: 2, scale: 'dorian', root: 9 })
+    const tutorial = TUTORIALS[0]
+    const lesson = send(chord, ChordsMessage.ClickedTutorial({ id: tutorial.id, step: 0 })).model
+    expect(lesson.search).toMatchObject({ key: tutorial.key, scale: tutorial.scale })
+    expect(send(lesson, ChordsMessage.ClickedExitTutorial()).model.search).toMatchObject({ key: 2, scale: 'dorian' })
   })
 
   it('moves a song on chord by chord, and the arrows step through it', () => {
@@ -124,7 +141,7 @@ describe('Chords on Move', () => {
     expect(off.ran).toContainEqual({ name: 'StoreMoveLights', args: { on: false } })
     const fresh = initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null })
     expect(fresh.moveLights).toBe(false)
-    const reopened = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: false, midiOutput: null, imported: null })).model
+    const reopened = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: false, midiOutput: null, followLive: false, imported: null })).model
     expect(reopened.moveLights).toBe(false)
   })
 })
@@ -187,14 +204,14 @@ describe('Chords URL and account', () => {
     const early = send(fresh, ChordsMessage.ChangedUser({ userId: 'u1' }))
     expect(early.names).not.toContain('JoinAccount')
     const local = { id: 'my-0', title: 'Local', text: '[G]la' }
-    const loaded = send(early.model, ChordsMessage.CompletedReadStorage({ sheets: [local], sidebar: 392, moveLights: true, midiOutput: null, imported: null }))
+    const loaded = send(early.model, ChordsMessage.CompletedReadStorage({ sheets: [local], sidebar: 392, moveLights: true, midiOutput: null, followLive: false, imported: null }))
     expect(loaded.ran).toContainEqual({ name: 'JoinAccount', args: { userId: 'u1', local: [local] } })
   })
 
   it('opens a sheet the bookmarklet sent, once storage is read', () => {
     const imported = { id: 'my-9', title: 'Sent', text: '[C]la [G]la' }
     const fresh = initialModel({ initialSearch: parseSearch(new URLSearchParams()), userId: null })
-    const { model, names } = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, midiOutput: null, imported }))
+    const { model, names } = send(fresh, ChordsMessage.CompletedReadStorage({ sheets: [], sidebar: 392, moveLights: true, midiOutput: null, followLive: false, imported }))
     expect(model.sheets).toEqual([imported])
     expect(model.search.song).toBe('my-9')
     expect(names).toContain('StoreSheets')

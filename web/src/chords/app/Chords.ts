@@ -3,13 +3,14 @@ import { Html, HtmlSubscription } from '@effect/ui/html'
 import { Schema } from 'effect'
 import { BUTTON } from '../lib/move'
 import { mod } from '~music'
+import { matchScale } from '../lib/live-key'
 import { HIT_MS, eventAllowedPcs, judge, summarize } from '../lib/practice'
 import { tutorialById, type Tutorial } from '../lib/tutorials'
 import {
   ChooseMidiOutput,
   ConnectMove,
   JoinAccount,
-  OpenMidiOut,
+  OpenMidi,
   PlayNotes,
   ReadPracticeClock,
   ReadStorage,
@@ -21,11 +22,13 @@ import {
   StartNote,
   StopNote,
   StoreSheets,
+  StoreFollowLive,
   StoreMoveLights,
   StoreSidebar,
   WaitToRetry,
   signedInUser,
   every,
+  liveKeyMessages,
   midiOutputMessages,
   moveMessages,
   piano,
@@ -37,6 +40,7 @@ import {
   Search,
   clampSidebar,
   derive,
+  followsLive,
   initialPractice,
   practiceView,
   searchQuery,
@@ -64,12 +68,13 @@ type Commands = Array<
   | ReturnType<typeof StopNote.make>
   | ReturnType<typeof SetSustain.make>
   | ReturnType<typeof ConnectMove.make>
-  | ReturnType<typeof OpenMidiOut.make>
+  | ReturnType<typeof OpenMidi.make>
   | ReturnType<typeof ChooseMidiOutput.make>
   | ReturnType<typeof ReplaceUrl.make>
   | ReturnType<typeof StoreSheets.make>
   | ReturnType<typeof StoreSidebar.make>
   | ReturnType<typeof StoreMoveLights.make>
+  | ReturnType<typeof StoreFollowLive.make>
   | ReturnType<typeof ReadPracticeClock.make>
   | ReturnType<typeof ScheduleClicks.make>
   | ReturnType<typeof JoinAccount.make>
@@ -211,6 +216,7 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
     ClickedConnect: () => done(model, ConnectMove.make({})),
     ToggledSustain: () => done({ ...model, sustainLatched: !model.sustainLatched }),
     ToggledMoveLights: () => done({ ...model, moveLights: !model.moveLights }, StoreMoveLights.make({ on: !model.moveLights })),
+    ToggledFollowLive: () => done({ ...model, followLive: !model.followLive }, StoreFollowLive.make({ on: !model.followLive })),
     PickedMidiOutput: ({ name }) => done({ ...model, midiOutput: name }, ChooseMidiOutput.make({ name })),
     ClickedPlayChord: () => done(model, ...(d.voicing ? [PlayNotes.make({ notes: d.voicing.pads.map((p) => p.midi), strum: true })] : [])),
     ClickedPad: ({ midi }) => done(model, PlayNotes.make({ notes: [midi], strum: false })),
@@ -223,11 +229,11 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
       return done({ ...model, sidebarWidth: width }, StoreSidebar.make({ width }))
     },
     DoubleClickedSidebar: () => done({ ...model, sidebarWidth: SIDEBAR_DEFAULT }, StoreSidebar.make({ width: SIDEBAR_DEFAULT })),
-    CompletedReadStorage: ({ sheets, sidebar, moveLights, midiOutput, imported }) => {
+    CompletedReadStorage: ({ sheets, sidebar, moveLights, midiOutput, followLive, imported }) => {
       // The same text imported again keeps its first id.
       const existing = imported && sheets.find((s) => s.text === imported.text)
       const all = imported && !existing ? [...sheets, imported] : sheets
-      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, moveLights, midiOutput, storageReady: true }
+      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, moveLights, midiOutput, followLive, storageReady: true }
       const next = imported ? goToSong({ ...loaded, tab: 'songs' }, existing?.id ?? imported.id, 0) : loaded
       const { userId } = model.account
       return userId !== null && !joined(model) ? done(next, JoinAccount.make({ userId, local: all })) : done(next)
@@ -236,9 +242,13 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
     ChangedMoveStatus: ({ status }) =>
       // Reconnecting starts over: nothing is held on a fresh connection.
       status === 'connected' || status === 'not-found'
-        ? done({ ...model, moveStatus: status, held: [] }, OpenMidiOut.make({}))
+        ? done({ ...model, moveStatus: status, held: [] }, OpenMidi.make({}))
         : done({ ...model, moveStatus: status }),
     ChangedMidiOutputs: ({ names }) => done({ ...model, midiOutputs: names }),
+    ChangedLiveKey: ({ root, intervals }) => {
+      const { scale, exact } = matchScale(intervals)
+      return done({ ...model, liveKey: { key: root, scale: scale.id, exact } })
+    },
     PressedPad: ({ col, row, velocity, time }) => {
       const key = `${col}-${row}`
       const midi = d.grid[row][col].midi
@@ -339,6 +349,13 @@ function settle(before: ChordsModel, next: Next): Next {
       else if (d.tutorial) model = goTo(model, d.tutorial, d.stepIndex + 1)
     }
   }
+  // Live's key, whenever it changes and on coming back from a lesson, song or exercise. As in the Key picker, a
+  // new key shows its own chord.
+  if (followsLive(model) && model.liveKey) {
+    const { key, scale } = model.liveKey
+    if (model.search.key !== key) model = setSearch(model, { key, scale, root: key })
+    else if (model.search.scale !== scale) model = setSearch(model, { scale })
+  }
   const sustainBefore = before.sustainLatched || before.pedal
   const sustainNow = model.sustainLatched || model.pedal
   if (sustainNow !== sustainBefore) {
@@ -369,6 +386,8 @@ export const initialModel = (props: ChordsProps): ChordsModel => ({
   moveLights: false,
   midiOutput: null,
   midiOutputs: [],
+  followLive: false,
+  liveKey: null,
   moveStatus: 'idle',
   held: [],
   ringing: [],
@@ -395,6 +414,7 @@ export const Chords = Html.component({ name: 'Chords', props: ChordsProps, model
     return [
       Subscription.make('move', 'move', () => moveMessages),
       Subscription.make('midi-out', 'midi-out', () => midiOutputMessages),
+      Subscription.make('live-key', 'live-key', () => liveKeyMessages),
       d.cue && Subscription.make('cue', 'cue', () => every(150, ChordsMessage.TickedCue())),
       model.practice.running &&
         HtmlSubscription.onAnimationFrame(() => ChordsMessage.TickedPractice({ now: performance.now(), audioNow: piano.clock().now })),

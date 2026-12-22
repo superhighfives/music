@@ -168,6 +168,10 @@ export const ChordsModel = Schema.Struct({
   midiOutput: Schema.NullOr(Schema.String),
   /** The outputs to choose from. Empty until MIDI is allowed. */
   midiOutputs: Schema.Array(Schema.String),
+  /** The key and scale come from Live, through the Live Key device, except in a lesson, song or exercise. */
+  followLive: Schema.Boolean,
+  /** The last key Live sent, as the page's closest scale. `exact` is false when the page lacks Live's scale. */
+  liveKey: Schema.NullOr(Schema.Struct({ key: Schema.Number, scale: Schema.String, exact: Schema.Boolean })),
   moveStatus: MoveStatus,
   /** Pads held on Move, and pads let go of while sustain is on, as "col-row" keys. */
   held: Schema.Array(Schema.String),
@@ -185,6 +189,10 @@ export const ChordsModel = Schema.Struct({
   account: Account,
 })
 export type ChordsModel = typeof ChordsModel.Type
+
+/** Live sets the key and scale now, so the page's own pickers are off. */
+export const followsLive = ({ followLive, liveKey, search }: ChordsModel) =>
+  followLive && liveKey !== null && search.t === null && search.song === null && search.x === null
 
 export const SIDEBAR_DEFAULT = 392
 export const SIDEBAR_MIN = 320

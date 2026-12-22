@@ -22,7 +22,7 @@ import { Music } from 'lucide'
 import { SITE_LINKS } from '../../site-links'
 import { CenterInBox, SetBookmarklet, ShowOnMove } from './effects'
 import { ChordsMessage, type SearchPatch } from './messages'
-import { EXERCISES, SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, TABS, moveView, type ChordsModel, type Derived, type Tab } from './state'
+import { EXERCISES, SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, TABS, followsLive, moveView, type ChordsModel, type Derived, type Tab } from './state'
 
 type H = Html.H<ChordsMessage>
 type Match = Derived['match']
@@ -78,18 +78,20 @@ const Field = (h: H, label: string, o: { inline?: boolean; className?: string } 
   ).children(label)
 
 const selectClass =
-  'min-h-9 rounded-md border border-neutral-800 bg-neutral-900 px-2 text-sm font-normal tracking-normal text-neutral-200 normal-case lg:min-h-8'
+  'min-h-9 rounded-md border border-neutral-800 bg-neutral-900 px-2 text-sm font-normal tracking-normal text-neutral-200 normal-case disabled:opacity-60 lg:min-h-8'
 
-const KeySelect = (h: H, value: number) =>
+const KeySelect = (h: H, value: number, disabled: boolean) =>
   h.select
+    .disabled(disabled)
     .attr('aria-label', 'Key')
     .class(selectClass)
     .value(String(value))
     .on('change', ({ value: v }) => pick({ key: Number(v), root: Number(v) }))
     .children(NOTE_NAMES.map((name, i) => h.option.key(name).attr('value', String(i)).children(name)))
 
-const ScaleSelect = (h: H, value: string) =>
+const ScaleSelect = (h: H, value: string, disabled: boolean) =>
   h.select
+    .disabled(disabled)
     .attr('aria-label', 'Scale')
     .class(selectClass)
     .value(value)
@@ -764,6 +766,27 @@ const LayoutControls = (h: H, d: Derived) => [
     ),
 ]
 
+/** Takes the key and scale from Live. Shown once MIDI is allowed, because the Live Key device sends them as MIDI. */
+function FollowLive(h: H, model: ChordsModel) {
+  const { followLive, liveKey, moveStatus } = model
+  if (moveStatus !== 'connected' && moveStatus !== 'not-found') return null
+  const status = !followLive
+    ? null
+    : liveKey === null
+      ? 'Waiting for the Live Key device in Live.'
+      : liveKey.exact
+        ? 'Key and scale from Live.'
+        : "Key from Live, with the closest scale to Live's."
+  return h.div.class('flex items-center gap-2').children(
+    Chip(h, {
+      active: followLive,
+      title: 'Take the key and scale from Live, through the Live Key device.',
+      onClick: ChordsMessage.ToggledFollowLive(),
+    }).children('Follow Live'),
+    status && h.p.attr('aria-live', 'polite').class('text-xs text-neutral-500').children(status),
+  )
+}
+
 /** Where the notes go: the page's piano, or a MIDI output such as Live. Shown once there is an output to choose. */
 function SoundSelect(h: H, model: ChordsModel) {
   const { midiOutput, midiOutputs } = model
@@ -796,6 +819,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
   const tab = d.connected ? model.tab : 'play'
   const tabs = d.connected ? Segmented(h, TABS, model.tab, (t) => ChordsMessage.SelectedTab({ tab: t })) : OfflineBar(h, model.moveStatus)
   const showAll = search.all
+  const following = followsLive(model)
 
   return h.main
     .class('flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row')
@@ -806,7 +830,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
         .class('flex shrink-0 flex-col gap-3 px-4 pt-4 lg:w-[var(--sidebar,392px)] lg:gap-4 lg:overflow-y-auto lg:px-6 lg:py-5')
         .children(
           // Phone: key and scale sit at the top to save height.
-          h.div.class('flex gap-2 lg:hidden').children(KeySelect(h, search.key), ScaleSelect(h, d.scale.id)),
+          h.div.class('flex gap-2 lg:hidden').children(KeySelect(h, search.key, following), ScaleSelect(h, d.scale.id, following)),
           // Phone: the layout stays at the top. The pickers are in tabs below the pads.
           h.div.class('flex flex-col gap-3 lg:hidden').children(LayoutControls(h, d)),
           h.div.class('hidden flex-col gap-4 lg:flex').children(
@@ -814,9 +838,10 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
             tab === 'play'
               ? [
                   h.div.class('grid grid-cols-3 gap-2').children(
-                    Field(h, 'Key').children(KeySelect(h, search.key)),
-                    Field(h, 'Scale', { className: 'col-span-2' }).children(ScaleSelect(h, d.scale.id)),
+                    Field(h, 'Key').children(KeySelect(h, search.key, following)),
+                    Field(h, 'Scale', { className: 'col-span-2' }).children(ScaleSelect(h, d.scale.id, following)),
                   ),
+                  FollowLive(h, model),
                   ...LayoutControls(h, d),
                   TabPanel(h, model, d, tab),
                 ]

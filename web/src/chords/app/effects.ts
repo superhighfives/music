@@ -4,6 +4,7 @@ import { $authStore } from '@clerk/astro/client'
 import { AccountSync } from '../../account/account-sync'
 import { accountIO } from '../../islands/sync'
 import { createMove, type MoveEvent } from '../lib/move'
+import { createLiveKey } from '../lib/live-key'
 import { createMidiOut } from '../lib/midi-out'
 import { createPiano } from '../lib/piano'
 import { mergeSheets, parseSheets } from '../lib/sheets'
@@ -19,10 +20,12 @@ export const piano = createPiano()
 export const move = createMove()
 /** Where notes go in place of the piano, once a port is chosen and connected. */
 export const midiOut = createMidiOut()
+export const liveKey = createLiveKey()
 
 const SAVED_SONGS = 'movechords:songs'
 const SIDEBAR_KEY = 'movechords:sidebar'
 const MOVE_LIGHTS_KEY = 'movechords:lights'
+const FOLLOW_LIVE_KEY = 'movechords:follow-live'
 const MIDI_OUTPUT_KEY = 'movechords:midi-output'
 
 /** Pasted songs kept in this browser. Bad JSON in storage reads as no songs. */
@@ -59,6 +62,7 @@ export const ReadStorage = Command.make('ReadStorage', {}, () =>
       sidebar: saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX ? saved : SIDEBAR_DEFAULT,
       moveLights: localStorage.getItem(MOVE_LIGHTS_KEY) === 'on',
       midiOutput,
+      followLive: localStorage.getItem(FOLLOW_LIVE_KEY) === 'on',
       imported,
     })
   }),
@@ -107,7 +111,12 @@ export const SetSustain = Command.make('SetSustain', { args: { on: Schema.Boolea
 export const ConnectMove = Command.make('ConnectMove', {}, () => noop(() => void move.connect()))
 
 /** Run once Move's connection shows that MIDI is allowed, so the page never asks for it twice. */
-export const OpenMidiOut = Command.make('OpenMidiOut', {}, () => noop(() => void midiOut.open()))
+export const OpenMidi = Command.make('OpenMidi', {}, () =>
+  noop(() => {
+    void midiOut.open()
+    void liveKey.open()
+  }),
+)
 
 export const ChooseMidiOutput = Command.make('ChooseMidiOutput', { args: { name: Schema.NullOr(Schema.String) } }, ({ name }) =>
   noop(() => {
@@ -145,6 +154,10 @@ export const StoreSheets = Command.make('StoreSheets', { args: { sheets: Schema.
 
 export const StoreMoveLights = Command.make('StoreMoveLights', { args: { on: Schema.Boolean } }, ({ on }) =>
   noop(() => localStorage.setItem(MOVE_LIGHTS_KEY, on ? 'on' : 'off')),
+)
+
+export const StoreFollowLive = Command.make('StoreFollowLive', { args: { on: Schema.Boolean } }, ({ on }) =>
+  noop(() => localStorage.setItem(FOLLOW_LIVE_KEY, on ? 'on' : 'off')),
 )
 
 export const StoreSidebar = Command.make('StoreSidebar', { args: { width: Schema.Number } }, ({ width }) =>
@@ -196,6 +209,16 @@ export const midiOutputMessages = Stream.callback<ChordsMessage>(
         return midiOut.listen((names) => Queue.offerUnsafe(queue, ChordsMessage.ChangedMidiOutputs({ names })))
       }),
       (unlisten) => Effect.sync(() => (window.removeEventListener('pagehide', off), off(), unlisten())),
+    )
+  }),
+)
+
+/** The key set in Live, from the Live Key device, each time it changes. */
+export const liveKeyMessages = Stream.callback<ChordsMessage>(
+  Effect.fnUntraced(function* (queue) {
+    yield* Effect.acquireRelease(
+      Effect.sync(() => liveKey.listen((key) => Queue.offerUnsafe(queue, ChordsMessage.ChangedLiveKey(key)))),
+      (unlisten) => Effect.sync(unlisten),
     )
   }),
 )
