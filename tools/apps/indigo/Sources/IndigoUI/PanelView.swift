@@ -48,6 +48,7 @@ public struct PanelView: View {
             }
         }
         .toggleStyle(.checkbox)
+        .tint(Color(red: 0.39, green: 0.4, blue: 0.95))
         .padding(16)
         .frame(width: 320)
     }
