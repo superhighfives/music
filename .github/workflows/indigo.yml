@@ -1,0 +1,44 @@
+name: Indigo
+
+# Tests and builds the menu bar app. The app is signed ad hoc, so releases are still made by hand with release.sh.
+on:
+  pull_request:
+    paths: ["tools/apps/indigo/**", "tools/max/**", "tools/music/**", ".github/workflows/indigo.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/apps/indigo/**", "tools/max/**", "tools/music/**", ".github/workflows/indigo.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indigo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tools/apps/indigo
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/scales.mjs --check
+      - run: node ../../max/indigo/test.mjs
+      - run: mkdir -p "$RUNNER_TEMP/panel" && swift test
+        env:
+          INDIGO_SNAPSHOTS: ${{ runner.temp }}/panel
+      - run: ARCHS="arm64 x86_64" ./build.sh
+      # A .app is a folder with links and permissions, so it goes in a zip that keeps them.
+      - run: ditto -c -k --keepParent build/Indigo.app build/Indigo.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indigo
+          path: |
+            tools/apps/indigo/build/Indigo.zip
+            ${{ runner.temp }}/panel/*.png

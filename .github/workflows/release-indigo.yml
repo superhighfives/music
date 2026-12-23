@@ -1,0 +1,99 @@
+# Written by `./neon add` in superhighfives/neon. Builds a release on n1, the
+# Mac that neon sets up, and publishes it as a GitHub release.
+#
+# tools/apps/indigo/release.sh builds, then calls `neon-sign sign <app>` and
+# `neon-sign notarize <file>`. n1 holds the certificate and the App Store
+# Connect key where jobs can't read them, and signs only for main: the token
+# from GitHub (id-token: write) tells it which repo, branch and event this is.
+# Other repos share n1, so the job takes its lock first.
+#
+# The script leaves in tools/apps/indigo/release/:
+#   the files to publish, such as a .dmg
+#   tag        the release's tag, such as indigo-1.0.0
+#   notes.md   the release's notes (optional)
+#
+# With `notarize` off, the script gets NOTARIZE=0: it signs only, for a test,
+# and nothing is published. The job on n1 can't write to the repo; a job on
+# GitHub's own runner publishes what it made.
+name: Release Indigo
+
+on:
+  workflow_dispatch:
+    inputs:
+      notarize:
+        description: Notarize and publish (off signs only, for a test)
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release-indigo
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: n1
+    permissions:
+      contents: read
+      id-token: write
+    # Up to 300 minutes for the lock (a London build takes up to 240), then the build and Apple's notary service.
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Take n1's lock
+        timeout-minutes: 300
+        run: neon-lock take
+
+      - name: Build and sign
+        run: ./tools/apps/indigo/release.sh
+        env:
+          NOTARIZE: ${{ inputs.notarize && '1' || '0' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indigo
+          path: tools/apps/indigo/release/
+          if-no-files-found: error
+
+      - name: Release n1's lock
+        if: always()
+        run: neon-lock release
+
+  publish:
+    needs: release
+    if: inputs.notarize
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: indigo
+          path: release
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(cat release/tag 2>/dev/null || true)
+          [[ "$tag" =~ ^indigo-[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error title=No tag::tools/apps/indigo/release.sh must write release/tag, such as indigo-1.0.0, not '$tag'."
+            exit 1
+          }
+          # A version that wasn't bumped mustn't replace what's published.
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error title=Already released::$tag is already a release. Bump the version."
+            exit 1
+          fi
+          notes=(--generate-notes)
+          [ ! -f release/notes.md ] || notes=(--notes-file release/notes.md)
+          rm -f release/tag
+          files=()
+          for f in release/*; do [ "$f" = release/notes.md ] || files+=("$f"); done
+          gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Indigo ${tag#indigo-}" "${notes[@]}"
