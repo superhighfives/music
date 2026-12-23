@@ -1,4 +1,4 @@
-- The panel now stays under the menu bar when it gets shorter, such as when you switch from Both to Live.
+- A pad you let go of now fades back, like on the Chords page.
 
 A menu bar app that plays Live from Ableton Move, with the pads lit in Live's key. Move can be plugged into another Mac than the one Live runs on, such as a Mac mini in the next room: run Indigo on both, and they find each other.
 
