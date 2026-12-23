@@ -1,6 +1,9 @@
+- Indigo now hears the key from the Live device. In 0.1.0 it ignored every key the device sent.
+- The key's root and the panel's controls are now indigo, not cyan.
+
 A menu bar app that plays Live from Ableton Move, with the pads lit in Live's key. Move can be plugged into another Mac than the one Live runs on, such as a Mac mini in the next room: run Indigo on both, and they find each other.
 
-- The key's root is cyan and the scale is dim. A pad you hold is green in the scale and red outside it
+- The key's root is indigo and the scale is dim. A pad you hold is green in the scale and red outside it
 - Shift sustains while you hold it, and the left and right arrows change octave
 - It follows Live's key and scale through the Indigo device, or you set them yourself
 

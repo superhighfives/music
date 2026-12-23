@@ -21,7 +21,7 @@ export const BUTTON = { left: 62, right: 63, play: 85, record: 86, loop: 58, shi
  * (MIDI Remote Scripts/Move/colors.pyc, COLOR_TABLE: #061902 and #210806). They were picked on one Move
  * in December 2026: entries listed at 30% looked about 75% bright, so the darkest look close to off.
  */
-export const COLOR = { off: 0, cyan: 15, white: 120, dim: 124, green: 126, red: 127, greenDim: 86, redDim: 66 } as const
+export const COLOR = { off: 0, cyan: 15, indigo: 34, white: 120, dim: 124, green: 126, red: 127, greenDim: 86, redDim: 66 } as const
 
 /** White-only button LEDs (arrows, Loop, Copy) use the value as brightness. 2 looked dim in one photo. */
 export const BUTTON_DIM = 2

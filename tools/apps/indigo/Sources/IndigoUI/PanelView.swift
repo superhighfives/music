@@ -48,7 +48,7 @@ public struct PanelView: View {
             }
         }
         .toggleStyle(.checkbox)
-        .tint(Color(red: 0.39, green: 0.4, blue: 0.95))
+        .tint(.accent)
         .padding(16)
         .frame(width: 320)
     }
@@ -185,7 +185,7 @@ extension PadColor {
         switch self {
         case .off: return Color(white: 0.15)
         case .dim: return Color(white: 0.34)
-        case .cyan: return Color(red: 0.2, green: 0.87, blue: 0.9)
+        case .indigo: return .accent
         case .green: return Color(red: 0.25, green: 0.85, blue: 0.4)
         case .greenDim: return Color(red: 0.12, green: 0.4, blue: 0.2)
         case .red: return Color(red: 0.95, green: 0.3, blue: 0.3)
@@ -196,8 +196,13 @@ extension PadColor {
     var text: Color {
         switch self {
         case .off: return Color(white: 0.5)
-        case .dim, .greenDim, .red, .redDim: return .white
-        case .cyan, .green: return .black
+        case .dim, .indigo, .greenDim, .red, .redDim: return .white
+        case .green: return .black
         }
     }
+}
+
+extension Color {
+    /// Indigo's own color, for the controls and the key's root. Move shows its nearest as PadColor.indigo.
+    static let accent = Color(red: 0.39, green: 0.4, blue: 0.95)
 }

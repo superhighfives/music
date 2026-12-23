@@ -18,7 +18,7 @@ Close the Chords page, or turn off its **Pad lights**, while Indigo runs. Both w
 
 ## Use it
 
-- **Lights:** the key's root is cyan and the scale is dim. A pad you hold is green in the scale and red outside it.
+- **Lights:** the key's root is indigo and the scale is dim. A pad you hold is green in the scale and red outside it.
 - **Shift** on Move sustains while you hold it, and the **left and right arrows** change octave.
 - **Follow Live's key** takes the key and scale from Live. Turn it off to set them yourself. Without the exact scale, Indigo uses the closest one and says so.
 - When Move or the other Mac goes away, Indigo ends every note, and carries on when it comes back.

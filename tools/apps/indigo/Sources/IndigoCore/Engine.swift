@@ -1,7 +1,7 @@
 /// Colors in Move's palette, from web/src/chords/lib/move.ts. They were measured on one Move.
 public enum PadColor: UInt8, Sendable {
     case off = 0
-    case cyan = 15
+    case indigo = 34
     case redDim = 66
     case greenDim = 86
     case dim = 124
@@ -86,14 +86,14 @@ public struct Engine: Sendable {
         return out
     }
 
-    /// The key's root is cyan and the scale is dim. A held pad is green in the scale and red outside it, and other
+    /// The key's root is indigo and the scale is dim. A held pad is green in the scale and red outside it, and other
     /// pads with the same note are a darker green or red.
     public func color(of pad: Pad) -> PadColor {
         guard let note = tuning.note(for: pad, octave: octave) else { return .off }
         let right = tuning.contains(note: note)
         if held.contains(pad) { return right ? .green : .red }
         if sounding.values.contains(note) { return right ? .greenDim : .redDim }
-        if mod(note - tuning.key, 12) == 0 { return .cyan }
+        if mod(note - tuning.key, 12) == 0 { return .indigo }
         return right ? .dim : .off
     }
 

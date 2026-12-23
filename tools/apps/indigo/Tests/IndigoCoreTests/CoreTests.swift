@@ -76,7 +76,7 @@ final class CoreTests: XCTestCase {
     func testLights() {
         // C major from A: A is in the scale, A♯ isn't, and C is the root.
         var engine = Engine()
-        XCTAssertEqual([0, 1, 3].map { engine.color(of: pad($0, 0)) }, [.dim, .off, .cyan])
+        XCTAssertEqual([0, 1, 3].map { engine.color(of: pad($0, 0)) }, [.dim, .off, .indigo])
         _ = engine.receive(down(pad(5, 0)))
         _ = engine.receive(down(pad(1, 0)))
         XCTAssertEqual(engine.color(of: pad(5, 0)), .green)

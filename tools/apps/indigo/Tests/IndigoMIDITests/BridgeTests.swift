@@ -102,7 +102,7 @@ final class BridgeTests: XCTestCase {
         let live = try live()
         wait("finds Move") { statuses.all.last?.moveConnected == true }
         // Pad (3, 0) is C, the root.
-        wait("lights the pads") { lights.all.contains(Message(0x90, 71, PadColor.cyan.rawValue)) }
+        wait("lights the pads") { lights.all.contains(Message(0x90, 71, PadColor.indigo.rawValue)) }
 
         send([Message(0x90, 68, 100)], from: move)
         wait("plays the note") { live.all == [Message(0x90, 57, 100)] }
@@ -114,7 +114,7 @@ final class BridgeTests: XCTestCase {
         lights.clear()
         sendDMinor(to: 27431)
         wait("takes Live's key") { statuses.all.last?.tuning.key == 2 && statuses.all.last?.tuning.scaleID == "minor" }
-        wait("moves the lights") { lights.all.contains(Message(0x90, 73, PadColor.cyan.rawValue)) }
+        wait("moves the lights") { lights.all.contains(Message(0x90, 73, PadColor.indigo.rawValue)) }
         lights.clear()
         wait("keeps the lights on") { lights.all.count >= Pad.all.count }
 
@@ -149,7 +149,7 @@ final class BridgeTests: XCTestCase {
         let controller = try bridge(.controller, keyPort: 27433, direct: .hostPort(host: "127.0.0.1", port: port), statuses)
         wait("connects") { statuses.all.last?.linked == true && hostStatuses.all.last?.linked == true }
         wait("takes the key from the other Mac") { statuses.all.last?.tuning.scaleID == "minor" }
-        wait("lights the pads in it") { lights.all.contains(Message(0x90, 73, PadColor.cyan.rawValue)) }
+        wait("lights the pads in it") { lights.all.contains(Message(0x90, 73, PadColor.indigo.rawValue)) }
         XCTAssertEqual(hostStatuses.all.last?.moveConnected, false)
 
         // Pad (0, 0) is A, and Shift sustains.
