@@ -9,10 +9,13 @@ let package = Package(
         .target(name: "IndigoCore"),
         // Move, Live, the Indigo device and the other Mac.
         .target(name: "IndigoMIDI", dependencies: ["IndigoCore"]),
-        .target(name: "IndigoUI", dependencies: ["IndigoCore", "IndigoMIDI"]),
+        // New versions, from the repo's GitHub releases.
+        .target(name: "IndigoUpdate"),
+        .target(name: "IndigoUI", dependencies: ["IndigoCore", "IndigoMIDI", "IndigoUpdate"]),
         .executableTarget(name: "Indigo", dependencies: ["IndigoUI"]),
         .testTarget(name: "IndigoCoreTests", dependencies: ["IndigoCore"]),
         .testTarget(name: "IndigoMIDITests", dependencies: ["IndigoMIDI"]),
+        .testTarget(name: "IndigoUpdateTests", dependencies: ["IndigoUpdate"]),
         .testTarget(name: "IndigoUITests", dependencies: ["IndigoUI"]),
     ]
 )
