@@ -101,6 +101,7 @@ public final class Bridge: @unchecked Sendable {
         configuration: Configuration,
         keyPort: UInt16,
         direct: NWEndpoint?,
+        service: String = Link.appService,
         isMovePort: @escaping @Sendable (MIDIEndpointRef) -> Bool = { $0.isMoveLivePort },
         onStatus: @escaping @Sendable (Status) -> Void
     ) throws {
@@ -111,6 +112,7 @@ public final class Bridge: @unchecked Sendable {
         engine = Engine(tuning: configuration.tuning)
         link = Link(
             direct: direct,
+            service: service,
             onFrame: { [weak self] frame in self?.receive(frame) },
             onState: { [weak self] state in self?.linkChanged(state) }
         )

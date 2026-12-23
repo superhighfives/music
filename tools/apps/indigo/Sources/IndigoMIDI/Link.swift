@@ -28,7 +28,7 @@ final class Link: @unchecked Sendable {
         var port: UInt16?
     }
 
-    static let service = "_indigo._tcp"
+    static let appService = "_indigo._tcp"
     private static let aliveEvery = 1.0
     private static let goneAfter = 4.0
     private static let retryAfter = 1.0
@@ -42,6 +42,8 @@ final class Link: @unchecked Sendable {
     private let onState: @Sendable (State) -> Void
     /// Where to connect in tests, in place of a host found with Bonjour.
     private let direct: NWEndpoint?
+    /// The Bonjour service type. Tests use their own, so an Indigo app on the network doesn't join them.
+    private let service: String
 
     private var mode = Mode.off
     private var state = State() { didSet { if state != oldValue { onState(state) } } }
@@ -56,8 +58,14 @@ final class Link: @unchecked Sendable {
     /// Goes up when the mode changes, so work planned before is dropped.
     private var generation = 0
 
-    init(direct: NWEndpoint? = nil, onFrame: @escaping @Sendable (Frame) -> Void, onState: @escaping @Sendable (State) -> Void) {
+    init(
+        direct: NWEndpoint? = nil,
+        service: String = Link.appService,
+        onFrame: @escaping @Sendable (Frame) -> Void,
+        onState: @escaping @Sendable (State) -> Void
+    ) {
         self.direct = direct
+        self.service = service
         self.onFrame = onFrame
         self.onState = onState
     }
@@ -133,7 +141,7 @@ final class Link: @unchecked Sendable {
             return later { $0.listen() }
         }
         // No name means the Mac's own name.
-        listener.service = NWListener.Service(type: Link.service)
+        listener.service = NWListener.Service(type: service)
         listener.stateUpdateHandler = { [weak self, weak listener] new in
             guard let self, let listener, self.listener === listener else { return }
             switch new {
@@ -160,7 +168,7 @@ final class Link: @unchecked Sendable {
     // MARK: Controller
 
     private func browse() {
-        let browser = NWBrowser(for: .bonjour(type: Link.service, domain: nil), using: parameters)
+        let browser = NWBrowser(for: .bonjour(type: service, domain: nil), using: parameters)
         browser.stateUpdateHandler = { [weak self, weak browser] new in
             guard let self, let browser, self.browser === browser else { return }
             switch new {

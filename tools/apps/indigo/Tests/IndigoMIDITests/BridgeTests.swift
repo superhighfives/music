@@ -8,6 +8,8 @@ import XCTest
 final class BridgeTests: XCTestCase {
     /// The virtual Move's name. It isn't a real Move's, so the tests also pass with a Move plugged in.
     private static let moveName = "Indigo tests Move"
+    /// Not the app's, so an Indigo app on the network doesn't join the tests' hosts.
+    private static let service = "_indigo-tests._tcp"
     private var client = MIDIClientRef()
     private var bridges: [Bridge] = []
 
@@ -91,7 +93,7 @@ final class BridgeTests: XCTestCase {
     private func bridge(_ role: Role, keyPort: UInt16, direct: NWEndpoint? = nil, _ statuses: Log<Status>) throws -> Bridge {
         var configuration = Configuration()
         configuration.role = role
-        let bridge = try Bridge(configuration: configuration, keyPort: keyPort, direct: direct, isMovePort: { $0.displayName == BridgeTests.moveName }) {
+        let bridge = try Bridge(configuration: configuration, keyPort: keyPort, direct: direct, service: BridgeTests.service, isMovePort: { $0.displayName == BridgeTests.moveName }) {
             statuses.add($0)
         }
         bridges.append(bridge)
@@ -201,8 +203,8 @@ final class BridgeTests: XCTestCase {
         let host = Log<Link.State>()
         let controller = Log<Link.State>()
         let frames = Log<Frame>()
-        let a = Link(onFrame: { frames.add($0) }, onState: { host.add($0) })
-        let b = Link(onFrame: { _ in }, onState: { controller.add($0) })
+        let a = Link(service: BridgeTests.service, onFrame: { frames.add($0) }, onState: { host.add($0) })
+        let b = Link(service: BridgeTests.service, onFrame: { _ in }, onState: { controller.add($0) })
         defer { a.stop(); b.stop() }
         a.set(.host)
         b.set(.controller(host: nil))
