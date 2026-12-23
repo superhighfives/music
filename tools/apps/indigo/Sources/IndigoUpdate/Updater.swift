@@ -79,7 +79,10 @@ public final class Updater: ObservableObject {
             defer { try? FileManager.default.removeItem(at: dmg) }
             try await Task.detached { [app] in
                 try Installer.install(dmg, version: release.version, over: app)
-                try Installer.reopen(app)
+                do { try Installer.reopen(app) } catch {
+                    // The new version is in place, so this isn't a failed update.
+                    throw UpdateError("Indigo \(release.version) is installed. Quit Indigo and open it again to use it.")
+                }
             }.value
             NSApp.terminate(nil)
         } catch {
