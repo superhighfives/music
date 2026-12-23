@@ -18,8 +18,12 @@ public struct LiveKey: Equatable, Sendable {
 
     /// Reads the device's OSC message: "/indigo/key", the type tags ",ii", then two big-endian numbers.
     public init?(osc data: Data) {
-        // Each text ends in a zero and fills up to a multiple of four bytes.
-        let start = Array("/indigo/key\0\0\0,ii\0".utf8)
+        // Each text ends in a zero and fills up to a multiple of four bytes, so the zeros depend on its length.
+        func text(_ string: String) -> [UInt8] {
+            let bytes = Array(string.utf8) + [0]
+            return bytes + Array(repeating: 0, count: (4 - bytes.count % 4) % 4)
+        }
+        let start = text("/indigo/key") + text(",ii")
         let bytes = Array(data)
         guard bytes.count == start.count + 8, bytes.starts(with: start) else { return nil }
         func number(at i: Int) -> Int { Int(Int32(bitPattern: bytes[i..<i + 4].reduce(0) { $0 << 8 | UInt32($1) })) }

@@ -70,7 +70,7 @@ final class BridgeTests: XCTestCase {
 
     /// The Indigo device in Live, setting D minor.
     private func sendDMinor(to port: UInt16) {
-        var data = Data("/indigo/key\0\0\0,ii\0".utf8)
+        var data = Data("/indigo/key\0,ii\0".utf8)
         data.append(contentsOf: [0, 0, 0, 2, 0, 0, 0b0101, 0b1010_1101])
         let socket = Darwin.socket(AF_INET, SOCK_DGRAM, 0)
         defer { close(socket) }

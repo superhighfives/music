@@ -86,7 +86,7 @@ final class CoreTests: XCTestCase {
     }
 
     private func osc(_ root: Int32, _ mask: Int32) -> Data {
-        var data = Data("/indigo/key\0\0\0,ii\0".utf8)
+        var data = Data("/indigo/key\0,ii\0".utf8)
         for number in [root, mask] { withUnsafeBytes(of: number.bigEndian) { data.append(contentsOf: $0) } }
         return data
     }
