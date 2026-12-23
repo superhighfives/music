@@ -33,6 +33,8 @@ final class CoreTests: XCTestCase {
         // A note-on with velocity 0 is a note-off.
         XCTAssertEqual(engine.receive(down(pad(0, 0), 0)), [Message(0x80, 57, 0)])
         XCTAssertEqual(engine.receive(up(pad(0, 0))), [])
+        // A pad fade on channel 6, as Indigo sends it to Move, doesn't play.
+        XCTAssertEqual(engine.receive(Message(0x95, pad(0, 0).number, 124)), [])
     }
 
     func testTwoPadsWithTheSameNote() {

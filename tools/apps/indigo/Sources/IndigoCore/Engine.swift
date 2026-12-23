@@ -32,6 +32,9 @@ public struct Engine: Sendable {
 
     /// The messages to send for one message from Move.
     public mutating func receive(_ message: Message) -> [Message] {
+        // Move sends its pads and buttons on channel 1. Messages on other channels may be the pad fades
+        // that Indigo sends to Move, which must not play.
+        guard message.status & 0x0F == 0 else { return [] }
         switch message.kind {
         case 0x90, 0x80:
             guard let pad = Pad(number: message.data1) else { return [] }
