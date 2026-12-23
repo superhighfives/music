@@ -6,8 +6,10 @@ import { mod } from '~music'
 import { HIT_MS, eventAllowedPcs, judge, summarize } from '../lib/practice'
 import { tutorialById, type Tutorial } from '../lib/tutorials'
 import {
+  ChooseMidiOutput,
   ConnectMove,
   JoinAccount,
+  OpenMidiOut,
   PlayNotes,
   ReadPracticeClock,
   ReadStorage,
@@ -24,6 +26,7 @@ import {
   WaitToRetry,
   signedInUser,
   every,
+  midiOutputMessages,
   moveMessages,
   piano,
 } from './effects'
@@ -61,6 +64,8 @@ type Commands = Array<
   | ReturnType<typeof StopNote.make>
   | ReturnType<typeof SetSustain.make>
   | ReturnType<typeof ConnectMove.make>
+  | ReturnType<typeof OpenMidiOut.make>
+  | ReturnType<typeof ChooseMidiOutput.make>
   | ReturnType<typeof ReplaceUrl.make>
   | ReturnType<typeof StoreSheets.make>
   | ReturnType<typeof StoreSidebar.make>
@@ -206,6 +211,7 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
     ClickedConnect: () => done(model, ConnectMove.make({})),
     ToggledSustain: () => done({ ...model, sustainLatched: !model.sustainLatched }),
     ToggledMoveLights: () => done({ ...model, moveLights: !model.moveLights }, StoreMoveLights.make({ on: !model.moveLights })),
+    PickedMidiOutput: ({ name }) => done({ ...model, midiOutput: name }, ChooseMidiOutput.make({ name })),
     ClickedPlayChord: () => done(model, ...(d.voicing ? [PlayNotes.make({ notes: d.voicing.pads.map((p) => p.midi), strum: true })] : [])),
     ClickedPad: ({ midi }) => done(model, PlayNotes.make({ notes: [midi], strum: false })),
     GrabbedSidebar: ({ x }) => done({ ...model, sidebarGrab: x }),
@@ -217,11 +223,11 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
       return done({ ...model, sidebarWidth: width }, StoreSidebar.make({ width }))
     },
     DoubleClickedSidebar: () => done({ ...model, sidebarWidth: SIDEBAR_DEFAULT }, StoreSidebar.make({ width: SIDEBAR_DEFAULT })),
-    CompletedReadStorage: ({ sheets, sidebar, moveLights, imported }) => {
+    CompletedReadStorage: ({ sheets, sidebar, moveLights, midiOutput, imported }) => {
       // The same text imported again keeps its first id.
       const existing = imported && sheets.find((s) => s.text === imported.text)
       const all = imported && !existing ? [...sheets, imported] : sheets
-      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, moveLights, storageReady: true }
+      const loaded = { ...model, sheets: all, sidebarWidth: sidebar, moveLights, midiOutput, storageReady: true }
       const next = imported ? goToSong({ ...loaded, tab: 'songs' }, existing?.id ?? imported.id, 0) : loaded
       const { userId } = model.account
       return userId !== null && !joined(model) ? done(next, JoinAccount.make({ userId, local: all })) : done(next)
@@ -229,7 +235,10 @@ function handle(model: ChordsModel, message: ChordsMessage): Next {
 
     ChangedMoveStatus: ({ status }) =>
       // Reconnecting starts over: nothing is held on a fresh connection.
-      done({ ...model, moveStatus: status, held: status === 'connected' || status === 'not-found' ? [] : model.held }),
+      status === 'connected' || status === 'not-found'
+        ? done({ ...model, moveStatus: status, held: [] }, OpenMidiOut.make({}))
+        : done({ ...model, moveStatus: status }),
+    ChangedMidiOutputs: ({ names }) => done({ ...model, midiOutputs: names }),
     PressedPad: ({ col, row, velocity, time }) => {
       const key = `${col}-${row}`
       const midi = d.grid[row][col].midi
@@ -358,6 +367,8 @@ export const initialModel = (props: ChordsProps): ChordsModel => ({
   sustainLatched: false,
   pedal: false,
   moveLights: false,
+  midiOutput: null,
+  midiOutputs: [],
   moveStatus: 'idle',
   held: [],
   ringing: [],
@@ -383,6 +394,7 @@ export const Chords = Html.component({ name: 'Chords', props: ChordsProps, model
     const d = derive(model)
     return [
       Subscription.make('move', 'move', () => moveMessages),
+      Subscription.make('midi-out', 'midi-out', () => midiOutputMessages),
       d.cue && Subscription.make('cue', 'cue', () => every(150, ChordsMessage.TickedCue())),
       model.practice.running &&
         HtmlSubscription.onAnimationFrame(() => ChordsMessage.TickedPractice({ now: performance.now(), audioNow: piano.clock().now })),

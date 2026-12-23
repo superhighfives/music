@@ -764,6 +764,25 @@ const LayoutControls = (h: H, d: Derived) => [
     ),
 ]
 
+/** Where the notes go: the page's piano, or a MIDI output such as Live. Shown once there is an output to choose. */
+function SoundSelect(h: H, model: ChordsModel) {
+  const { midiOutput, midiOutputs } = model
+  if (midiOutputs.length === 0 && midiOutput === null) return null
+  const missing = midiOutput !== null && !midiOutputs.includes(midiOutput)
+  // Prefixed, so an output can have any name.
+  return h.select
+    .attr('aria-label', 'Play notes through')
+    .attr('title', "Send your notes to Live or another app. In Live, turn off Move's own control surface and input, so notes don't play twice.")
+    .value(midiOutput === null ? 'piano' : `midi:${midiOutput}`)
+    .on('change', ({ value }) => ChordsMessage.PickedMidiOutput({ name: value === 'piano' ? null : value.slice('midi:'.length) }))
+    .class('hidden min-h-9 max-w-48 truncate rounded-lg border border-neutral-700 bg-neutral-900 px-2 text-sm text-neutral-300 hover:border-neutral-500 lg:block')
+    .children(
+      h.option.key('piano').attr('value', 'piano').children('Piano'),
+      midiOutputs.map((name) => h.option.key(`midi:${name}`).attr('value', `midi:${name}`).children(`MIDI: ${name}`)),
+      missing && h.option.key('missing').attr('value', `midi:${midiOutput}`).children(`${midiOutput} (not connected)`),
+    )
+}
+
 /** The app under the page's masthead: the sidebar and pads fill what's left of the screen. */
 export function ChordsView(h: H, model: ChordsModel, d: Derived) {
   // Until Move is connected, the page is the way to connect, or to look up chords without it.
@@ -862,6 +881,7 @@ export function ChordsView(h: H, model: ChordsModel, d: Derived) {
               ),
           h.div.class('flex items-center gap-2').children(
             !showAll && !exercise && !d.noChord && h.div.class('hidden items-center gap-2 lg:flex').children(ShapeNav(h, d.options.length, search.v)),
+            SoundSelect(h, model),
             h.button
               .attr('type', 'button')
               .attr('aria-pressed', String(d.sustain))

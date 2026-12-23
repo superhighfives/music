@@ -164,6 +164,10 @@ export const ChordsModel = Schema.Struct({
   pedal: Schema.Boolean,
   /** The page lights Move's pads. Off by default, because Live lights the pads while it is open. */
   moveLights: Schema.Boolean,
+  /** The chosen MIDI output's name, or null for the page's piano. The piano also plays while the output is not connected. */
+  midiOutput: Schema.NullOr(Schema.String),
+  /** The outputs to choose from. Empty until MIDI is allowed. */
+  midiOutputs: Schema.Array(Schema.String),
   moveStatus: MoveStatus,
   /** Pads held on Move, and pads let go of while sustain is on, as "col-row" keys. */
   held: Schema.Array(Schema.String),

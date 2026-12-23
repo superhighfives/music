@@ -31,6 +31,8 @@ export const ChordsMessage = UiSchema.TaggedEnum({
   ClickedConnect: {},
   ToggledSustain: {},
   ToggledMoveLights: {},
+  /** A MIDI output's name, or null for the page's piano. */
+  PickedMidiOutput: { name: Schema.NullOr(Schema.String) },
   ClickedPlayChord: {},
   ClickedPad: { midi: Schema.Number },
   /** `x` is the pointer's distance from the resize handle's left edge. */
@@ -39,16 +41,18 @@ export const ChordsMessage = UiSchema.TaggedEnum({
   ReleasedSidebar: {},
   PressedSidebarKey: { key: Schema.String },
   DoubleClickedSidebar: {},
-  // What this browser keeps: pasted songs, the sidebar width, the pad lights setting, and a sheet the Ultimate Guitar bookmarklet sent.
+  // What this browser keeps: pasted songs, the sidebar width, the pad lights setting, the MIDI output, and a sheet the Ultimate Guitar bookmarklet sent.
   CompletedReadStorage: {
     sheets: Schema.Array(Sheet),
     sidebar: Schema.Number,
     moveLights: Schema.Boolean,
+    midiOutput: Schema.NullOr(Schema.String),
     imported: Schema.NullOr(Sheet),
   },
 
   // Move.
   ChangedMoveStatus: { status: MoveStatus },
+  ChangedMidiOutputs: { names: Schema.Array(Schema.String) },
   PressedPad: { col: Schema.Number, row: Schema.Number, velocity: Schema.Number, time: Schema.Number },
   ReleasedPad: { col: Schema.Number, row: Schema.Number },
   PressedButton: { cc: Schema.Number },
