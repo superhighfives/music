@@ -18,6 +18,19 @@ export type Cover = { shader: 'grain' | 'dither'; back: string; colors: string[]
  */
 export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot; cover?: Cover }
 
+/** Apps for macOS, as /plugins lists them. Each download is a .dmg. */
+export const APPS: ReadonlyArray<Item> = [
+  {
+    id: 'indigo',
+    name: 'Indigo',
+    about:
+      "A menu bar app that plays Live from Ableton Move, with the pads lit in Live's key. Move can be plugged into another Mac than the one Live runs on: run Indigo on both, and they find each other.",
+    how: 'Open the .dmg and drag Indigo to Applications. For the key, drop its Live device on any MIDI track.',
+    tags: ['Menu bar app', 'Ableton Move', 'macOS 13+', 'Apple silicon and Intel'],
+    shot: { src: '/plugins/indigo-app.webp', alt: "The Indigo panel, set to Both, with Move's pads lit in C major and the key set to follow Live", width: 732, height: 1334 },
+  },
+]
+
 /** Plug-ins for any host, as /plugins lists them. Each download is a .dmg. */
 export const PLUGINS: ReadonlyArray<Item> = [
   {
@@ -100,4 +113,5 @@ export const DOWNLOADS: ReadonlyMap<string, string> = new Map([
   ...EXTENSIONS.map((x) => [`${x.id}.ablx`, `ableton/${x.id}-`] as const),
   ...DEVICES.map((x) => [`${x.id}.amxd`, `${x.id}-`] as const),
   ...PLUGINS.map((x) => [`${x.id}.dmg`, `${x.id}-`] as const),
+  ...APPS.map((x) => [`${x.id}.dmg`, `${x.id}-`] as const),
 ])
