@@ -25,25 +25,25 @@ const download = (file: string) => {
     <section class="hero">
       <PadMark lit={3} big />
       <h1>Plugins</h1>
-      <p class="lede">Apps, plugins, devices and extensions I built for Live, free to download.</p>
+      <p class="lede">Plugins, apps, devices and extensions I built for Live, free to download.</p>
     </section>
     <div class="home">
-      <section class="block">
-        <h2>
-          Apps <span class="dim">Menu bar apps for macOS.</span>
-        </h2>
-        <ul class="cards rows">
-          {APPS.map((x) => (
-            <PluginCard item={x} file={`${x.id}.dmg`} download={download(`${x.id}.dmg`)} />
-          ))}
-        </ul>
-      </section>
       <section class="block">
         <h2>
           Plugins <span class="dim">VST3 and AU, plus an app. For Live or any other host.</span>
         </h2>
         <ul class="cards rows">
           {PLUGINS.map((x) => (
+            <PluginCard item={x} file={`${x.id}.dmg`} download={download(`${x.id}.dmg`)} />
+          ))}
+        </ul>
+      </section>
+      <section class="block">
+        <h2>
+          Apps <span class="dim">Menu bar apps for macOS.</span>
+        </h2>
+        <ul class="cards rows">
+          {APPS.map((x) => (
             <PluginCard item={x} file={`${x.id}.dmg`} download={download(`${x.id}.dmg`)} />
           ))}
         </ul>
