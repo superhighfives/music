@@ -64,6 +64,7 @@ const details = download ? [`v${download.version}`, date(download.published), si
     defaultObjectSizing,
     defaultPatternSizing,
     ditheringFragmentShader,
+    dotOrbitFragmentShader,
     getShaderColorFromString,
     getShaderNoiseTexture,
     grainGradientFragmentShader,
@@ -109,6 +110,22 @@ const details = download ? [`v${download.version}`, date(download.published), si
               u_noiseTexture: noise,
             },
             0.5,
+          ]
+        : cover.shader === 'orbit'
+        ? [
+            dotOrbitFragmentShader,
+            {
+              ...sized(defaultPatternSizing),
+              u_colorBack: back,
+              u_colors: colors,
+              u_colorsCount: colors.length,
+              u_size: 0.9,
+              u_sizeRange: 0.6,
+              u_spreading: 0.5,
+              u_stepsPerColor: 3,
+              u_noiseTexture: noise,
+            },
+            0.6,
           ]
         : [
             ditheringFragmentShader,
