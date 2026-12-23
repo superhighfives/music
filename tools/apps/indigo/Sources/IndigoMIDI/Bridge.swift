@@ -65,6 +65,8 @@ public final class Bridge: @unchecked Sendable {
     private let statusQueue = DispatchQueue(label: "com.superhighfives.Indigo.status", qos: .userInteractive)
     private let onStatus: @Sendable (Status) -> Void
     private let keyPort: UInt16
+    /// Which port is Move's. Tests pick their own virtual ports, so a real Move that is plugged in doesn't get used.
+    private let isMovePort: @Sendable (MIDIEndpointRef) -> Bool
 
     private var client = MIDIClientRef()
     private var output = MIDIPortRef()
@@ -95,9 +97,16 @@ public final class Bridge: @unchecked Sendable {
         try self.init(configuration: configuration, keyPort: KeyListener.port, direct: nil, onStatus: onStatus)
     }
 
-    init(configuration: Configuration, keyPort: UInt16, direct: NWEndpoint?, onStatus: @escaping @Sendable (Status) -> Void) throws {
+    init(
+        configuration: Configuration,
+        keyPort: UInt16,
+        direct: NWEndpoint?,
+        isMovePort: @escaping @Sendable (MIDIEndpointRef) -> Bool = { $0.isMoveLivePort },
+        onStatus: @escaping @Sendable (Status) -> Void
+    ) throws {
         self.configuration = configuration
         self.keyPort = keyPort
+        self.isMovePort = isMovePort
         self.onStatus = onStatus
         engine = Engine(tuning: configuration.tuning)
         link = Link(
@@ -221,8 +230,8 @@ public final class Bridge: @unchecked Sendable {
         lock.lock()
         let wanted = configuration.role.hasMove && !stopped
         lock.unlock()
-        let source = wanted ? MIDIEndpointRef.sources.first(where: \.isMoveLivePort) : nil
-        let destination = source == nil ? nil : MIDIEndpointRef.destinations.first(where: \.isMoveLivePort)
+        let source = wanted ? MIDIEndpointRef.sources.first(where: isMovePort) : nil
+        let destination = source == nil ? nil : MIDIEndpointRef.destinations.first(where: isMovePort)
         update { bridge in
             guard destination != bridge.move else { return }
             bridge.play(bridge.engine.releaseAll())

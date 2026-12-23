@@ -6,6 +6,8 @@ import XCTest
 
 /// Runs the bridge against real Core MIDI, with virtual ports in place of Move.
 final class BridgeTests: XCTestCase {
+    /// The virtual Move's name. It isn't a real Move's, so the tests also pass with a Move plugged in.
+    private static let moveName = "Indigo tests Move"
     private var client = MIDIClientRef()
     private var bridges: [Bridge] = []
 
@@ -89,14 +91,16 @@ final class BridgeTests: XCTestCase {
     private func bridge(_ role: Role, keyPort: UInt16, direct: NWEndpoint? = nil, _ statuses: Log<Status>) throws -> Bridge {
         var configuration = Configuration()
         configuration.role = role
-        let bridge = try Bridge(configuration: configuration, keyPort: keyPort, direct: direct) { statuses.add($0) }
+        let bridge = try Bridge(configuration: configuration, keyPort: keyPort, direct: direct, isMovePort: { $0.displayName == BridgeTests.moveName }) {
+            statuses.add($0)
+        }
         bridges.append(bridge)
         return bridge
     }
 
     func testOneMac() throws {
-        let move = try source("Ableton Move Live Port")
-        let lights = try destination("Ableton Move Live Port")
+        let move = try source(BridgeTests.moveName)
+        let lights = try destination(BridgeTests.moveName)
         let statuses = Log<Status>()
         let bridge = try bridge(.both, keyPort: 27431, statuses)
         let live = try live()
@@ -134,8 +138,8 @@ final class BridgeTests: XCTestCase {
 
     /// Two bridges, connected over TCP on this Mac.
     func testTwoMacs() throws {
-        let move = try source("Ableton Move Live Port")
-        let lights = try destination("Ableton Move Live Port")
+        let move = try source(BridgeTests.moveName)
+        let lights = try destination(BridgeTests.moveName)
         let hostStatuses = Log<Status>()
         let host = try bridge(.host, keyPort: 27432, hostStatuses)
         let live = try live()
@@ -165,8 +169,8 @@ final class BridgeTests: XCTestCase {
     }
 
     func testChangingRoleEndsNotes() throws {
-        let move = try source("Ableton Move Live Port")
-        let lights = try destination("Ableton Move Live Port")
+        let move = try source(BridgeTests.moveName)
+        let lights = try destination(BridgeTests.moveName)
         let statuses = Log<Status>()
         let bridge = try bridge(.both, keyPort: 27434, statuses)
         let live = try live()
