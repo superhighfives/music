@@ -160,6 +160,8 @@ span.mini.bars { grid-template-columns: 1fr; }
    corner. The window is a PNG-style capture with clear corners, so its shadow follows its shape.
    Every window has the same width, so the tile's height follows the window's shape. */
 .card .shot:has(> .cover) { position: relative; min-inline-size: 0; padding: 14% 0 0 36%; background: none; border: 0; }
+/* A tall window, such as a menu bar panel, sits narrower and further right, so it stays about as tall as the others. */
+.card .shot.tall:has(> .cover) { padding: 8% 14% 0 50%; }
 .card .shot > .cover { position: absolute; inset: 0 20% 16% 0; border-radius: 6px; overflow: hidden; outline: 1px solid transparent; outline-offset: -1px; }
 /* The tile has no border, so the art shows the hover and press. An outline draws over the shader's canvas. */
 .card .shot:active > .cover { outline-color: var(--lit); }

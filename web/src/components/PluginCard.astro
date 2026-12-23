@@ -17,7 +17,7 @@ const details = download ? [`v${download.version}`, date(download.published), si
 ---
 
 <li class="card">
-  <a class="shot" href={item.shot.src} target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
+  <a class:list={["shot", { tall: item.shot.height > item.shot.width }]} href={item.shot.src} target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
     {item.cover && <span class="cover" data-cover={JSON.stringify(item.cover)} />}
     <img src={item.shot.src} alt={item.shot.alt} width={item.shot.width} height={item.shot.height} loading="lazy" decoding="async" />
   </a>

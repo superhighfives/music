@@ -28,6 +28,7 @@ export const APPS: ReadonlyArray<Item> = [
     how: 'Open the .dmg and drag Indigo to Applications. For the key, drop its Live device on any MIDI track.',
     tags: ['Menu bar app', 'Ableton Move', 'macOS 13+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/indigo-app.webp', alt: "The Indigo panel, set to Both, with Move's pads lit in C major and the key set to follow Live", width: 732, height: 1334 },
+    cover: { shader: 'grain', back: '#0c0a24', colors: ['#1e1b4b', '#3730a3', '#6366f1', '#a5b4fc'] },
   },
 ]
 
