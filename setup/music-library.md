@@ -126,6 +126,13 @@ flowchart LR
 - **Push regularly, even if the T7 stays home.** That's the backup.
 - **Only the drive's `Production` folder is synced.** Anything else on the
   drive is left alone.
+- **Each computer keeps its own app files.** A sync doesn't copy or delete
+  Live's temporary projects (`Ableton/Live Recordings`), Arturia's plug-in
+  state (its `tmp/` folders) or Finder's `Icon` files.
+- **App state is synced but not reviewed.** Arturia's preset database and tags,
+  and Live's browser index (`Ableton Folder Info/*.xmp`), change each time the
+  apps open. `status` shows them as one "App state" line. They don't stop a
+  push or a pull.
 - **Each sync compares the two sides first (a spinner shows it's working), then shows what it will do and asks,** for example `Push ~/Music/Production → /Volumes/Music/Production: 12 new, 3 changed, 5 deleted on the drive`. Add `--dry-run` to list every file instead, or `--yes` to skip the question.
 - **Not sure which way to go? Run `status`.** It lists what is new, changed
   and deleted on the Mini and on the drive since the last sync, and the files

@@ -74,7 +74,16 @@ fi
 # .last-sync is excluded so the marker stays on the drive. Extended attributes (-E) are
 # not copied: macOS's openrsync stores them as ._ files beside each file, and Finder tags
 # and download flags don't matter here.
-opts=(--delete --exclude=/.last-sync)
+#
+# Each computer keeps its own copy of what apps write for themselves, so a sync neither
+# copies nor deletes it: Live's temporary projects, Arturia's plug-in state in tmp/
+# folders, and Finder's Icon\r files.
+opts=(--delete --exclude=/.last-sync --exclude='/Ableton/Live Recordings/'
+  --exclude='/Arturia/**/tmp/' --exclude=$'Icon\r')
+
+# App state is synced, but it changes whenever an app opens, so it isn't work to review:
+# Arturia's preset database (favorites and tags) and Live's browser index.
+is_state() { [[ "$1" == (Arturia/Presets/db.db3*|Arturia/Presets/Shared/Tags/*|*Ableton\ Folder\ Info/*.xmp) ]]; }
 
 # Fill changes with what copying $1 over $2 would do, one line per file: new, change or
 # delete. Folders, Finder's .DS_Store files and stray ._ files aren't worth listing.
@@ -139,9 +148,13 @@ if [[ $direction == status ]]; then
   fi
 
   mini_new=() mini_change=() mini_delete=() drive_new=() drive_change=() drive_delete=()
-  both=() only_mini=() only_drive=() differ=()
+  both=() only_mini=() only_drive=() differ=() state=()
   for c in "${changes[@]}"; do
     p="${c:8}"
+    if is_state "$p"; then
+      state+=("$p")
+      continue
+    fi
     m=${since_mini[$p]:-0} d=${since_drive[$p]:-0}
     if [[ ! -e "$marker" ]]; then
       case "${c[1,3]}" in
@@ -190,6 +203,13 @@ if [[ $direction == status ]]; then
       echo "  Different on each side: ${#differ}"
     list $max '~' "${differ[@]}"
   fi
+  if (( ${#state} )); then
+    echo "  App state: ${#state} files (Arturia's preset database and tags, Live's browser index)"
+    (( dry )) && list 0 '·' "${state[@]}"
+  fi
+  if (( ${#changes} == ${#state} )); then
+    echo "  Only app state differs: either way is fine."
+  fi
 
   (( dry )) && exit 0
   [[ -t 0 ]] || exit 0
@@ -219,23 +239,26 @@ if [[ $direction == push ]]; then src="$library" dest="$drive"; else src="$drive
 [[ -d "$src" && -n "$(ls -A "$src" | grep -v -E '^\.(last-sync|DS_Store)$')" ]] ||
   { echo "error: $src is missing or empty" >&2; exit 1; }
 
-# Has the side about to be overwritten changed since the last sync? Finder's .DS_Store
-# files change just from browsing, so they don't count.
+compare "$src" "$dest"
+
+# Has the side about to be overwritten changed since the last sync? Only files the sync
+# would replace or delete count, so .DS_Store files, the files left out of the sync and
+# app state don't.
 if [[ -e "$marker" ]] && (( ! force )); then
-  changed=("${(@f)$(spin "Checking $([[ $direction == push ]] && echo the drive || echo the Mini) for unsynced changes…" \
-    find "$dest" -type f -newer "$marker" ! -name .DS_Store \
-    ! -path "$marker" || true)}")
-  changed=(${changed:#})
+  changed=()
+  for c in "${changes[@]}"; do
+    p="${c:8}"
+    [[ "$dest/$p" -nt "$marker" ]] && ! is_state "$p" && changed+=("$dest/$p")
+  done
   if (( ${#changed} )); then
     other=$([[ $direction == push ]] && echo pull || echo push)
     echo "error: $dest has ${#changed} files changed since the last sync, for example:" >&2
-    printf '    %s\n' "${changed[@]:0:5}" >&2
+    printf '    %s\n' "${(V)changed[@]:0:5}" >&2
     echo "  $other first to keep them, or rerun with --force to overwrite them" >&2
     exit 1
   fi
 fi
 
-compare "$src" "$dest"
 count() { print -l -- "${changes[@]}" | grep -c "^$1 " || true; }
 
 # One line per change: + new, ~ changed, − deleted.
