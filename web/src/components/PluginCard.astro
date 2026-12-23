@@ -16,7 +16,7 @@ const size = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB`
 const details = download ? [`v${download.version}`, date(download.published), size(download.size)].filter(Boolean).join(' · ') : ''
 ---
 
-<li class="card">
+<li class="card" style={item.hue === undefined ? undefined : `--hue: ${item.hue}`}>
   <a class:list={["shot", { tall: item.shot.height > item.shot.width }]} href={item.shot.src} target="_blank" rel="noopener" aria-haspopup="dialog" data-single="true">
     {item.cover && <span class="cover" data-cover={JSON.stringify(item.cover)} />}
     <img src={item.shot.src} alt={item.shot.alt} width={item.shot.width} height={item.shot.height} loading="lazy" decoding="async" />

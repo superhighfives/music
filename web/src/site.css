@@ -44,6 +44,12 @@
   --lit-ink: light-dark(oklch(0.5 0.13 252), oklch(0.78 0.12 248));
   --lit-soft: light-dark(oklch(0.94 0.03 248), oklch(0.28 0.05 250));
 }
+/* A /plugins card with a hue of its own (components/PluginCard.astro), at the same lightness as the page's blue. */
+.card[style*='--hue'] {
+  --lit: oklch(0.78 0.12 var(--hue));
+  --lit-ink: light-dark(oklch(0.5 0.13 var(--hue)), oklch(0.78 0.12 var(--hue)));
+  --lit-soft: light-dark(oklch(0.94 0.03 var(--hue)), oklch(0.28 0.05 var(--hue)));
+}
 [data-section='studio'] {
   --lit: oklch(0.8 0.15 150);
   --lit-ink: light-dark(oklch(0.5 0.13 150), oklch(0.8 0.15 150));

@@ -14,9 +14,10 @@ export type Cover = { shader: 'grain' | 'dither' | 'orbit'; back: string; colors
 
 /**
  * One card on /plugins. `how` is how to use it. A `how` with "→" in it is a path through Live's menus, and the
- * card shows each step as a menu item. `tags` are short facts: formats, needs, or what it writes.
+ * card shows each step as a menu item. `tags` are short facts: formats, needs, or what it writes. `hue` is an
+ * OKLCH hue that colors the card's tags and button, to match its art. Without it, they are the page's blue.
  */
-export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot; cover?: Cover }
+export type Item = { id: string; name: string; about: string; how: string; tags: string[]; shot: Shot; cover?: Cover; hue?: number }
 
 /** Apps for macOS, as /plugins lists them. Each download is a .dmg. */
 export const APPS: ReadonlyArray<Item> = [
@@ -29,6 +30,7 @@ export const APPS: ReadonlyArray<Item> = [
     tags: ['Menu bar app', 'Ableton Move', 'macOS 13+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/indigo-app.webp', alt: "The Indigo panel on the Mac with Live, connected to the Mac with Move, with F major from Live", width: 732, height: 682 },
     cover: { shader: 'orbit', back: '#0c0a24', colors: ['#312e81', '#4f46e5', '#818cf8', '#c7d2fe'] },
+    hue: 275,
   },
 ]
 
@@ -43,6 +45,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
     tags: ['VST3', 'AU', 'Logic MIDI FX (experimental)', 'App', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/chord-name-plugin.webp', alt: 'The Chord Name VST3 window in Live, naming the Am7 chord a clip plays, in A minor, with F maj7, G7 and D m7 to try next', width: 880, height: 694 },
     cover: { shader: 'dither', back: '#0b1a1e', colors: ['#7fdbe6'] },
+    hue: 200,
   },
   {
     id: 'amber',
@@ -53,6 +56,7 @@ export const PLUGINS: ReadonlyArray<Item> = [
     tags: ['VST3', 'AU', 'App', '13 presets', 'macOS 12+', 'Apple silicon and Intel'],
     shot: { src: '/plugins/amber-plugin.webp', alt: "The Amber VST3 window in Live, playing Fmaj7 and suggesting G7, Cmaj7 and Dm7 next, with its controls in four banks", width: 1280, height: 1438 },
     cover: { shader: 'grain', back: '#120a04', colors: ['#3d1c06', '#b5560f', '#f2a33a', '#ffd88a'] },
+    hue: 65,
   },
 ]
 
@@ -65,6 +69,7 @@ export const DEVICES: ReadonlyArray<Item> = [
     how: 'Drag it onto a MIDI track, before the instrument.',
     tags: ['Max MIDI effect', 'Shows the held notes'],
     shot: { src: '/plugins/chord-name-device.webp', alt: 'The Chord Name device in Live, before Electric, naming the held notes E·A·C·G as Am7/E', width: 1210, height: 376 },
+    hue: 200,
   },
 ]
 
