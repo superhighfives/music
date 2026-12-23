@@ -97,6 +97,11 @@ public struct Engine: Sendable {
         return right ? .dim : .off
     }
 
+    /// A pad is playing while it is held or its note sounds. When that ends, its light fades back.
+    public func isPlaying(_ pad: Pad) -> Bool {
+        [.green, .red, .greenDim, .redDim].contains(color(of: pad))
+    }
+
     /// Every light, as messages for Move. A note-on lights a pad, and a control change lights a button.
     public var lights: [Message] {
         Pad.all.map { Message(0x90, $0.number, color(of: $0).rawValue) } + [

@@ -113,8 +113,12 @@ final class BridgeTests: XCTestCase {
         send([Message(0x90, 68, 100)], from: move)
         wait("plays the note") { live.all == [Message(0x90, 57, 100)] }
         wait("lights the held pad") { lights.all.contains(Message(0x90, 68, PadColor.green.rawValue)) }
+        lights.clear()
         send([Message(0x80, 68, 0)], from: move)
         wait("ends the note") { live.all.last == Message(0x80, 57, 0) }
+        // A is in C major, so the pad fades back to dim on channel 6, then is sent again on channel 1.
+        wait("fades the pad back") { lights.all.contains(Message(0x95, 68, PadColor.dim.rawValue)) }
+        wait("lights it after the fade") { lights.all.contains(Message(0x90, 68, PadColor.dim.rawValue)) }
 
         // The root moves to pad (5, 0).
         lights.clear()

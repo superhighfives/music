@@ -58,6 +58,10 @@ public final class Bridge: @unchecked Sendable {
     private static let portID: Int32 = 0x50_41_44_4C
     /// Without Live open, Move turns its lights off 1–2 s after the last message, so they are sent again.
     private static let keepLit = DispatchTimeInterval.milliseconds(500)
+    /// A note-on on channel 6 fades a pad from its last color to the new one, in about 0.8 s. About 2 s later Move
+    /// turns that light off, so it is sent again on channel 1 when the fade is done. From web/src/chords/lib/move.ts.
+    private static let fadeChannel: UInt8 = 6
+    private static let fadeTime = DispatchTimeInterval.milliseconds(900)
 
     private let queue = DispatchQueue(label: "com.superhighfives.Indigo.midi", qos: .userInitiated)
     private let lock = NSLock()
@@ -89,6 +93,11 @@ public final class Bridge: @unchecked Sendable {
     private(set) var linkState = Link.State()
     private var keyProblem: String?
     private var sent: [UInt16: UInt8] = [:]
+    /// Pads that were playing when the lights were last sent.
+    private var playing: Set<UInt8> = []
+    /// Pads in a fade, with the color they fade to. `id` tells a fade from a newer one on the same pad.
+    private var fading: [UInt8: (color: UInt8, id: Int)] = [:]
+    private var fadeID = 0
     private var last: Status?
     private var stopped = false
 
@@ -339,10 +348,40 @@ public final class Bridge: @unchecked Sendable {
         withEventLists(messages) { MIDIReceivedEventList(livePort, $0) }
     }
 
+    /// Sends the lights that changed. A pad that stops playing fades back, like the Chords page.
     private func sendLights() {
-        let changed = engine.lights.filter { sent[UInt16($0.status) << 8 | UInt16($0.data1)] != $0.data2 }
-        for light in changed { sent[UInt16(light.status) << 8 | UInt16(light.data1)] = light.data2 }
-        sendToMove(changed)
+        let playingNow = Set(Pad.all.filter(engine.isPlaying).map(\.number))
+        var messages: [Message] = []
+        for light in engine.lights {
+            let key = UInt16(light.status) << 8 | UInt16(light.data1)
+            guard sent[key] != light.data2 else { continue }
+            sent[key] = light.data2
+            guard light.status == 0x90 else {
+                messages.append(light)
+                continue
+            }
+            let pad = light.data1
+            // The keep-lit timer forgets what was sent. Sending the color on channel 1 now would stop the fade.
+            if fading[pad]?.color == light.data2 { continue }
+            fading[pad] = nil
+            guard playing.contains(pad), !playingNow.contains(pad) else {
+                messages.append(light)
+                continue
+            }
+            messages.append(Message(0x90 | (Bridge.fadeChannel - 1), pad, light.data2))
+            fadeID += 1
+            let id = fadeID
+            fading[pad] = (light.data2, id)
+            queue.asyncAfter(deadline: .now() + Bridge.fadeTime) { [weak self] in
+                self?.update { bridge in
+                    guard bridge.fading[pad]?.id == id else { return }
+                    bridge.fading[pad] = nil
+                    bridge.sent[key] = nil
+                }
+            }
+        }
+        playing = playingNow
+        sendToMove(messages)
     }
 
     private func sendToMove(_ messages: [Message]) {
