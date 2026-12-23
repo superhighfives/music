@@ -1,6 +1,6 @@
 name: Indigo
 
-# Tests and builds the menu bar app. The app is signed ad hoc, so releases are still made by hand with release.sh.
+# Tests and builds the menu bar app on each change. It publishes nothing: releases are made by release-indigo.yml.
 on:
   pull_request:
     paths: ["tools/apps/indigo/**", "tools/max/**", "tools/music/**", ".github/workflows/indigo.yml"]
