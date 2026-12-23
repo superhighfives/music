@@ -82,6 +82,11 @@ compare() {
   local line p
   changes=()
   while IFS= read -r line; do
+    # rsync writes characters it can't print as \#ooo, in octal: macOS's folder icon
+    # files are named Icon\r, for example. Turn them back into the real characters.
+    while [[ "$line" =~ '\\#([0-7][0-7][0-7])' ]]; do
+      line="${line[1,MBEGIN-1]}${(#):-8#$match[1]}${line[MEND+1,-1]}"
+    done
     case "$line" in
       (*/._*|*.DS_Store) ;;
       ('*deleting '*) p="${line#\*deleting }"; p="${p#"${p%%[! ]*}"}"
@@ -99,7 +104,8 @@ list() {
   (( $# )) || return 0
   local shown=("$@")
   (( max && $# > max )) && shown=("${@:1:max}")
-  printf "    $sym %s\n" "${shown[@]}"
+  # (V) shows control characters, such as the \r in Icon\r, as ^M.
+  printf "    $sym %s\n" "${(V)shown[@]}"
   (( ${#shown} < $# )) && echo "    …and $(( $# - ${#shown} )) more (--dry-run lists them all)"
   return 0
 }
@@ -237,9 +243,9 @@ show() {
   local c
   for c in "$@"; do
     case "$c" in
-      (new*) print -r -- "    + ${c#new     }" ;;
-      (change*) print -r -- "    ~ ${c#change  }" ;;
-      (delete*) print -r -- "    − ${c#delete  }" ;;
+      (new*) print -r -- "    + ${(V)c#new     }" ;;
+      (change*) print -r -- "    ~ ${(V)c#change  }" ;;
+      (delete*) print -r -- "    − ${(V)c#delete  }" ;;
     esac
   done
 }
