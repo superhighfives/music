@@ -1,6 +1,6 @@
 ---
 title: Production lessons by email
-status: Backlog
+status: Ready
 created: 2026-12-26
 updated: 2026-12-26
 ---
@@ -9,7 +9,7 @@ updated: 2026-12-26
 
 ## Goal
 
-Let someone get Production lessons by email, as well as or instead of Theory essays. Use one subscription per person, so there is one setting, one unsubscribe link and at most one email a day.
+Let someone get one Production lesson a day by email. They choose neither list, Theory, Production, or both. Both means two separate emails a day. Each person has one subscription row, one settings panel and one unsubscribe link.
 
 ## Context
 
@@ -24,20 +24,22 @@ Let someone get Production lessons by email, as well as or instead of Theory ess
 
 **Subscription.** Keep `theory_email` as the per-person row. It already holds the address, the token and `last_sent_on`. A migration adds:
 
-- `theory INTEGER NOT NULL DEFAULT 1` and `production INTEGER NOT NULL DEFAULT 0`: which lists the person gets.
+- `theory INTEGER NOT NULL DEFAULT 1` and `production INTEGER NOT NULL DEFAULT 0`: which lists the person gets. `active` stays the switch for all email. A person with both lists off has `active = 0`.
 - `production_theme TEXT`: their chosen Production theme, or NULL for every lesson in order. This works the same way as `theme` does for essays.
+- `production_last_sent_on TEXT`: the UTC day of the last Production email. Each list has its own day, so a failed send on one list doesn't block or repeat the other. `last_sent_on` stays the Theory day.
 
 Existing subscribers keep getting Theory and nothing else. Production sends go in `theory_email_sent` with the key `production.<theme>.<lesson>`. The table names become a little misleading. Rename them later if that matters. It isn't needed for this work.
 
-**Choosing what to send.** Reuse `pickThemed` (`web/src/theory/email/pick.ts`) with the Production catalog. It already works for any themed list of items. Move the send code that isn't Theory-specific out of `web/src/theory/email/` into a shared place, such as `web/src/email/`.
+**Choosing what to send.** Reuse `pickThemed` (`web/src/theory/email/pick.ts`) with the Production catalog. It already works for any themed list of items. Move the send code that isn't Theory-specific out of `web/src/theory/email/` into a shared place, such as `web/src/email/`. The cron sends each list on its own: one query and one send per list, with its own subject line and From name ("Production").
 
 **Rendering a lesson.** The MDX module takes a `components` prop (`content.ts`). Give it a second set of components, written for email:
 
 - `Sheet`, `Row` and `Cell` become a table with inline styles.
 - `Steps` becomes `<ol>`. `Task` and `Note` become boxed paragraphs, the same as the Theory `aside`.
-- `Shot` becomes an `<img>` with an absolute URL and a fixed width. It drops the focus crop and the viewer.
+- `Shot` becomes `<img src="https://music.charliegleason.com/lessons/...">` with the `width`, `height` and `alt` the lesson already gives it. The image loads from the site, so it doesn't count toward Gmail's 102 KB HTML limit. It drops the focus crop and the viewer. The files are WebP. Gmail and Apple Mail show WebP, but Outlook for Windows doesn't, so there the `alt` text shows. Accept that limit for now.
 - `V` becomes the value for the lesson's Live set key and tempo, if it has a set. If it doesn't, use the value for `DEFAULT_SETTINGS`, and add "(at 70 BPM)" after it.
 - The one-off charts become a link: "See the chart on the site."
+- Links inside the lesson, such as the recipe link in `songs/voicing.mdx`, become absolute URLs. Recipes are not sent as emails of their own.
 
 Start with a spike to decide where the render happens:
 
@@ -53,12 +55,12 @@ Start with a spike to decide where the render happens:
 - [ ] Migration: add `theory`, `production` and `production_theme` to `theory_email`.
 - [ ] Move the shared send and pick code to `web/src/email/`, and add Production items to the cron's choice.
 - [ ] Shared settings panel, with the API extended to set the lists and the Production theme.
-- [ ] Unsubscribe page: one link stops everything, with an option to keep one list.
+- [ ] Unsubscribe link in each email: it stops that list. The page offers to stop all email too.
 - [ ] Update "The daily email" in `web/README.md`.
 
-## Open questions
+## Decisions
 
-- **Cadence.** One lesson is about 300 words, which is short for a daily email. Should we send one lesson a day, or one theme a week, about five lessons in one email?
-- **Someone who gets both lists.** They could get an essay one day and a lesson the next, or both in one email. A combined email can go over Gmail's 102 KB limit, because an essay alone can be up to 90 KB.
-- **Screenshots.** 36 `Shot` images make an email heavier, and some email clients block images. Should screenshots go in the email, or only a link to the lesson?
-- **Recipes.** Do the 2 recipes go in the email, or only lessons?
+- **Cadence:** one lesson a day.
+- **Lists:** neither, Theory, Production, or both. Both is two separate emails.
+- **Screenshots:** in the email, as `<img>` tags that point at the site.
+- **Recipes:** no recipe emails. Lessons keep their links to relevant recipes.
