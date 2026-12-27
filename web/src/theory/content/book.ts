@@ -104,6 +104,7 @@ export const CARDS: BookCard[] = CHAPTERS.flatMap((chapter) =>
 
 /** Edition log, newest first. Add a line when a chapter lands. */
 export const LOG: [string, string][] = [
+  ['2026-12-27', 'Six new essays, and a new theme, Melody and form: key changes, jazz voicings, melodies that stick, the pentatonic scale, the chorus lift and two-part counterpoint.'],
   ['2026-12-26', 'A new essay in Inside a chord: why the same chord sounds different upside down.'],
   ['2026-12-08', 'A new essay theme, Rhythm and feel: why the off-beat makes you move, what swing actually is, and why 3 + 3 + 2 tumbles forward.'],
   ['2026-12-08', 'Essays are grouped into themes, and the daily email can send one theme at a time. Chapters move to /theory/lessons.'],
