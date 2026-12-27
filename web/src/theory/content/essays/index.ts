@@ -6,6 +6,7 @@ import { modesAndMood } from './modes-and-mood'
 import { offBeat } from './off-beat'
 import { swing } from './swing'
 import { threeThreeTwo } from './three-three-two'
+import { upsideDownChords } from './upside-down-chords'
 import { theThird } from './the-third'
 import { vGoesHome } from './v-goes-home'
 
@@ -36,22 +37,7 @@ const THEMES: EssayTheme[] = [
     id: 'inside-chords',
     title: 'Inside a chord',
     blurb: 'What each note of a chord does, and how one note more or less changes its color.',
-    essays: [theThird, chordColor],
-    planned: [
-      {
-        id: 'upside-down-chords',
-        title: 'Why the same chord sounds different upside down',
-        experiment: 'Play C major three ways, with C, E and then G at the bottom. Same three notes, but the last one sounds like it is waiting for something.',
-        idea: 'The lowest note sets what the ear hears as the root. Move the third or fifth to the bass and the chord is still C, but it leans: first inversion is lighter, second inversion is unstable and wants to resolve.',
-        payoff: 'Inversions change a chord’s weight, not its name. That is why a bass line that steps (C, C/B, Am) can move smoothly under chords that would jump in root position.',
-        figures: [
-          'Keys: C major in root position, first inversion and second inversion.',
-          'Roll: the cadential 6-4, C/G to G to C, so the second inversion is heard resolving.',
-          'Roll: C, G/B, Am, C/G, F with the stepping bass line, against the same chords all in root position.',
-        ],
-        chapters: ['inversions', 'triads', 'intervals', 'cadences'],
-      },
-    ],
+    essays: [theThird, chordColor, upsideDownChords],
   },
   {
     id: 'harmony-moves',
