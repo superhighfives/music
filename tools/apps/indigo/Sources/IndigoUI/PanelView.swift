@@ -31,6 +31,7 @@ public struct PanelView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             UpdateBar(updater: model.updater)
+            footer
         }
         .tint(.accent)
         .padding(14)
@@ -66,6 +67,16 @@ public struct PanelView: View {
             if model.isClosestScale {
                 Text("The closest to Live's scale").font(.callout).foregroundStyle(.secondary)
             }
+        }
+    }
+
+    private var footer: some View {
+        HStack {
+            if let version = model.updater.current {
+                Text("Indigo \(version.description)").font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
         }
     }
 
@@ -121,7 +132,7 @@ public struct PanelView: View {
     }
 }
 
-/// What you set once, and quitting.
+/// What you set once.
 private struct PanelMenu: View {
     @ObservedObject var model: AppModel
     @Binding var showsLiveSetup: Bool
@@ -138,9 +149,6 @@ private struct PanelMenu: View {
             Divider()
             if model.role.hasLive { Button("Set Up Live") { showsLiveSetup = true } }
             Button("Check for Updates") { Task { await model.updater.check() } }
-            Divider()
-            if let version = model.updater.current { Text("Indigo \(version.description)") }
-            Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
         } label: {
             Image(systemName: "gearshape").accessibilityLabel("Settings")
         }
