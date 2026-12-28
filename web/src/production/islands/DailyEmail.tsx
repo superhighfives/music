@@ -77,11 +77,11 @@ export default function DailyEmail() {
           </p>
           <ThemePicker status={status} busy={busy} choose={(theme) => save({ theme })} />
           <div className="row">
+            <button type="button" className="btn" disabled={busy} onClick={() => save({ on: false })}>
+              Turn off
+            </button>
             <button type="button" className="btn" disabled={busy} onClick={preview}>
               Send one now
-            </button>
-            <button type="button" className="quiet" disabled={busy} onClick={() => save({ on: false })}>
-              Turn off
             </button>
           </div>
         </>
@@ -116,10 +116,19 @@ function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; 
   const upcoming = SENT_THEMES.find((t) => t.id === nextTheme)
   const lesson = upcoming?.lessons.find((l) => l.id === nextLesson)
   return (
-    <div className="themepick">
-      <label className="pickline">
-        <span className="lab">Send</span>
-        <select value={chosen?.id ?? ''} disabled={busy} onChange={(e) => choose(e.currentTarget.value || null)}>
+    <dl className="themepick">
+      <dt>
+        <label className="lab" htmlFor="daily-theme">
+          Send
+        </label>
+      </dt>
+      <dd>
+        <select
+          id="daily-theme"
+          value={chosen?.id ?? ''}
+          disabled={busy}
+          onChange={(e) => choose(e.currentTarget.value || null)}
+        >
           <option value="">Everything, in order</option>
           {SENT_THEMES.map((t) => {
             const done = t.lessons.filter((l) => had.has(`${t.id}.${l.id}`)).length
@@ -130,13 +139,16 @@ function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; 
             )
           })}
         </select>
-      </label>
+      </dd>
       {upcoming && lesson ? (
-        <p className="small">
-          Next: <a href={`/production/themes/${upcoming.id}/${lesson.id}`}>{lesson.title}</a>
-          {chosen && chosen !== upcoming ? <span className="dim"> · You've had all of {chosen.name}, so the email moves on.</span> : null}
-        </p>
+        <>
+          <dt className="lab">Next</dt>
+          <dd>
+            <a href={`/production/themes/${upcoming.id}/${lesson.id}`}>{lesson.title}</a>
+            {chosen && chosen !== upcoming ? <span className="dim"> · You've had all of {chosen.name}, so the email moves on.</span> : null}
+          </dd>
+        </>
       ) : null}
-    </div>
+    </dl>
   )
 }

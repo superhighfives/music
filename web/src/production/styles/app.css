@@ -112,14 +112,12 @@ svg .lane-bas { fill: var(--lit-soft); stroke: var(--lit-ink); stroke-width: 1; 
 /* Daily email (islands/DailyEmail.tsx). The theme is a select, since the course has many themes. */
 .daily { padding: 18px; background: var(--cell); border-radius: 10px; display: grid; gap: 12px; align-content: start; max-width: 46rem; }
 .daily p { margin: 0; }
-.daily .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.daily .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .daily .small { font-size: 15px; }
-.daily .quiet { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.daily .quiet:hover { color: var(--ink); }
-.themepick { display: grid; gap: 8px; }
-.pickline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.pickline select { font: 400 15px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; max-width: 100%; }
-.pickline select:hover { border-color: var(--muted); }
+/* Send and Next as label and value, in one grid so the labels line up. The select uses the masthead's style. */
+.themepick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; align-items: center; margin: 0; }
+.themepick dt, .themepick dd { margin: 0; }
+.themepick select { max-width: 100%; }
 
 /* Recipe list (islands/CourseHome.tsx): the source record as a credit line, like a label, above a summary
    kept to a readable measure. The disc turns while the row is hovered. */
