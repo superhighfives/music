@@ -12,11 +12,14 @@ final class BridgeTests: XCTestCase {
     private static let service = "_indigo-tests._tcp"
     private var client = MIDIClientRef()
     private var bridges: [Bridge] = []
+    /// Ports from before the test, such as those of an Indigo app that is open.
+    private var others: [MIDIEndpointRef] = []
 
     override func setUpWithError() throws {
         let status = MIDIClientCreate("Indigo tests" as CFString, nil, nil, &client)
         // The MIDI server isn't available everywhere, such as in some sandboxes.
         try XCTSkipIf(status != noErr, "No MIDI server: \(status)")
+        others = MIDIEndpointRef.sources
     }
 
     override func tearDown() {
@@ -62,10 +65,14 @@ final class BridgeTests: XCTestCase {
     private func live() throws -> Log<Message> {
         let log = Log<Message>()
         var port = MIDIPortRef()
-        try check(MIDIInputPortCreateWithProtocol(client, "Live" as CFString, ._1_0, &port) { list, _ in forEachMessage(in: list, log.add) })
+        try check(MIDIInputPortCreateWithProtocol(client, "Live" as CFString, ._1_0, &port) { list, _ in
+            // Live drops notes stamped 0.
+            for packet in list.unsafeSequence() { XCTAssertNotEqual(packet.pointee.timeStamp, 0) }
+            forEachMessage(in: list, log.add)
+        })
         var indigo: MIDIEndpointRef?
         wait("finds the app's port") {
-            indigo = MIDIEndpointRef.sources.first { $0.displayName == Bridge.portName }
+            indigo = MIDIEndpointRef.sources.first { $0.displayName == Bridge.portName && !others.contains($0) }
             return indigo != nil
         }
         try check(MIDIPortConnectSource(port, try XCTUnwrap(indigo), nil))

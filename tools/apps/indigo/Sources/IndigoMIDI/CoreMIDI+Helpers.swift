@@ -49,12 +49,13 @@ func forEachMessage(in list: UnsafePointer<MIDIEventList>, _ body: (Message) -> 
 }
 
 /// Puts messages in lists of up to 64, the most that fits a MIDIEventList, and gives each to `send`.
+/// They are stamped with the time now. Core MIDI takes 0 for now too, but Live 12.4.25b4 drops notes stamped 0.
 func withEventLists(_ messages: [Message], _ send: (UnsafePointer<MIDIEventList>) -> Void) {
     for start in stride(from: 0, to: messages.count, by: 64) {
         let words = messages[start..<min(start + 64, messages.count)].map(\.word)
         var list = MIDIEventList()
         let packet = MIDIEventListInit(&list, ._1_0)
-        _ = MIDIEventListAdd(&list, MemoryLayout<MIDIEventList>.size, packet, 0, words.count, words)
+        _ = MIDIEventListAdd(&list, MemoryLayout<MIDIEventList>.size, packet, mach_absolute_time(), words.count, words)
         send(&list)
     }
 }
