@@ -1,0 +1,9 @@
+---
+import { C, SITE } from '../style'
+
+// The screenshot loads from the site, so it doesn't count toward Gmail's limit on the email's size. The
+// focus crop and the viewer are the site's; email shows the whole image, at most the email's width.
+const { src, alt, width } = Astro.props as { src: string; alt: string; width: number; height: number }
+---
+
+<img src={new URL(src, SITE).href} alt={alt} width={Math.min(width, 536)} style={`display:block;max-width:100%;height:auto;margin:12px 0 18px;border:1px solid ${C.line};border-radius:8px;`} />

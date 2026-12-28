@@ -1,8 +1,8 @@
 ---
 title: Production lessons by email
-status: Ready
+status: In Progress
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Production lessons by email
@@ -24,7 +24,7 @@ Let someone get one Production lesson a day by email. They choose neither list, 
 
 **Subscription.** Keep `theory_email` as the per-person row. It already holds the address, the token and `last_sent_on`. A migration adds:
 
-- `theory INTEGER NOT NULL DEFAULT 1` and `production INTEGER NOT NULL DEFAULT 0`: which lists the person gets. `active` stays the switch for all email. A person with both lists off has `active = 0`.
+- `production INTEGER NOT NULL DEFAULT 0`: the production list's switch. `active` stays the theory list's switch, so the theory code and existing rows don't change. A person with both lists off has `active = 0` and `production = 0`.
 - `production_theme TEXT`: their chosen Production theme, or NULL for every lesson in order. This works the same way as `theme` does for essays.
 - `production_last_sent_on TEXT`: the UTC day of the last Production email. Each list has its own day, so a failed send on one list doesn't block or repeat the other. `last_sent_on` stays the Theory day.
 
@@ -41,22 +41,27 @@ Existing subscribers keep getting Theory and nothing else. Production sends go i
 - The one-off charts become a link: "See the chart on the site."
 - Links inside the lesson, such as the recipe link in `songs/voicing.mdx`, become absolute URLs. Recipes are not sent as emails of their own.
 
-Start with a spike to decide where the render happens:
+The render happens **in the Worker, at send time**, with Astro's container API (`astro/container`). A spike (branch `spike/production-email`) proved this in workerd with the real `astro build` output, so the prerendered fallback isn't needed. Two things the spike found:
 
-1. **In the Worker, at send time**, with Astro's container API (`astro/container`). This is the simplest option if it runs under the Cloudflare adapter.
-2. **At build time.** A prerendered route, such as `/production/email/<theme>/<lesson>`, renders each lesson with the email components. The cron reads that HTML from static assets. Use this if option 1 doesn't run in a Worker.
+- The MDX renderer must be imported and registered by hand (`addServerRenderer`), or the render fails with `NoMatchingRenderer` (`web/src/production/email/render.ts`).
+- Lessons often link with raw `<a>` tags, which MDX doesn't pass through its components. The render makes every root-relative `href` and `src` absolute after the fact.
 
-**Settings UI.** Move the email switch out of `web/src/theory/islands/Home.tsx` into one shared panel. Show the panel on `/theory`, `/theory/essays` and `/production`. The panel has a check box for each list and a theme choice for each list.
+Any site component without an email version, such as a chart, becomes a note that points at the site, so a new chart can't pull an island into an email (`web/src/production/email/Lesson.astro`).
+
+**Settings UI.** Each page keeps its own panel: the theory panel on `/theory` and `/theory/essays`, and a production panel on `/production` (`web/src/production/islands/DailyEmail.tsx`). Both use the same API. This is smaller than one shared panel, and each panel sits beside the content it sends.
 
 ## Tasks
 
-- [ ] Spike: render one lesson (`sidechain/duck`) to HTML with email components, in the Worker, through `astro/container`. If that fails, use a prerendered route.
-- [ ] Write the email components and check that every lesson renders. Add a test like the essays' Gmail size test.
-- [ ] Migration: add `theory`, `production` and `production_theme` to `theory_email`.
-- [ ] Move the shared send and pick code to `web/src/email/`, and add Production items to the cron's choice.
-- [ ] Shared settings panel, with the API extended to set the lists and the Production theme.
-- [ ] Unsubscribe link in each email: it stops that list. The page offers to stop all email too.
-- [ ] Update "The daily email" in `web/README.md`.
+- [x] Spike: render one lesson (`sidechain/duck`) to HTML with email components, in the Worker, through `astro/container`.
+- [x] Write the email components and check that every lesson renders, with absolute links, under 90 KB (`render.astro.test.ts`).
+- [x] Migration: add `production`, `production_theme` and `production_last_sent_on` to `theory_email`.
+- [x] Production send and pick (`web/src/production/email/daily.ts`), reusing the theory picker, and the cron runs both lists.
+- [x] Production settings panel, with the API extended for `list: 'production'`.
+- [x] Unsubscribe link in each email: it stops that list. The page offers to stop all email too.
+- [x] Update "The daily email" in `web/README.md`.
+- [ ] Deploy, and check that the migration applied.
+- [ ] Check that Email Service accepts `production@charliegleason.com` as a sender. It is in `allowedSenderAddresses`, but no email has gone out from it yet.
+- [ ] Send a preview to yourself, and look at it in Gmail and Apple Mail.
 
 ## Decisions
 

@@ -148,7 +148,7 @@ export function DailyEmail() {
       </h2>
       <p>
         A long read each morning: one <a href="/theory/essays">essay</a> on one question, with figures to play along with and links into the
-        lessons it draws on. Take them all in order, or choose a theme; when a theme runs out, the email moves on to the next.
+        lessons it draws on. Take them all in order, or choose a theme; when a theme runs out, the email moves on to the next. Production lessons have <a href="/production">their own email</a>.
       </p>
       {!status ? (
         <p className="dim">…</p>

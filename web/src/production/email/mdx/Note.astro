@@ -1,0 +1,7 @@
+---
+import { C } from '../style'
+
+const { label } = Astro.props as { label: string }
+---
+
+<p style={`margin:0 0 14px;padding:10px 14px;background:${C.coolSoft};border-radius:8px;font:400 15px/1.55 ${C.ui};color:${C.text};`}><b>{label}</b> <slot /></p>

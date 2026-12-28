@@ -9,7 +9,12 @@ export const FROM = { email: 'theory@charliegleason.com', name: 'Theory' }
 /** The Worker bindings the daily email uses. */
 export type DailyEnv = { DB: D1Database; EMAIL: SendEmail }
 
-export const unsubscribeUrl = (token: string) => `${SITE}/theory/unsubscribe?t=${encodeURIComponent(token)}`
+/** The lists someone can be on: theory essays and production lessons. `active` is theory's switch. */
+export type List = 'theory' | 'production'
+
+/** A list's unsubscribe link. It stops that list; the page it opens also offers to stop every email. */
+export const unsubscribeUrl = (token: string, list: List = 'theory') =>
+  `${SITE}/theory/unsubscribe?t=${encodeURIComponent(token)}${list === 'theory' ? '' : `&list=${list}`}`
 
 type Subscriber = { user_id: string; email: string; token: string; theme: string | null }
 
@@ -110,8 +115,9 @@ export async function sendDaily(env: DailyEnv, now = new Date()) {
   console.log(`theory daily: sent ${sent} of ${results.length} on ${today}`)
 }
 
-/** Turns off the email for whoever holds this unsubscribe token. True if it matched someone. */
-export async function unsubscribe(env: { DB: D1Database }, token: string) {
-  const { meta } = await env.DB.prepare('UPDATE theory_email SET active = 0 WHERE token = ?').bind(token).run()
+/** Turns off one list, or every list, for whoever holds this unsubscribe token. True if it matched someone. */
+export async function unsubscribe(env: { DB: D1Database }, token: string, list: List | 'all' = 'theory') {
+  const set = list === 'theory' ? 'active = 0' : list === 'production' ? 'production = 0' : 'active = 0, production = 0'
+  const { meta } = await env.DB.prepare(`UPDATE theory_email SET ${set} WHERE token = ?`).bind(token).run()
   return meta.changes > 0
 }

@@ -108,3 +108,16 @@ svg .lane-bas { fill: var(--lit-soft); stroke: var(--lit-ink); stroke-width: 1; 
 .keyrow b { font-weight: 500; font-size: 17px; }
 .keyrow .rn { font-family: var(--mono); font-size: 14px; }
 @media (max-width: 520px) { .keyrow b { font-size: 14px; } .keyrow .rn { font-size: 12px; } }
+
+/* Daily email (islands/DailyEmail.tsx). The theme picker's buttons are .pick, since .chip is a badge here. */
+.daily { padding: 18px; background: var(--cell); border-radius: 10px; display: grid; gap: 12px; align-content: start; max-width: 46rem; }
+.daily p { margin: 0; }
+.daily .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.daily .small { font-size: 15px; }
+.themepick { display: grid; gap: 8px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 400 14px var(--sans); cursor: pointer; }
+.pick:hover { border-color: var(--muted); }
+.pick[aria-checked='true'] { background: var(--lit-soft); border-color: var(--lit); color: var(--lit-ink); font-weight: 500; }
+.pick:disabled { opacity: 0.6; cursor: default; }
+.pick .count { font: 500 11px var(--mono); color: var(--muted); }

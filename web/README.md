@@ -169,6 +169,16 @@ since each person's last send day is recorded. "Send one now" sends a preview
 that doesn't count, at most once every ten minutes.
 Subscribers, their themes and what they've been sent are in D1 (`migrations/0002_theory_email.sql`,
 `0003_theory_email_theme.sql`).
+
+Production has its own daily email, one lesson a day, switched on from `/production`
+(`src/production/islands/DailyEmail.tsx`). It shares the subscriber row, the API (with
+`list: 'production'`) and the cron with the theory email, but it is a separate list with its own
+theme, last-send day and unsubscribe link (`migrations/0004_production_email.sql`). Someone can get
+neither, one or both, and both is two emails. `src/production/email/render.ts` renders a lesson's MDX
+in the Worker with Astro's container API and the email components in `src/production/email/mdx/`.
+Any site component without an email version, such as a chart, becomes a note that points at the
+site. Values that follow the masthead are worked out at the default key and tempo. `pnpm test` runs
+the lesson render tests (`*.astro.test.ts`) in a second pass, under `vitest.astro.config.ts`.
 Each email has a one-click unsubscribe link, `/theory/unsubscribe?t=<token>`
 (`src/pages/theory/unsubscribe.ts`).
 

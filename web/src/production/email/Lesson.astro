@@ -1,0 +1,25 @@
+---
+import { lessonContent } from '~/production/content'
+import { components as site } from '~/production/mdx'
+import Cell from './mdx/Cell.astro'
+import Chart from './mdx/Chart.astro'
+import Note from './mdx/Note.astro'
+import Row from './mdx/Row.astro'
+import Sheet from './mdx/Sheet.astro'
+import Shot from './mdx/Shot.astro'
+import Steps from './mdx/Steps.astro'
+import Task from './mdx/Task.astro'
+import V from './mdx/V.astro'
+
+/**
+ * A lesson's MDX drawn with email components in place of the site's (production/mdx/index.ts). Any site
+ * component without an email version here, such as a chart, becomes a note that points at the site.
+ */
+const { theme, lesson } = Astro.props as { theme: string; lesson: string }
+const Content = await lessonContent(theme, lesson)
+if (!Content) throw new Error(`No lesson ${theme}/${lesson}`)
+const charts = Object.fromEntries(Object.keys(site).map((name) => [name, Chart]))
+const components = { ...charts, Cell, Note, Row, Sheet, Shot, Steps, Task, V }
+---
+
+<Content components={components} />
