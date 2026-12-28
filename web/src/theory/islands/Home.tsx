@@ -151,7 +151,7 @@ export function DailyEmail() {
         lessons it draws on. Take them all in order, or choose a theme; when a theme runs out, the email moves on to the next. Production lessons have <a href="/production">their own email</a>.
       </p>
       {!status ? (
-        <p className="dim">…</p>
+        <p className="dim">Loading…</p>
       ) : !status.signedIn ? (
         <p className="dim">Sign in (top right) to get it. Your progress follows you to other devices too.</p>
       ) : status.subscribed ? (

@@ -67,7 +67,7 @@ export default function DailyEmail() {
         theme runs out, the email moves on to the next. It's separate from the <a href="/theory">theory</a> email, so you can get either or both.
       </p>
       {!status ? (
-        <p className="dim">…</p>
+        <p className="dim">Loading…</p>
       ) : !status.signedIn ? (
         <p className="dim">Sign in (top right) to get it. Your progress follows you to other devices too.</p>
       ) : list?.subscribed ? (
