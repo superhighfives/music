@@ -77,9 +77,10 @@ fi
 #
 # Each computer keeps its own copy of what apps write for themselves, so a sync neither
 # copies nor deletes it: Live's temporary projects, Arturia's plug-in state in tmp/
-# folders, and Finder's Icon\r files.
+# folders, the backup of its tags that Arturia makes and removes again, and Finder's
+# Icon\r files.
 opts=(--delete --exclude=/.last-sync --exclude='/Ableton/Live Recordings/'
-  --exclude='/Arturia/**/tmp/' --exclude=$'Icon\r')
+  --exclude='/Arturia/**/tmp/' --exclude=/Arturia/Backup/ --exclude=$'Icon\r')
 
 # App state is synced, but it changes whenever an app opens, so it isn't work to review:
 # Arturia's preset database (favorites and tags) and Live's browser index.

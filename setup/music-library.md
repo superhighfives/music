@@ -128,7 +128,8 @@ flowchart LR
   drive is left alone.
 - **Each computer keeps its own app files.** A sync doesn't copy or delete
   Live's temporary projects (`Ableton/Live Recordings`), Arturia's plug-in
-  state (its `tmp/` folders) or Finder's `Icon` files.
+  state (its `tmp/` folders), Arturia's backup of its tags (`Arturia/Backup`)
+  or Finder's `Icon` files.
 - **App state is synced but not reviewed.** Arturia's preset database and tags,
   and Live's browser index (`Ableton Folder Info/*.xmp`), change each time the
   apps open. `status` shows them as one "App state" line. They don't stop a
