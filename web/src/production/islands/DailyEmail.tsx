@@ -72,9 +72,6 @@ export default function DailyEmail() {
         <p className="dim">Sign in (top right) to get it. Your progress follows you to other devices too.</p>
       ) : list?.subscribed ? (
         <>
-          <p>
-            On, to <b>{status.email}</b>.
-          </p>
           <ThemePicker status={status} busy={busy} choose={(theme) => save({ theme })} />
           <div className="row">
             <button type="button" className="btn" disabled={busy} onClick={() => save({ on: false })}>
@@ -105,8 +102,9 @@ export default function DailyEmail() {
 }
 
 /**
- * Which lessons the email sends: every theme in order, or one. A select, not a row of buttons, since the
- * course has many themes; each option shows how far through that theme they are.
+ * The subscription as a spec sheet, like a lesson's (production/mdx/Sheet.astro): where it goes, which
+ * lessons it sends, and the next one. Send is a select, since the course has many themes; each option shows
+ * how far through that theme they are.
  */
 function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; choose: (theme: string | null) => void }) {
   const { theme, sent, next } = status.production
@@ -116,39 +114,39 @@ function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; 
   const upcoming = SENT_THEMES.find((t) => t.id === nextTheme)
   const lesson = upcoming?.lessons.find((l) => l.id === nextLesson)
   return (
-    <dl className="themepick">
-      <dt>
-        <label className="lab" htmlFor="daily-theme">
-          Send
+    <div className="gf">
+      <div className="gf-h">
+        Subscription <span>On · one a day</span>
+      </div>
+      <div className="gf-r" style={{ '--cols': 2 }}>
+        <div className="f">
+          <span className="lab">To</span>
+          <span className="v">{status.email}</span>
+        </div>
+        <label className="f">
+          <span className="lab">Send</span>
+          <select value={chosen?.id ?? ''} disabled={busy} onChange={(e) => choose(e.currentTarget.value || null)}>
+            <option value="">Everything, in order</option>
+            {SENT_THEMES.map((t) => {
+              const done = t.lessons.filter((l) => had.has(`${t.id}.${l.id}`)).length
+              return (
+                <option key={t.id} value={t.id}>
+                  {t.name} ({done === t.lessons.length ? 'done' : `${done} of ${t.lessons.length}`})
+                </option>
+              )
+            })}
+          </select>
         </label>
-      </dt>
-      <dd>
-        <select
-          id="daily-theme"
-          value={chosen?.id ?? ''}
-          disabled={busy}
-          onChange={(e) => choose(e.currentTarget.value || null)}
-        >
-          <option value="">Everything, in order</option>
-          {SENT_THEMES.map((t) => {
-            const done = t.lessons.filter((l) => had.has(`${t.id}.${l.id}`)).length
-            return (
-              <option key={t.id} value={t.id}>
-                {t.name} ({done === t.lessons.length ? 'done' : `${done} of ${t.lessons.length}`})
-              </option>
-            )
-          })}
-        </select>
-      </dd>
-      {upcoming && lesson ? (
-        <>
-          <dt className="lab">Next</dt>
-          <dd>
-            <a href={`/production/themes/${upcoming.id}/${lesson.id}`}>{lesson.title}</a>
-            {chosen && chosen !== upcoming ? <span className="dim"> · You've had all of {chosen.name}, so the email moves on.</span> : null}
-          </dd>
-        </>
-      ) : null}
-    </dl>
+      </div>
+      <div className="gf-r" style={{ '--cols': 1 }}>
+        <div className="f lit">
+          <span className="lab">Next</span>
+          <span className="v">
+            {upcoming && lesson ? <a href={`/production/themes/${upcoming.id}/${lesson.id}`}>{lesson.title}</a> : null}
+            {chosen && upcoming && chosen !== upcoming ? <span className="dim"> · You've had all of {chosen.name}, so the email moves on.</span> : null}
+          </span>
+        </div>
+      </div>
+    </div>
   )
 }

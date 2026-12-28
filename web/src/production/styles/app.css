@@ -114,10 +114,11 @@ svg .lane-bas { fill: var(--lit-soft); stroke: var(--lit-ink); stroke-width: 1; 
 .daily p { margin: 0; }
 .daily .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .daily .small { font-size: 15px; }
-/* Send and Next as label and value, in one grid so the labels line up. The select uses the masthead's style. */
-.themepick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; align-items: center; margin: 0; }
-.themepick dt, .themepick dd { margin: 0; }
-.themepick select { max-width: 100%; }
+/* The subscription is a spec sheet (.gf), like a lesson's. The select keeps the masthead's style, at the cell's width. */
+/* On a phone, the subscription sheet stacks: one cell per row, so the address and the select get the full width. */
+@media (max-width: 640px) { .daily .gf-r { grid-template-columns: minmax(0, 1fr) !important; } .daily .gf-r:last-child > .f:last-child { border-radius: 0 0 7px 7px; } }
+.daily .gf select { width: 100%; }
+.daily .gf .v .dim { font-size: 15px; }
 
 /* Recipe list (islands/CourseHome.tsx): the source record as a credit line, like a label, above a summary
    kept to a readable measure. The disc turns while the row is hovered. */
