@@ -12,6 +12,10 @@ export const C = {
   lit: '#b4532a',
   litSoft: '#fbf3ec',
   coolSoft: '#eef3f5',
+  cool: '#2f6f8f',
+  // Highlighted sheet cells: stronger than the soft tints, so the highlight reads at a glance.
+  litCell: '#f7e2d3',
+  coolCell: '#e1ecf1',
   ui: "-apple-system, 'Helvetica Neue', Arial, sans-serif",
   mono: "ui-monospace, Menlo, Consolas, monospace",
 }

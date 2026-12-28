@@ -1,9 +1,11 @@
 ---
 import { C } from '../style'
+
+// Each row draws the line above it, so the last row doesn't add a second line inside the sheet's border.
 ---
 
 <tr>
-  <td style={`border-bottom:1px solid ${C.line};`}>
+  <td style={`border-top:1px solid ${C.line};`}>
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="table-layout:fixed;"><tr><slot /></tr></table>
   </td>
 </tr>
