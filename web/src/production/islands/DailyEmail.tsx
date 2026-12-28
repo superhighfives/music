@@ -11,10 +11,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) throw new Error(`${path}: ${r.status}`)
   return r.json() as Promise<T>
 }
-const post = (body: unknown): RequestInit => ({
+const post = (body: object): RequestInit => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ list: 'production', ...(body as object) }),
+  body: JSON.stringify({ list: 'production', ...body }),
 })
 
 type Signed = Extract<EmailStatus, { signedIn: true }>
@@ -36,7 +36,7 @@ export default function DailyEmail() {
       .then(setStatus)
       .catch(() => setNote("Couldn't check your email setting. Try reloading."))
   }, [userId])
-  const save = async (body: unknown) => {
+  const save = async (body: object) => {
     setBusy(true)
     setNote(null)
     try {

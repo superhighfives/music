@@ -11,6 +11,10 @@ async function getContainer() {
     c.addServerRenderer({ name: 'astro:jsx', renderer: mdxRenderer })
     return c
   })
+  // A rejected create must not stay cached, or every later call fails until the isolate recycles.
+  container.catch(() => {
+    container = undefined
+  })
   return container
 }
 
