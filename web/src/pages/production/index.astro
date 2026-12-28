@@ -32,6 +32,10 @@ const LOG: [string, string, string][] = [
     </p>
   </section>
   <div class="home">
+    <section class="block">
+      <h2>Daily email <span class="dim">One lesson a day, in your inbox.</span></h2>
+      <DailyEmail client:load />
+    </section>
     <Continue client:load />
     <section class="block">
       <h2>Themes <span class="dim">Longer courses, in order. Each lesson ends with something to make.</span></h2>
@@ -40,10 +44,6 @@ const LOG: [string, string, string][] = [
     <section class="block">
       <h2>Recipes <span class="dim">One sound, rebuilt from a real record.</span></h2>
       <RecipeList client:load />
-    </section>
-    <section class="block">
-      <h2>Daily email <span class="dim">One lesson a day, in your inbox.</span></h2>
-      <DailyEmail client:load />
     </section>
     <section class="block">
       <h2>
