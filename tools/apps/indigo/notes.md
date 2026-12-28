@@ -1,6 +1,6 @@
-- A simpler panel: the key and the pads come first, setup shows one step at a time, and what you set once is in the menu
-- Indigo now tells you about new versions, and installs them when you click **Update**. You need to download this one yourself
-- Letting go of a pad no longer plays a second note in Live
+- Notes play again in Live 12.4.25b4. Live ignored them because Indigo sent them without a time
+- The version and **Quit** are along the bottom of the panel
+- Coming from 0.1.3 or earlier? Download this one yourself. From 0.1.4, click **Update** in Indigo
 
 A menu bar app that plays Live from Ableton Move, with the pads lit in Live's key. Move can be plugged into another Mac than the one Live runs on, such as a Mac mini in the next room: run Indigo on both, and they find each other.
 

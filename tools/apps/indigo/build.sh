@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-version=0.1.4
+version=0.1.5
 identity="${CODESIGN_IDENTITY:--}"
 app=build/Indigo.app
 flags=(-c release)
