@@ -1,0 +1,11 @@
+---
+import { C } from '../style'
+
+const { l, span = 1, tone, num } = Astro.props as { l: string; span?: number; tone?: 'lit' | 'cool'; num?: boolean }
+const bg = tone === 'lit' ? C.litSoft : tone === 'cool' ? C.coolSoft : 'transparent'
+---
+
+<td colspan={span} valign="top" style={`padding:8px 12px;background:${bg};`}>
+  <div style={`font:600 10px/1.4 ${C.ui};letter-spacing:0.06em;text-transform:uppercase;color:${C.muted};`}>{l}</div>
+  <div style={`font:400 14px/1.45 ${num ? C.mono : C.ui};color:${C.ink};`}><slot /></div>
+</td>

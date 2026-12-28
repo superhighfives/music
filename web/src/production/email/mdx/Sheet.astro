@@ -1,0 +1,15 @@
+---
+import { C } from '../style'
+
+/** A spec sheet. Each Row is its own table inside it, so rows with different spans don't share columns. */
+const { head, sub } = Astro.props as { head: string; sub?: string }
+---
+
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style={`margin:16px 0;border:1px solid ${C.line};border-radius:8px;border-collapse:separate;`}>
+  <tr>
+    <td style={`padding:9px 12px;border-bottom:1px solid ${C.line};font:700 13px/1.4 ${C.ui};color:${C.ink};`}>
+      {head}{sub && <span style={`font-weight:400;color:${C.muted};`}> · {sub}</span>}<slot name="sub" />
+    </td>
+  </tr>
+  <slot />
+</table>

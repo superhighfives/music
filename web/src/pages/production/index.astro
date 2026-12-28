@@ -3,6 +3,7 @@ import EditionLog from '~/components/EditionLog.astro'
 import PadMark from '~/components/PadMark.astro'
 import KeyBox from '~/production/islands/KeyBox'
 import { Continue, RecipeList, ThemeCards } from '~/production/islands/CourseHome'
+import DailyEmail from '~/production/islands/DailyEmail'
 import ProductionPage from '~/production/ProductionPage.astro'
 
 /** Edition log, newest first. Add a line when a theme or recipe lands. */
@@ -39,6 +40,10 @@ const LOG: [string, string, string][] = [
     <section class="block">
       <h2>Recipes <span class="dim">One sound, rebuilt from a real record.</span></h2>
       <RecipeList client:load />
+    </section>
+    <section class="block">
+      <h2>Daily email <span class="dim">One lesson a day, in your inbox.</span></h2>
+      <DailyEmail client:load />
     </section>
     <section class="block">
       <h2>

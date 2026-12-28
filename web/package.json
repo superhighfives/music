@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "alchemy dev --env-file .dev.vars",
-    "test": "vitest run",
+    "test": "vitest run && vitest run --config vitest.astro.config.ts",
     "typecheck": "tsc --noEmit",
     "deploy": "alchemy deploy --stage prod"
   },

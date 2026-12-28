@@ -10,5 +10,6 @@ export default defineConfig({
       '~music': fileURLToPath(new URL('../tools/music/music.ts', import.meta.url)),
     },
   },
-  test: { dir: '..', include: ['web/src/**/*.test.ts', 'tools/music/**/*.test.ts'] },
+  // *.astro.test.ts render Astro components, so they run under vitest.astro.config.ts instead.
+  test: { dir: '..', include: ['web/src/**/*.test.ts', 'tools/music/**/*.test.ts'], exclude: ['**/node_modules/**', 'web/src/**/*.astro.test.ts'] },
 })

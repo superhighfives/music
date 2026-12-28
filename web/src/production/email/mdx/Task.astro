@@ -1,0 +1,12 @@
+---
+import { C } from '../style'
+---
+
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 20px;">
+  <tr>
+    <td style={`background:${C.litSoft};border-left:4px solid ${C.lit};border-radius:0 10px 10px 0;padding:14px 18px;font:400 16px/1.55 ${C.ui};color:${C.text};`}>
+      <p style={`margin:0 0 6px;font:700 12px/1.4 ${C.ui};letter-spacing:0.08em;text-transform:uppercase;color:${C.lit};`}>Your turn</p>
+      <slot />
+    </td>
+  </tr>
+</table>

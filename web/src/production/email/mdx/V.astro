@@ -1,0 +1,9 @@
+---
+import { DEFAULT_SETTINGS, type Derived, derived } from '~/production/lib/music'
+
+// On the site this follows the key and tempo in the masthead. An email can't, so it shows the value at the
+// defaults, which the email's header names.
+const { k } = Astro.props as { k: keyof Derived }
+---
+
+{derived(DEFAULT_SETTINGS)[k]}

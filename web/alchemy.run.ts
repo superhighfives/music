@@ -16,8 +16,9 @@ export const DB = Cloudflare.D1.Database(
   Effect.map(isProd, (prod) => ({ ...(prod && { name: 'music' }), migrations: './migrations' })),
 )
 
-// The theory book's daily email (src/theory/email/). charliegleason.com must be onboarded to Email Service.
-export const Email = Cloudflare.Email.SendEmail('Email', { allowedSenderAddresses: ['theory@charliegleason.com'] })
+// The daily emails: theory (src/theory/email/) and production (src/production/email/). charliegleason.com
+// must be onboarded to Email Service.
+export const Email = Cloudflare.Email.SendEmail('Email', { allowedSenderAddresses: ['theory@charliegleason.com', 'production@charliegleason.com'] })
 
 export const Website = Cloudflare.Website.Astro(
   'Website',
