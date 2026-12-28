@@ -11,7 +11,7 @@ describe('renderLessonBody', () => {
     // V, at the email's default tempo: an eighth at 70 BPM.
     expect(html).toContain('429')
     // DuckChart has no email version, so it points at the site.
-    expect(html).toContain('interactive chart here on the site')
+    expect(html).toContain('interactive part here, on the site')
     for (const bad of ['astro-island', '<script', '<style', 'class="gf']) expect(html).not.toContain(bad)
   })
 

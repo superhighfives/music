@@ -64,8 +64,8 @@ export async function sendEssay(env: DailyEnv, sub: Subscriber, now: Date, recor
     theme: findTheme(picked.theme)?.title,
     note: movedOnNote(sub.theme, picked.theme),
   })
-  // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is the same essay
-  // again tomorrow. Recording first would risk the opposite, an essay counted as sent that never arrived.
+  // Sent before it's recorded, on purpose: if a write fails afterwards, the worst case is an extra email on
+  // the next hourly run. Recording first would risk the opposite, an essay counted as sent that never arrived.
   await env.EMAIL.send({
     to: sub.email,
     from: FROM,

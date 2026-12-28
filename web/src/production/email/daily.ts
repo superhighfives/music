@@ -59,8 +59,8 @@ export async function sendLesson(env: DailyEnv, sub: Subscriber, now: Date, rend
     { theme: picked.theme, lesson: picked.lesson, body },
     { unsubscribeUrl: url, review: picked.review, next: next?.lesson, note: movedOnNote(sub.production_theme, picked.themeId) },
   )
-  // Sent before it's recorded, as with the essays: a failed write means the same lesson again tomorrow,
-  // not a lesson counted as sent that never arrived.
+  // Sent before it's recorded, as with the essays: if a write fails, the worst case is an extra email on
+  // the next hourly run, not a lesson counted as sent that never arrived.
   await env.EMAIL.send({
     to: sub.email,
     from: FROM,

@@ -13,7 +13,8 @@ import V from './mdx/V.astro'
 
 /**
  * A lesson's MDX drawn with email components in place of the site's (production/mdx/index.ts). Any site
- * component without an email version here, such as a chart, becomes a note that points at the site.
+ * component without an email version here, such as a chart or the key picker, becomes a note that points at
+ * the site.
  */
 const { theme, lesson } = Astro.props as { theme: string; lesson: string }
 const Content = await lessonContent(theme, lesson)
