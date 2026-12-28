@@ -2,7 +2,7 @@
 title: Production lessons by email
 status: In Progress
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Production lessons by email
@@ -59,7 +59,7 @@ Any site component without an email version, such as a chart, becomes a note tha
 - [x] Production settings panel, with the API extended for `list: 'production'`.
 - [x] Unsubscribe link in each email: it stops that list. The page offers to stop all email too.
 - [x] Update "The daily email" in `web/README.md`.
-- [ ] Deploy, and check that the migration applied.
+- [x] Deploy, and check that the migration applied. PR #35 merged and deployed on 2026-12-28; production `theory_email` has the three new columns.
 - [ ] Check that Email Service accepts `production@charliegleason.com` as a sender. It is in `allowedSenderAddresses`, but no email has gone out from it yet.
 - [ ] Send a preview to yourself, and look at it in Gmail and Apple Mail.
 
