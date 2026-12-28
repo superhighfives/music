@@ -1,21 +1,27 @@
 /** The site the email links to and loads screenshots from. */
 export const SITE = 'https://music.charliegleason.com'
 
-/** The production email's colors and fonts: the theory email's palette, in the course's sans. */
+/**
+ * The production email's colors: the site's default palette in light mode (site.css :root), as hex,
+ * since email clients don't read oklch. Theory overrides the accent with orange; production keeps the
+ * yellow. Yellow is too light for text, so text accents use `litInk`, and `lit` fills only the button
+ * (with `onLit` text), bars and highlights, as on the site.
+ */
 export const C = {
-  page: '#f6f1e9',
-  paper: '#fffdf9',
-  ink: '#221c17',
-  text: '#3a3129',
-  muted: '#7a6f64',
-  line: '#e6ddd0',
-  lit: '#b4532a',
-  litSoft: '#fbf3ec',
-  coolSoft: '#eef3f5',
-  cool: '#2f6f8f',
-  // Highlighted sheet cells: stronger than the soft tints, so the highlight reads at a glance.
-  litCell: '#f7e2d3',
-  coolCell: '#e1ecf1',
-  ui: "-apple-system, 'Helvetica Neue', Arial, sans-serif",
-  mono: "ui-monospace, Menlo, Consolas, monospace",
+  page: '#eef0f3', // --surface: the email's backdrop, so the card stands out
+  paper: '#fefdfc', // --cell
+  ink: '#16181d', // --ink
+  text: '#2c2f35', // --ink, a little lighter for long text
+  muted: '#656970', // --muted
+  line: '#d2d4d8', // --line
+  lit: '#f7cd3a', // --lit
+  litInk: '#8c5f00', // --lit-ink
+  litSoft: '#fbefc2', // --lit-soft
+  // Highlighted sheet cells: stronger than --lit-soft, so the highlight reads at a glance.
+  litCell: '#f7e59f',
+  onLit: '#1a160b', // --on-lit
+  cool: '#236daa', // --cool
+  coolSoft: '#dceeff', // --cool-soft
+  coolCell: '#dceeff',
+  ui: "'Instrument Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif",
 }

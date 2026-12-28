@@ -76,13 +76,13 @@ export function renderLessonEmail(
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 <tr><td style="padding:0 4px 16px;font:600 13px/1.4 ${C.ui};letter-spacing:0.08em;text-transform:uppercase;color:${C.muted};">Production · daily <a href="${escape(url)}" style="float:right;color:${C.muted};letter-spacing:0;text-transform:none;font-weight:400;">Read on the site</a></td></tr>
 <tr><td style="background:${C.paper};border:1px solid ${C.line};border-radius:14px;padding:28px 22px 24px;font:400 16px/1.6 ${C.ui};color:${C.text};">
-${note ? `<p style="margin:0 0 18px;padding:10px 12px;background:${C.page};border-radius:8px;font:400 14px/1.5 ${C.ui};color:${C.text};">${escape(note)} <a href="${themes}" style="color:${C.lit};">Choose another theme</a></p>` : ''}
-<p style="margin:0 0 10px;font:600 12px/1.4 ${C.ui};letter-spacing:0.08em;text-transform:uppercase;color:${C.lit};">${escape(kicker)}</p>
+${note ? `<p style="margin:0 0 18px;padding:10px 12px;background:${C.page};border-radius:8px;font:400 14px/1.5 ${C.ui};color:${C.text};">${escape(note)} <a href="${themes}" style="color:${C.litInk};">Choose another theme</a></p>` : ''}
+<p style="margin:0 0 10px;font:600 12px/1.4 ${C.ui};letter-spacing:0.08em;text-transform:uppercase;color:${C.litInk};">${escape(kicker)}</p>
 <h1 style="margin:0 0 12px;font:700 28px/1.2 ${C.ui};color:${C.ink};">${escape(lesson.title)}</h1>
 <p style="margin:0 0 22px;padding-bottom:18px;border-bottom:1px solid ${C.line};font:400 13px/1.5 ${C.ui};color:${C.muted};">Values are worked out at ${escape(settings)}. On the site, they follow your key and tempo.</p>
 ${body}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr><td style="background:${C.lit};border-radius:8px;">
-<a href="${escape(url)}" style="display:inline-block;padding:11px 18px;font:600 15px/1 ${C.ui};color:#ffffff;text-decoration:none;">Read it on the site →</a>
+<a href="${escape(url)}" style="display:inline-block;padding:11px 18px;font:600 15px/1 ${C.ui};color:${C.onLit};text-decoration:none;">Read it on the site →</a>
 </td></tr></table>
 ${next ? `<p style="margin:20px 0 0;padding-top:16px;border-top:1px solid ${C.line};font:400 14px/1.5 ${C.ui};color:${C.muted};">Tomorrow: <b style="color:${C.text};">${escape(next.title)}</b></p>` : ''}
 </td></tr>
