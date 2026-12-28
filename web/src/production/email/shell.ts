@@ -1,5 +1,6 @@
 import type { Lesson, Theme } from '~/production/catalog'
 import { DEFAULT_SETTINGS, keyName } from '~/production/lib/music'
+import { DARK_STYLE } from './dark'
 import { C, SITE } from './style'
 
 export type Email = { subject: string; html: string; text: string }
@@ -69,7 +70,7 @@ export function renderLessonEmail(
 
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(subject)}</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${escape(subject)}</title>${DARK_STYLE}</head>
 <body style="margin:0;padding:0;background:${C.page};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};">
 <tr><td align="center" style="padding:32px 12px;">

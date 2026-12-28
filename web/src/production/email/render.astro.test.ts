@@ -31,3 +31,18 @@ describe('renderLessonBody', () => {
     expect(problems).toEqual([])
   })
 })
+
+describe('dark mode', () => {
+  it('has a dark color for every color a lesson email uses, or keeps it on purpose', async () => {
+    const { DARK_STYLE, KEEP } = await import('./dark')
+    const missing = new Set<string>()
+    for (const theme of LESSON_THEMES)
+      for (const lesson of theme.lessons) {
+        const body = await renderLessonBody(theme.id, lesson.id)
+        const { html } = renderLessonEmail({ theme, lesson, body }, { unsubscribeUrl: 'u', next: lesson, note: 'n' })
+        for (const [declaration] of html.slice(html.indexOf('<body')).matchAll(/[a-z-]+:[^;"`]*#[0-9a-f]{6}/g))
+          if (!KEEP.includes(declaration) && !DARK_STYLE.includes(`[style*="${declaration}"]`)) missing.add(declaration)
+      }
+    expect([...missing]).toEqual([])
+  })
+})

@@ -48,12 +48,19 @@ export const KEEP = ['background:#b4532a', 'background:#2f6f8f', 'background:#7a
 
 const rule = (declaration: string, property: string, color: string) => `[style*="${declaration}"]{${property}:${color}!important}`
 
-// A border on one side comes after a border on every side, so it wins on an element with both.
-const borders = Object.entries(BORDERS).sort(([a], [b]) => Number(a.startsWith('border-')) - Number(b.startsWith('border-')))
+/**
+ * A dark-mode `<style>` for an email's head, from maps of each light declaration's dark color. The
+ * production email (production/email/dark.ts) builds its own from its palette.
+ */
+export function darkStyle(backgrounds: Record<string, string>, text: Record<string, string>, borderMap: Record<string, string>) {
+  // A border on one side comes after a border on every side, so it wins on an element with both.
+  const borders = Object.entries(borderMap).sort(([a], [b]) => Number(a.startsWith('border-')) - Number(b.startsWith('border-')))
+  return `<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){${[
+    ...Object.entries(backgrounds).map(([light, dark]) => rule(`background:${light}`, 'background', dark)),
+    ...Object.entries(text).map(([light, dark]) => rule(`color:${light}`, 'color', dark)),
+    ...borders.map(([declaration, dark]) => rule(declaration, `${declaration.slice(0, declaration.indexOf(':'))}-color`, dark)),
+  ].join('')}}</style>`
+}
 
-/** The `<style>` for the email's head. */
-export const DARK_STYLE = `<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){${[
-  ...Object.entries(BACKGROUNDS).map(([light, dark]) => rule(`background:${light}`, 'background', dark)),
-  ...Object.entries(TEXT).map(([light, dark]) => rule(`color:${light}`, 'color', dark)),
-  ...borders.map(([declaration, dark]) => rule(declaration, `${declaration.slice(0, declaration.indexOf(':'))}-color`, dark)),
-].join('')}}</style>`
+/** The `<style>` for the theory email's head. */
+export const DARK_STYLE = darkStyle(BACKGROUNDS, TEXT, BORDERS)
