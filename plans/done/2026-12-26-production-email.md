@@ -1,11 +1,24 @@
 ---
 title: Production lessons by email
-status: In Progress
+status: Complete
 created: 2026-12-26
 updated: 2026-12-28
 ---
 
 # Production lessons by email
+
+## Overview
+
+Production has a daily email: one lesson a day, from every theme in order or from one theme, with the lesson's settings sheets, steps and screenshots and a link to its page. It is separate from the Theory essay email. Someone can get neither, one or both, and both is two emails. It shipped in PR #35 on 2026-12-28, with follow-ups that day for the panel layout, one typeface in sheets, the Production palette and dark mode.
+
+## Architecture
+
+- **Data.** `theory_email` stays the per-person row. `active` is the Theory switch. Migration `0004_production_email.sql` adds `production`, `production_theme` and `production_last_sent_on`. Sends share `theory_email_sent`, with `production.<theme>.<lesson>` keys. *Change from the approach:* the plan had a new `theory` column and `active` as a switch for all email. Keeping `active` as the Theory switch left the Theory code and existing rows unchanged.
+- **Sending.** `web/src/production/email/daily.ts` picks with the Theory picker (`pickThemed`) and sends from `production@charliegleason.com`. The cron in `web/src/worker.ts` runs both lists independently, so a failure in one doesn't stop the other. `daily.ts` takes the renderer as a parameter, so unit tests run without Astro.
+- **Rendering.** `render.ts` renders the lesson's MDX in the Worker with `astro/container`, through `Lesson.astro` and the email components in `mdx/`. Site components without an email version become a note that points at the site. After the render, every root-relative link and image becomes absolute, and every unstyled link gets the link color. `shell.ts` wraps the body and makes the plain-text part.
+- **Look.** `style.ts` holds the site's light palette as hex. `dark.ts` adds dark mode with the same per-declaration rules as the Theory email (`darkStyle` in `web/src/theory/email/dark.ts`). Gmail ignores the dark rules and shows light.
+- **Settings and unsubscribe.** `web/src/production/islands/DailyEmail.tsx` is first on `/production` and uses the same API as Theory, with `list: 'production'`. *Change from the approach:* each page has its own panel, not one shared panel, so each sits beside what it sends. The theme is a select, since the course has many themes. Each email's unsubscribe link stops only its list, and the page also offers "Stop every email."
+- **Tests.** `pnpm test` runs a second pass under `vitest.astro.config.ts` for `*.astro.test.ts`. It renders every lesson and checks for islands, relative links, size under 90 KB and a dark color for every inline color.
 
 ## Goal
 
@@ -60,8 +73,8 @@ Any site component without an email version, such as a chart, becomes a note tha
 - [x] Unsubscribe link in each email: it stops that list. The page offers to stop all email too.
 - [x] Update "The daily email" in `web/README.md`.
 - [x] Deploy, and check that the migration applied. PR #35 merged and deployed on 2026-12-28; production `theory_email` has the three new columns.
-- [ ] Check that Email Service accepts `production@charliegleason.com` as a sender. It is in `allowedSenderAddresses`, but no email has gone out from it yet.
-- [ ] Send a preview to yourself, and look at it in Gmail and Apple Mail.
+- [x] Check that Email Service accepts `production@charliegleason.com` as a sender. A preview arrived on 2026-12-28.
+- [x] Send a preview to yourself, and look at it in Gmail and Apple Mail.
 
 ## Decisions
 
