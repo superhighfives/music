@@ -72,14 +72,18 @@ export function ThemeCards() {
 export function RecipeList() {
   const { done } = useSaved()
   return (
-    <div className="list">
+    <div className="list recipes">
       {RECIPES.map((r) => (
         <a key={r.id} href={`/production/recipes/${r.id}`}>
           <span className="t">{r.title}</span>
           <span className={done[`recipe.${r.id}`] ? 'chip lit' : 'chip cool'}>{done[`recipe.${r.id}`] ? 'Done' : 'Recipe'}</span>
-          <span className="s">
-            {r.artist} · {r.track} · {r.summary}
+          <span className="credit">
+            <span className="disc" aria-hidden="true" />
+            <b>{r.artist}</b>
+            <span>“{r.track}”</span>
+            <span className="album">{r.album}</span>
           </span>
+          <span className="s">{r.summary}</span>
         </a>
       ))}
     </div>

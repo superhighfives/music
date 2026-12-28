@@ -77,11 +77,11 @@ export default function DailyEmail() {
           </p>
           <ThemePicker status={status} busy={busy} choose={(theme) => save({ theme })} />
           <div className="row">
-            <button type="button" className="btn" disabled={busy} onClick={() => save({ on: false })}>
-              Turn off
-            </button>
             <button type="button" className="btn" disabled={busy} onClick={preview}>
               Send one now
+            </button>
+            <button type="button" className="quiet" disabled={busy} onClick={() => save({ on: false })}>
+              Turn off
             </button>
           </div>
         </>
@@ -104,7 +104,10 @@ export default function DailyEmail() {
   )
 }
 
-/** Which lessons the email sends: every theme in order, or one, with how far through each theme they are. */
+/**
+ * Which lessons the email sends: every theme in order, or one. A select, not a row of buttons, since the
+ * course has many themes; each option shows how far through that theme they are.
+ */
 function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; choose: (theme: string | null) => void }) {
   const { theme, sent, next } = status.production
   const had = new Set(sent)
@@ -114,21 +117,20 @@ function ThemePicker({ status, busy, choose }: { status: Signed; busy: boolean; 
   const lesson = upcoming?.lessons.find((l) => l.id === nextLesson)
   return (
     <div className="themepick">
-      <span className="lab">Theme</span>
-      <div className="picks" role="radiogroup" aria-label="Which lessons to send">
-        <button type="button" role="radio" aria-checked={!chosen} className="pick" disabled={busy} onClick={() => choose(null)}>
-          Everything, in order
-        </button>
-        {SENT_THEMES.map((t) => {
-          const done = t.lessons.filter((l) => had.has(`${t.id}.${l.id}`)).length
-          return (
-            <button key={t.id} type="button" role="radio" aria-checked={chosen === t} className="pick" disabled={busy} onClick={() => choose(t.id)}>
-              {t.name}
-              <span className="count">{done === t.lessons.length ? '✓' : `${done}/${t.lessons.length}`}</span>
-            </button>
-          )
-        })}
-      </div>
+      <label className="pickline">
+        <span className="lab">Send</span>
+        <select value={chosen?.id ?? ''} disabled={busy} onChange={(e) => choose(e.currentTarget.value || null)}>
+          <option value="">Everything, in order</option>
+          {SENT_THEMES.map((t) => {
+            const done = t.lessons.filter((l) => had.has(`${t.id}.${l.id}`)).length
+            return (
+              <option key={t.id} value={t.id}>
+                {t.name} ({done === t.lessons.length ? 'done' : `${done} of ${t.lessons.length}`})
+              </option>
+            )
+          })}
+        </select>
+      </label>
       {upcoming && lesson ? (
         <p className="small">
           Next: <a href={`/production/themes/${upcoming.id}/${lesson.id}`}>{lesson.title}</a>
