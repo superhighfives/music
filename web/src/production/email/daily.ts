@@ -4,7 +4,7 @@ import { pickThemed, utcDay } from '~/theory/email/pick'
 import { renderLessonEmail } from './shell'
 
 /** Who the production email comes from. alchemy.run.ts must allow it. */
-export const FROM = { email: 'production@charliegleason.com', name: 'Production' }
+export const FROM = { email: 'production@charliegleason.com', name: 'Charlie Gleason' }
 
 /**
  * A lesson's body as email HTML. The cron passes render.ts's, which needs Astro; tests pass a stand-in,

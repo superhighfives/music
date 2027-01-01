@@ -4,7 +4,7 @@ import { pickThemed, utcDay } from './pick'
 import { renderEmail, SITE } from './render'
 
 /** Who the daily email comes from. Its domain must be onboarded to Cloudflare Email Service. */
-export const FROM = { email: 'theory@charliegleason.com', name: 'Theory' }
+export const FROM = { email: 'theory@charliegleason.com', name: 'Charlie Gleason' }
 
 /** The Worker bindings the daily email uses. */
 export type DailyEnv = { DB: D1Database; EMAIL: SendEmail }
