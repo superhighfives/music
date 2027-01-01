@@ -28,7 +28,7 @@ export const APPS: ReadonlyArray<Item> = [
       "A menu bar app that plays Live from Ableton Move, with the pads lit in Live's key. Move can be plugged into another Mac than the one Live runs on: run Indigo on both, and they find each other.",
     how: 'Open the .dmg and drag Indigo to Applications. For the key, drop its Live device on any MIDI track.',
     tags: ['Menu bar app', 'Ableton Move', 'macOS 13+', 'Apple silicon and Intel'],
-    shot: { src: '/plugins/indigo-app.webp', alt: "The Indigo panel on the Mac with Live, connected to the Mac with Move, with F major from Live", width: 732, height: 682 },
+    shot: { src: '/plugins/indigo-app.webp', alt: "The Indigo panel on the Mac with Move, connected to Move and the Mac with Live, in C major from Live, with a C major chord held on the pads", width: 640, height: 760 },
     cover: { shader: 'orbit', back: '#0c0a24', colors: ['#312e81', '#4f46e5', '#818cf8', '#c7d2fe'] },
     hue: 275,
   },
