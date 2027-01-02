@@ -46,16 +46,9 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 
 The plugin and the [Max for Live device](../../max/chord-name/) share one release, tagged `chord-name-<version>`. The site's [Plugins](https://music.charliegleason.com/plugins) page links to the files in the newest one.
 
-1. Set the version in `project(CHORD_NAME VERSION …)` in `CMakeLists.txt`.
-2. Store notarization credentials once. This asks for an [app-specific password](https://support.apple.com/en-us/102654):
-   ```sh
-   xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>
-   ```
-3. Run `pnpm release`. It builds for Apple silicon and Intel, signs with your Developer ID Application certificate, and notarizes. It writes `release/Chord-Name-<version>.dmg` and `release/chord-name.amxd`. Set `NOTARIZE=0` to skip notarization for a local test.
-4. Publish both files:
-   ```sh
-   gh release create chord-name-<version> release/Chord-Name-<version>.dmg release/chord-name.amxd --title "Chord Name <version>" --notes "…"
-   ```
+Set the version in `project(CHORD_NAME VERSION …)` in `CMakeLists.txt`, and the notes in `notes.md`. Then **Actions > Release Chord Name > Run workflow**, on `main`, builds the `.dmg` and the Max device on n1, the Mac that [neon](https://github.com/superhighfives/neon) sets up. n1 signs and notarizes the `.dmg`, and the workflow publishes both files as the release `chord-name-<version>`. Turn off **notarize** to sign only, as a test; nothing is published then.
+
+`pnpm release` does the same build on your Mac, with your Developer ID Application certificate and notarization credentials, stored once with `xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>`. It writes `release/Chord-Name-<version>.dmg` and `release/chord-name.amxd`, and doesn't publish. Set `NOTARIZE=0` to skip notarization.
 
 ## How it works
 

@@ -61,16 +61,9 @@ CMake fetches JUCE 9.0.6. To use a local clone at that tag, add `-DFETCHCONTENT_
 
 Releases are tagged `amber-<version>`.
 
-1. Set the version in `project(AMBER VERSION …)` in `CMakeLists.txt`.
-2. Store notarization credentials once. This asks for an [app-specific password](https://support.apple.com/en-us/102654):
-   ```sh
-   xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>
-   ```
-3. Run `pnpm release`. It builds for Apple silicon and Intel, runs the render test, signs with your Developer ID Application certificate, and notarizes. It writes `release/Amber-<version>.dmg`. Set `NOTARIZE=0` to skip notarization for a local test.
-4. Publish the file:
-   ```sh
-   gh release create amber-<version> release/Amber-<version>.dmg --title "Amber <version>" --notes "…"
-   ```
+Set the version in `project(AMBER VERSION …)` in `CMakeLists.txt`, and the notes in `notes.md`. Then **Actions > Release Amber > Run workflow**, on `main`, builds the `.dmg` on n1, the Mac that [neon](https://github.com/superhighfives/neon) sets up. The build runs the render test. n1 signs and notarizes it, and the workflow publishes it as the release `amber-<version>`. Turn off **notarize** to sign only, as a test; nothing is published then.
+
+`pnpm release` does the same build on your Mac, with your Developer ID Application certificate and notarization credentials, stored once with `xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>`. It writes `release/Amber-<version>.dmg`, and doesn't publish. Set `NOTARIZE=0` to skip notarization.
 
 ## How it works
 
