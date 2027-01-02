@@ -2,17 +2,17 @@
 # Builds the files for a Chord Name release into release/:
 #   Chord-Name-<version>.dmg  the app, VST3, AU and AU MIDI FX for Apple silicon and Intel, signed and notarized
 #   chord-name.amxd           the Max for Live device
-# It does not tag or publish. README.md has the steps after it.
+# With release/tag and release/notes.md beside them, for the GitHub release. It does not publish:
+# release-chord-name.yml does, from n1's build.
 #
-# Needs a "Developer ID Application" certificate in the keychain, and notarization credentials,
-# stored once with:
+# On n1, neon-sign signs and notarizes, so the job never sees the certificate or the App Store Connect key.
+# On your Mac, without neon-sign, it needs a "Developer ID Application" certificate in the keychain, and
+# notarization credentials, stored once with:
 #   xcrun notarytool store-credentials notary --apple-id <Apple ID> --team-id <team ID>
-# NOTARIZE=0 skips notarization, for a local test. The .dmg then opens only on this Mac.
+# NOTARIZE=0 skips notarization, for a test. The .dmg then opens only on the Mac that signed it.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-identity="${CODESIGN_IDENTITY:-Developer ID Application}"
-profile="${NOTARY_PROFILE:-notary}"
 version=$(sed -n 's/^project(CHORD_NAME VERSION \(.*\))$/\1/p' CMakeLists.txt)
 build=build-release
 artefacts="$build/ChordName_artefacts/Release"
@@ -21,15 +21,31 @@ out=release
 stage="$out/Chord Name $version"
 dmg="$out/Chord-Name-$version.dmg"
 
+if command -v neon-sign >/dev/null; then
+  sign() { neon-sign sign "$1"; }
+  submit() { neon-sign notarize "$1"; }
+else
+  identity="${CODESIGN_IDENTITY:-Developer ID Application}"
+  sign() {
+    case "$1" in
+      *.dmg) codesign --force --timestamp --identifier com.superhighfives.ChordName.dmg --sign "$identity" "$1" ;;
+      # The hardened runtime is required for notarization.
+      *) codesign --force --timestamp --options runtime --sign "$identity" "$1" ;;
+    esac
+  }
+  submit() { xcrun notarytool submit "$1" --keychain-profile "${NOTARY_PROFILE:-notary}" --wait; }
+fi
+
 notarize() {
   if [ "${NOTARIZE:-1}" = 0 ]; then
     echo "Skipping notarization of $1"
     return 1
   fi
-  xcrun notarytool submit "$1" --keychain-profile "$profile" --wait
+  submit "$1"
 }
 
 echo "== Chord Name $version"
+pnpm install --frozen-lockfile
 pnpm build:ui
 cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCHORD_NAME_INSTALL=OFF
 cmake --build "$build" --config Release -j "$(sysctl -n hw.ncpu)"
@@ -42,8 +58,7 @@ mkdir -p "$stage"
 for bundle in "$artefacts/Standalone/Chord Name.app" "$artefacts/VST3/Chord Name.vst3" \
   "$artefacts/AU/Chord Name.component" "$midifx/AU/Chord Name MIDI FX.component"; do
   ditto "$bundle" "$stage/$(basename "$bundle")"
-  # The hardened runtime is required for notarization.
-  codesign --force --timestamp --options runtime --sign "$identity" "$stage/$(basename "$bundle")"
+  sign "$stage/$(basename "$bundle")"
   codesign --verify --strict --verbose=1 "$stage/$(basename "$bundle")"
 done
 
@@ -85,7 +100,7 @@ https://github.com/superhighfives/music
 TEXT
 
 diskutil image create from --format UDZO --volumeName "Chord Name $version" "$stage" "$dmg"
-codesign --force --timestamp --identifier com.superhighfives.ChordName.dmg --sign "$identity" "$dmg"
+sign "$dmg"
 if notarize "$dmg"; then
   xcrun stapler staple "$dmg"
   spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
@@ -93,5 +108,9 @@ fi
 rm -rf "$stage"
 
 cp ../../max/chord-name/chord-name.amxd "$out/"
+# For the GitHub release.
+printf 'chord-name-%s' "$version" > "$out/tag"
+cp notes.md "$out/notes.md"
+
 echo "== Done"
 ls -l "$out"
